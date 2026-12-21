@@ -325,6 +325,9 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
   #makieta>.panel{margin-left:calc(-1 * var(--gutter));margin-right:calc(-1 * var(--gutter));border-left:0;border-right:0}
   .toolbar{flex-wrap:nowrap;overflow-x:auto;gap:24px;padding:10px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .toolbar::-webkit-scrollbar{display:none}
+  .toolbar{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)}
+  .toolbar.mid{-webkit-mask-image:linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 48px),transparent)}
+  .toolbar.end{-webkit-mask-image:linear-gradient(90deg,transparent,#000 32px);mask-image:linear-gradient(90deg,transparent,#000 32px)}
   .tgroup{flex:none;white-space:nowrap}
   .chip{min-height:40px}
   #wrap{height:72svh!important;min-height:480px!important}
@@ -364,6 +367,9 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
   #makieta>h2{margin-bottom:20px!important}
   main>.section,main>.section+.section,#ranking{padding-top:48px!important;padding-bottom:48px!important}
   #wrap{height:64svh!important;min-height:420px!important}
+  /* telefon = krótka wizyta: tylko to, co najważniejsze */
+  #ranking,.yrmore,#okolica .mapgrid>div:first-child,.panel__foot,.toolbar .tgroup:first-child,#buildBtn,#porownanie .seclink{display:none!important}
+  .tabbar a[href="#porownanie"]{}
   /* dolny pasek sekcji */
   .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:150;display:flex;background:rgba(247,247,244,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--c-linia);padding:0 4px env(safe-area-inset-bottom)}
   .tabbar a{flex:1;text-align:center;padding:12px 2px 11px;font:500 12px var(--f-body);color:var(--c-beton);text-decoration:none;border-top:2px solid transparent;margin-top:-1px}
@@ -2172,6 +2178,11 @@ function syncTouch(){const lock=MOB.matches&&!document.body.classList.contains('
    else if(tp.size===2){const o=[...tp.entries()].find(([k])=>k!==e.pointerId)[1],d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d1=Math.hypot(q[0]-o[0],q[1]-o[1]);if(d0>0&&d1>0)apply(0,d0/d1)}
    tp.set(e.pointerId,q)});
  ['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,e=>tp.delete(e.pointerId)))}
+/* pasek opcji na telefonie: wygaszenie krawędzi + jednorazowe „pokazanie”, że się przesuwa */
+{const tb=document.querySelector('.toolbar'),upd=()=>{const max=tb.scrollWidth-tb.clientWidth;tb.classList.toggle('mid',tb.scrollLeft>4&&tb.scrollLeft<max-4);tb.classList.toggle('end',max>4&&tb.scrollLeft>=max-4)};
+ tb.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();let shown=false;
+ new IntersectionObserver(es=>{if(shown||!MOB.matches||!es[0].isIntersecting||tb.scrollWidth<=tb.clientWidth)return;shown=true;
+   setTimeout(()=>{tb.scrollTo({left:90,behavior:'smooth'});setTimeout(()=>tb.scrollTo({left:0,behavior:'smooth'}),650)},500)},{threshold:0.9}).observe(tb)}
 MOB.addEventListener('change',syncTouch);new MutationObserver(syncTouch).observe(document.body,{attributes:true,attributeFilter:['class']});setTimeout(syncTouch,0);
 new ResizeObserver(()=>{cam.aspect=wrap.clientWidth/H();cam.updateProjectionMatrix();ren.setSize(wrap.clientWidth,H())}).observe(wrap);
 const v=new THREE.Vector3(),cp=document.getElementById('compass');
