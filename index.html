@@ -2000,11 +2000,11 @@ let ROAD;
   const road=BX(L+6,0.14,5,MS(0xCFCCC4),false);road.position.y=0.07;put(road,3.5);
   const verge=BX(L,0.1,1,MS(0xD9D7D0),false);verge.position.y=0.05;put(verge,0.5);
   const lav=BX(L,0.35,1.4,MS(0x9C86AC));lav.position.y=0.17;put(lav,7.0);
-  const pub=BX(L+400,0.12,6,MS(0xB7BAB5),false);pub.position.y=0.06;put(pub,14.6);
-  for(let s=-L/2-200;s<L/2+200;s+=8){const o=new THREE.Group(),dsh=BX(3,0.04,0.15,MS(0xf1efea),false);dsh.position.set(s,0.14,0);o.add(dsh);put(o,14.6)}
+  /* dz. 209 (droga gminna wg ULDK) tylko jako cichy pas gruntu, bez jezdni – główna ulica to droga wewnętrzna */
+  const pub=BX(L+400,0.08,5,MS(0xD3D2C9),false);pub.position.y=0.04;put(pub,14.6);
   for(let s=-L/2+8;s<L/2;s+=26){const lp=new THREE.Group(),pole=BX(0.12,4.6,0.12,MS(0x2A2C29));pole.position.set(s,2.3,0);
     const head=BX(0.9,0.1,0.22,MS(0x2A2C29));head.position.set(s-0.35,4.6,0);const lens=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.03,0.16),LEDM);lens.position.set(s-0.35,4.54,0);lp.add(pole,head,lens);put(lp,8.3)}
-[[-60,0.8,0x2A2C29,1.78],[-58.8,1.2,0x6D4C6A,1.66],[-10,-1.2,0x62655F,1.72],[34,0.9,0x8B978A,1.7],[35,1.3,0xB9A27E,1.12],[70,-1,0x4E5A66,1.8]].forEach(([s,o,c,h])=>{const g=new THREE.Group(),pp=person(h,c);pp.position.x=s;g.add(pp);put(g,3.5+o)});
+[[-60,0.8,0x2A2C29,1.78],[-58.8,1.2,0x6D4C6A,1.66],[-10,-1.2,0x62655F,1.72],[34,0.9,0x8B978A,1.7],[35,1.3,0xB9A27E,1.12],[70,-1,0x4E5A66,1.8]].forEach(([s,o,c,h])=>{const g=new THREE.Group(),pp=person(h,c);pp.position.x=s;g.add(pp);put(g,0.5+o*0.3)});
   const lg=new THREE.Group(),cnt=Math.floor(L/0.45)*2,lm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.34,0),new THREE.MeshLambertMaterial({color:0xA28CB6,flatShading:true}),cnt),m4=new THREE.Matrix4();
   for(let i=0;i<cnt;i++){m4.makeTranslation(-L/2+(i>>1)*0.45+(i%2)*0.22,0.42,(i%2?0.35:-0.35));lm.setMatrixAt(i,m4)}lm.castShadow=true;lg.add(lm);put(lg,7.0)}
 function tree(x,z,s){const t=new THREE.Group(),tr=BX(0.35*s,2.2*s,0.35*s,MS(0x7d6c58));tr.position.y=1.1*s;
@@ -2019,8 +2019,9 @@ function car(col){const g=new THREE.Group(),b=(w,h,d,c,x,y,z)=>{const o=BX(w,h,d
 /* ruch: auta na drodze i spacerowicze wzdłuż lawendy; pozycja liczona wzdłuż osi drogi */
 const MOV=[];
 function onRoad(o,s,off){const{a,mx,mn}=ROAD;o.position.x=mx+Math.sin(a)*off+s*Math.cos(a);o.position.z=-(mn-Math.cos(a)*off)-s*Math.sin(a)}
-[[0,13.1,1,12,0],[90,16.1,-1,12.5,1]].forEach(([s,off,dir,v,c])=>{const o=car(CARC[c]);o.rotation.y=ROAD.a+(dir<0?Math.PI:0);scene.add(o);MOV.push({o,s,off,dir,v,kind:'car'})});
-[[-40,5.4,1,1.25,0xC4553F,1.66],[-38.9,5.8,1,1.25,0x2F4A6B,1.8],[25,1.4,-1,1.35,0xD9B44A,1.72],[80,5.5,-1,1.1,0x4F7F6A,1.15],[81,5.9,-1,1.1,0xB86B8A,1.68],[-90,1.3,1,1.3,0x6B8CA6,1.74],[140,5.6,-1,1.2,0xE9E8E3,1.7],[-130,1.5,1,1.4,0x8E2F2A,1.62]].forEach(([s,off,dir,v,c,h])=>{const o=person(h,c);scene.add(o);MOV.push({o,s,off,dir,v,kind:'walk',ph:s})});
+/* auta jeżdżą drogą wewnętrzną z kostki (5 m, jak na planie osiedla na stronie), piesi idą poboczem */
+[[0,2.4,1,7,0],[90,4.6,-1,7.5,1]].forEach(([s,off,dir,v,c])=>{const o=car(CARC[c]);o.rotation.y=ROAD.a+(dir<0?Math.PI:0);scene.add(o);MOV.push({o,s,off,dir,v,kind:'car'})});
+[[-40,0.3,1,1.25,0xC4553F,1.66],[-38.9,0.75,1,1.25,0x2F4A6B,1.8],[25,0.5,-1,1.35,0xD9B44A,1.72],[80,0.3,-1,1.1,0x4F7F6A,1.15],[81,0.75,-1,1.1,0xB86B8A,1.68],[-90,0.5,1,1.3,0x6B8CA6,1.74],[140,0.4,-1,1.2,0xE9E8E3,1.7],[-130,0.6,1,1.4,0x8E2F2A,1.62]].forEach(([s,off,dir,v,c,h])=>{const o=person(h,c);scene.add(o);MOV.push({o,s,off,dir,v,kind:'walk',ph:s})});
 function animStep(dt){const lim=ROAD.L/2+45;for(const m of MOV){m.s+=m.dir*m.v*dt;if(m.s>lim)m.s=-lim;if(m.s<-lim)m.s=lim;onRoad(m.o,m.s,m.off);
   if(m.kind==='walk'){m.ph+=dt*7;m.o.position.y=0.3+Math.abs(Math.sin(m.ph))*0.04}else m.o.position.y=0.14}}
 /* ---------- MEBLE TARASOWE I SYLWETKI LUDZI (styl wizualizacji: drewno + białe poduszki) ---------- */
