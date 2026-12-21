@@ -1899,7 +1899,9 @@ const P=[
 ['207/12',6,['6A','6B'],[[22.4425390,51.2373817],[22.4425610,51.2370592],[22.4429744,51.2370704],[22.4429526,51.2373874]]],
 ['207/13',7,['Dom 7'],[[22.4429526,51.2373874],[22.4429744,51.2370704],[22.4433980,51.2370819],[22.4433766,51.2373934]]]];
 const fmtPLN=v=>v.toLocaleString('pl-PL').replace(/\s/g,'\u00A0')+'\u00A0zł',SITE='https://rspinwestycje.pl/inwestycje/wrzosowy-azyl/',slug=id=>(id.startsWith('Dom')?'':'lokal-')+id.toLowerCase().replace(' ','-'); /* format linków jak na stronie: ?dom=lokal-1a */
-const LAT=51.2372,LON=22.4419,LAT0=51.23720,LON0=22.44192,NORTH_SETBACK=8.5;
+const LAT=51.2372,LON=22.4419,LAT0=51.23720,LON0=22.44192,NORTH_SETBACK=8.5,
+  /* odległość ściany północnej od tylnej granicy działki, per budynek, wg planu osiedla na stronie (SVG, podziałka 20 m) */
+  SETB={1:9.2,2:9.7,3:8.9,4:8.75,5:7.2,6:8.2,7:6.7},EAST_GAP=6.9;
 const toXN=([lo,la])=>[(lo-LON0)*69760,(la-LAT0)*111250];
 
 /* ---------- SCENA ---------- */
@@ -1970,7 +1972,9 @@ let SW0,SE1;const PLOTS=[];
 P.forEach(([nr,b,ids,ll],pi)=>{
   const q=ll.map(toXN),[NW,SWp,SEp,NE]=q;if(!pi)SW0=SWp;if(pi===6)SE1=SEp;
   const B=BUD[b],ang=Math.atan2(SEp[1]-SWp[1],SEp[0]-SWp[0]),ex=[Math.cos(ang),Math.sin(ang)];
-  const cx=(NW[0]+SWp[0]+SEp[0]+NE[0])/4,nN=(NW[1]+NE[1])/2,c=[cx,nN-NORTH_SETBACK-B.d/2];
+  const cx=(NW[0]+SWp[0]+SEp[0]+NE[0])/4,nN=(NW[1]+NE[1])/2,c=[cx,nN-(SETB[b]??NORTH_SETBACK)-B.d/2];
+  /* domy wolnostojące: 6,9 m od wschodniej granicy wg planu osiedla (szerszy ogród od zachodu) */
+  if(!B.twin){const W=(Math.hypot(SEp[0]-SWp[0],SEp[1]-SWp[1])+Math.hypot(NE[0]-NW[0],NE[1]-NW[1]))/2,s=W/2-EAST_GAP-B.w/2;c[0]+=ex[0]*s;c[1]+=ex[1]*s}
   const grp=new THREE.Group();grp.position.set(c[0],0.3,-c[1]);grp.rotation.y=ang;scene.add(grp);PLOTS.push({q,grp,B,ids,ang,c,cx,nN});
   const gz=B.d/2+B.gp-(B.gp+1.6)/2;
   if(B.twin){
@@ -1999,14 +2003,18 @@ let ROAD;
   /* dz. 206/4 – droga wewnętrzna z kostki, pas 8,8 m (ULDK): pobocze 1 m, jezdnia 5 m, lawenda; dalej dz. 209 – droga gminna (pas ok. 11 m) */
   const road=BX(L+6,0.14,5,MS(0xCFCCC4),false);road.position.y=0.07;put(road,3.5);
   const verge=BX(L,0.1,1,MS(0xD9D7D0),false);verge.position.y=0.05;put(verge,0.5);
-  const lav=BX(L,0.35,1.4,MS(0x9C86AC));lav.position.y=0.17;put(lav,7.0);
+  const lav=BX(L,0.12,1.5,MS(0x7E8A72),false);lav.position.y=0.06;put(lav,7.0);
   /* dz. 209 (droga gminna wg ULDK) tylko jako cichy pas gruntu, bez jezdni – główna ulica to droga wewnętrzna */
   const pub=BX(L+400,0.08,5,MS(0xD3D2C9),false);pub.position.y=0.04;put(pub,14.6);
   for(let s=-L/2+8;s<L/2;s+=26){const lp=new THREE.Group(),pole=BX(0.12,4.6,0.12,MS(0x2A2C29));pole.position.set(s,2.3,0);
     const head=BX(0.9,0.1,0.22,MS(0x2A2C29));head.position.set(s-0.35,4.6,0);const lens=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.03,0.16),LEDM);lens.position.set(s-0.35,4.54,0);lp.add(pole,head,lens);put(lp,8.3)}
-[[-60,0.8,0x2A2C29,1.78],[-58.8,1.2,0x6D4C6A,1.66],[-10,-1.2,0x62655F,1.72],[34,0.9,0x8B978A,1.7],[35,1.3,0xB9A27E,1.12],[70,-1,0x4E5A66,1.8]].forEach(([s,o,c,h])=>{const g=new THREE.Group(),pp=person(h,c);pp.position.x=s;g.add(pp);put(g,0.5+o*0.3)});
-  const lg=new THREE.Group(),cnt=Math.floor(L/0.45)*2,lm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.34,0),new THREE.MeshLambertMaterial({color:0xA28CB6,flatShading:true}),cnt),m4=new THREE.Matrix4();
-  for(let i=0;i<cnt;i++){m4.makeTranslation(-L/2+(i>>1)*0.45+(i%2)*0.22,0.42,(i%2?0.35:-0.35));lm.setMatrixAt(i,m4)}lm.castShadow=true;lg.add(lm);put(lg,7.0)}
+[[-60,0.8,0x2A2C29,1.78],[-58.8,1.2,0x6D4C6A,1.66],[-10,-1.2,0x62655F,1.72],[34,0.9,0x8B978A,1.7],[35,1.3,0xB9A27E,1.12],[70,-1,0x4E5A66,1.8]].forEach(([s,o,c,h])=>{const g=new THREE.Group(),pp=person(h,c);pp.position.x=s;g.add(pp);g.position.y=0.1;put(g,0.5+o*0.3)});
+  /* pas wrzosów: drobne kępki w 4 rzędach, z rozrzutem i kilkoma odcieniami (fiolet, róż, zieleń liści) */
+  const lg=new THREE.Group(),step=0.3,rows=4,cnt=Math.floor(L/step)*rows,lm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshLambertMaterial({flatShading:true}),cnt),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),col=new THREE.Color();
+  let sd=12345;const rn=()=>(sd=sd*16807%2147483647)/2147483647,HC=[0x9C7FB0,0xB58DB8,0x8A6E9E,0xC39BC0,0xA486B4,0x7F8C6E];
+  for(let i=0;i<cnt;i++){const r=i%rows,k=(i/rows)|0,rad=0.13+rn()*0.09;v3.set(-L/2+k*step+(r%2)*step/2+(rn()-.5)*0.12,0.12+rad*0.55,-0.6+r*0.4+(rn()-.5)*0.14);
+    s3.set(rad*(1+rn()*0.4),rad*0.75,rad*(1+rn()*0.4));q4.setFromAxisAngle(new THREE.Vector3(0,1,0),rn()*6.28);m4.compose(v3,q4,s3);lm.setMatrixAt(i,m4);lm.setColorAt(i,col.setHex(HC[(rn()*HC.length)|0]))}
+  lm.instanceColor.needsUpdate=true;lm.castShadow=true;lg.add(lm);put(lg,7.0)}
 function tree(x,z,s){const t=new THREE.Group(),tr=BX(0.35*s,2.2*s,0.35*s,MS(0x7d6c58));tr.position.y=1.1*s;
   const cr=mesh(new THREE.IcosahedronGeometry(2.4*s,1),new THREE.MeshLambertMaterial({color:0x93b07a,flatShading:true}));cr.position.y=3.8*s;t.add(tr,cr);t.position.set(x,0,z);scene.add(t)}
 [[-112,-12,1.2],[-114,-2,1],[-113,10,1.3],[-110,22,1.1],[-118,4,0.9]].forEach(a=>tree(...a));
@@ -2023,7 +2031,7 @@ function onRoad(o,s,off){const{a,mx,mn}=ROAD;o.position.x=mx+Math.sin(a)*off+s*M
 [[0,2.4,1,7,0],[90,4.6,-1,7.5,1]].forEach(([s,off,dir,v,c])=>{const o=car(CARC[c]);o.rotation.y=ROAD.a+(dir<0?Math.PI:0);scene.add(o);MOV.push({o,s,off,dir,v,kind:'car'})});
 [[-40,0.3,1,1.25,0xC4553F,1.66],[-38.9,0.75,1,1.25,0x2F4A6B,1.8],[25,0.5,-1,1.35,0xD9B44A,1.72],[80,0.3,-1,1.1,0x4F7F6A,1.15],[81,0.75,-1,1.1,0xB86B8A,1.68],[-90,0.5,1,1.3,0x6B8CA6,1.74],[140,0.4,-1,1.2,0xE9E8E3,1.7],[-130,0.6,1,1.4,0x8E2F2A,1.62]].forEach(([s,off,dir,v,c,h])=>{const o=person(h,c);scene.add(o);MOV.push({o,s,off,dir,v,kind:'walk',ph:s})});
 function animStep(dt){const lim=ROAD.L/2+45;for(const m of MOV){m.s+=m.dir*m.v*dt;if(m.s>lim)m.s=-lim;if(m.s<-lim)m.s=lim;onRoad(m.o,m.s,m.off);
-  if(m.kind==='walk'){m.ph+=dt*7;m.o.position.y=0.3+Math.abs(Math.sin(m.ph))*0.04}else m.o.position.y=0.14}}
+  if(m.kind==='walk'){m.ph+=dt*7;m.o.position.y=0.1+Math.abs(Math.sin(m.ph))*0.04}else m.o.position.y=0.14}}
 /* ---------- MEBLE TARASOWE I SYLWETKI LUDZI (styl wizualizacji: drewno + białe poduszki) ---------- */
 const WOOD=0xB08A60,CUSH=0xEDEBE4,CONC=0xCFCDC6;
 function furniture(kind){const g=new THREE.Group(),b=(w,h,d,c,x,y,z)=>{const o=BX(w,h,d,MS(c));o.position.set(x,y,z);g.add(o)};
