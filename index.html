@@ -370,6 +370,32 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
   /* telefon = krótka wizyta: tylko to, co najważniejsze */
   #ranking,.yrmore,#okolica .mapgrid>div:first-child,.panel__foot,.toolbar .tgroup:first-child,#buildBtn,#porownanie .seclink{display:none!important}
   .tabbar a[href="#porownanie"]{}
+  /* karta domu = mała pigułka w prawym górnym rogu, nie zasłania makiety */
+  .tag{left:auto!important;right:8px!important;top:8px!important;bottom:auto!important;width:auto!important;max-width:calc(100% - 150px);padding:6px 6px 6px 10px!important;max-height:58%!important;box-shadow:0 4px 16px rgba(27,29,27,.12)}
+  .tag.tag--closed{min-width:0!important;padding:6px 6px 6px 10px!important}
+  .tag__head{flex-direction:row!important;align-items:center;gap:6px!important}
+  .tag__toggle{width:auto!important;gap:6px!important}
+  .tag__code,.tag.tag--closed .tag__code{font-size:15px!important}
+  .tag .status{font-size:0!important;padding:0!important;background:none!important;gap:0}
+  .tag .status::before{width:8px;height:8px}
+  .tag__chev{font-size:18px!important;width:12px!important}
+  .tag__head .btn-in{display:none!important}
+  .tag__head .btn-in.on{display:inline-flex!important;all:unset;font:500 12px var(--f-body)!important;color:var(--c-grafit);border-bottom:1px solid var(--c-grafit);margin:0 4px;cursor:pointer;font-size:0!important}
+  .tag__head .btn-in.on::after{content:"Wyjdź";font-size:12px}
+  .tag:not(.tag--closed) .tag__head .btn-in{display:inline-flex!important;all:unset;order:5;flex-basis:100%;font:500 13px var(--f-body)!important;color:var(--c-grafit);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0}
+  .tag:not(.tag--closed) .tag__head .btn-in::after{content:none}
+  .tag:not(.tag--closed) .tag__head .btn-in.on{font-size:13px!important}
+  .tip{position:absolute;z-index:6;left:50%;bottom:52px;transform:translateX(-50%);font:400 12px var(--f-body);background:rgba(27,29,27,.86);color:#F7F7F4;padding:6px 12px;border-radius:99px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
+  .tip.on{opacity:1}
+  .tag:not(.tag--closed){width:calc(100% - 16px)!important;max-width:none}
+  .tag:not(.tag--closed) .tag__head{flex-wrap:wrap}
+  .tag:not(.tag--closed) .tag__toggle{flex:1}
+  /* pasek słońca w jednym wierszu */
+  .sunbar{flex-wrap:nowrap!important;gap:4px!important;padding:4px 6px!important}
+  .sunbar #hour{flex:1 1 auto!important;order:0!important;min-width:60px;height:20px!important}
+  .sunbar .chip--sm{min-height:28px!important;padding:3px 8px!important;font-size:12px!important}
+  .sunbar #hOut{display:none}
+  .sunbar .icbtn{min-width:32px!important;min-height:32px!important}
   /* dolny pasek sekcji */
   .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:150;display:flex;background:rgba(247,247,244,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--c-linia);padding:0 4px env(safe-area-inset-bottom)}
   .tabbar a{flex:1;text-align:center;padding:12px 2px 11px;font:500 12px var(--f-body);color:var(--c-beton);text-decoration:none;border-top:2px solid transparent;margin-top:-1px}
@@ -2165,8 +2191,11 @@ const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
 ren.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 ren.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
   const r=ren.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
-  const hit=ray.intersectObjects(picks).find(h=>h.object.material.opacity>0.5);if(!hit)return;const ids=hit.object.userData.ids;
-  sel=ids.length===1?ids[0]:(hit.object.userData.grp.worldToLocal(hit.point.clone()).x<0?ids[0]:ids[1]);paint()});
+  const hit=ray.intersectObjects(picks).find(h=>h.object.material.opacity>0.5);if(!hit)return;const ids=hit.object.userData.ids,prev=sel;
+  sel=ids.length===1?ids[0]:(hit.object.userData.grp.worldToLocal(hit.point.clone()).x<0?ids[0]:ids[1]);paint();
+  /* telefon: drugie stuknięcie w wybrany dom otwiera wnętrze (zamiast przycisku) */
+  if(MOB.matches&&!intOn&&!walking){if(prev===sel)setInterior(true);else mobTip('Stuknij jeszcze raz, aby zajrzeć do środka')}});
+function mobTip(s){let t=document.querySelector('#wrap .tip');if(!t){t=document.createElement('div');t.className='tip';document.getElementById('wrap').appendChild(t)}t.textContent=s;t.classList.add('on');clearTimeout(mobTip.h);mobTip.h=setTimeout(()=>t.classList.remove('on'),2600)}
 ren.domElement.addEventListener('dblclick',()=>{if(sel&&!walking)setInterior(true)});
 
 {const fb=document.getElementById('fsBtn');fb.onclick=()=>{const on=document.body.classList.toggle('is-full');fb.innerHTML=on?IC_CLOSE+' Zamknij':IC_FULL+' Pełny ekran';
