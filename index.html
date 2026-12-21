@@ -2465,8 +2465,8 @@ function renderMap(){const W=720,Hm=500,cx=96,cy=236,k=34,km=(la,lo)=>[(lo-LON)*
   s+=`<path d="${city}" fill="#EDEEEA"/><path d="${city}" fill="url(#hatch)"/>`;
   s+=MAPCTX.f.map(f=>`<path d="M${P(f)}Z" fill="#DFE5D5"/>`).join('');
   s+=`<path d="${city}" fill="none" stroke="#C5C8C2" stroke-width="1" stroke-dasharray="4 3"/>`;
-  s+=MAPCTX.r.map(l=>`<path d="M${P(l)}" fill="none" stroke="#C3D0D3" stroke-width="1.6"/>`).join('');
-  s+=`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${MAPCTX.s.map(l=>'M'+P(l)).join('')}" stroke="#D6D8D2" stroke-width=".9"/><path d="${MAPCTX.p.map(l=>'M'+P(l)).join('')}" stroke="#C5C8C2" stroke-width="1.5"/><path d="${MAPCTX.m.map(l=>'M'+P(l)).join('')}" stroke="#A7AAA2" stroke-width="2.4"/></g>`;
+  s+=MAPCTX.r.map(l=>`<path d="M${P(l)}" fill="none" stroke="#D2DCDF" stroke-width="1.2"/>`).join('');
+  s+=`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${MAPCTX.s.map(l=>'M'+P(l)).join('')}" stroke="#E3E5DF" stroke-width=".6"/><path d="${MAPCTX.p.map(l=>'M'+P(l)).join('')}" stroke="#DADCD5" stroke-width="1"/><path d="${MAPCTX.m.map(l=>'M'+P(l)).join('')}" stroke="#CDD0C9" stroke-width="1.5"/></g>`;
   const busy=[[cx-40,cy+30],[cx,cy+30],[cx+40,cy+30],...pts.map(p=>[p.x,p.y]),...[2,5,10].map(r=>[cx+r*k*0.6,cy-r*k*0.8-8])],pl=[];
   MAPCTX.pl.filter(q=>q[3]==='village').sort((a,b)=>Math.hypot(a[1],a[2])-Math.hypot(b[1],b[2])).forEach(([n,x,y])=>{const X=cx+x*k,Y=cy-y*k;
     if(X<20||X>W-60||Y<20||Y>Hm-20)return;const w=n.length*5.6+8;if([...busy.map(([bx,by])=>[bx-14,by-12,bx+14,by+12]),...pl].some(([a,b,c,d])=>X<c&&X+w>a&&Y-8<d&&Y+8>b))return;pl.push([X-3,Y-8,X+w,Y+8]);
