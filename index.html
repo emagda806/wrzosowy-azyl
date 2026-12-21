@@ -304,6 +304,17 @@ b,strong{font-weight:600}
 body.is-full{overflow:hidden}
 body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!important;height:100dvh!important;min-height:0!important}
 /* ---------- telefon: immersyjnie, jedna kolumna, przyciski pod palec ---------- */
+/* pasek widoku: gdzie jestem i jak wyjść (wnętrze, poddasze, spacer) */
+.viewbar{position:absolute;z-index:7;left:50%;top:16px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(27,29,27,.9);color:#F7F7F4;padding:5px 5px 5px 14px;border-radius:99px;font:400 13px var(--f-body);white-space:nowrap;box-shadow:0 6px 20px rgba(27,29,27,.18)}
+.viewbar[hidden]{display:none}
+.viewbar .vb-t{margin-right:4px}.viewbar .vb-k{font:400 11px var(--f-mono);letter-spacing:.06em;color:#A7AAA2;margin-right:6px}
+.viewbar button{all:unset;box-sizing:border-box;cursor:pointer;font:500 13px var(--f-body);padding:6px 12px;border-radius:99px;color:#F7F7F4;display:inline-flex;align-items:center;gap:6px}
+.viewbar button:hover{background:#3A3D39}.viewbar button.on{background:#F7F7F4;color:var(--c-grafit)}
+.viewbar .vb-x{background:#F7F7F4;color:var(--c-grafit)}.viewbar .vb-x:hover{background:var(--c-wrzos);color:#F7F7F4}
+.viewbar .vb-sep{width:1px;height:18px;background:#3A3D39;margin:0 2px}
+.walkpad{position:absolute;z-index:7;right:12px;bottom:64px;display:none;flex-direction:column;gap:8px}
+.walkpad button{all:unset;width:52px;height:52px;border-radius:50%;background:rgba(247,247,244,.94);box-shadow:0 4px 14px rgba(27,29,27,.16);display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none}
+.walkpad button:active{background:var(--c-grafit);color:#F7F7F4}
 @media (max-width:760px){
   .pnav{gap:0!important;padding-top:0;height:56px;flex-wrap:nowrap}
   .pnav a:not(.pnav__brand):not(.pnav__cta){display:none}
@@ -370,6 +381,12 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
   /* telefon = krótka wizyta: tylko to, co najważniejsze */
   #ranking,.yrmore,#okolica .mapgrid>div:first-child,.panel__foot,.toolbar .tgroup:first-child,#buildBtn,#porownanie .seclink{display:none!important}
   .tabbar a[href="#porownanie"]{}
+  .viewbar{top:auto;bottom:50px;font-size:12px;padding:4px 4px 4px 12px;max-width:calc(100% - 16px)}
+  .viewbar .vb-k{display:none}
+  .viewbar button{padding:8px 12px;font-size:12px}
+  body.walking .walkpad{display:flex}
+  body.in-view .tag{display:none}
+  .tip{bottom:100px}
   /* karta domu = mała pigułka w prawym górnym rogu, nie zasłania makiety */
   .tag{left:auto!important;right:8px!important;top:8px!important;bottom:auto!important;width:auto!important;max-width:calc(100% - 150px);padding:6px 6px 6px 10px!important;max-height:58%!important;box-shadow:0 4px 16px rgba(27,29,27,.12)}
   .tag.tag--closed{min-width:0!important;padding:6px 6px 6px 10px!important}
@@ -448,6 +465,7 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
       <span id="heatProg" class="mono toolbar__note"></span>
     </div>
     <div id="wrap">
+      <div class="viewbar" id="viewbar" hidden></div>
       <div id="labels" style="position:absolute;inset:0;pointer-events:none"></div>
       <div class="hud hud--tl"><span class="ov ov--plain"><span id="compass" style="display:inline-block;line-height:1">↑</span> N</span><button class="ov ov--plain fsbtn" id="fsBtn" aria-label="Pełny ekran"><svg class="ic" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 4.5V1h3.5M11 4.5V1H7.5M1 7.5V11h3.5M11 7.5V11H7.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg> Pełny ekran</button></div>
       <button data-c="trawnik" hidden></button>
@@ -2600,6 +2618,29 @@ links.forEach(a=>{const s=document.querySelector(a.getAttribute('href'));if(s)io
  const fix=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)?2:1});let n;
    while(n=w.nextNode()){const v=n.nodeValue,r=v.replace(RX1,'$1$2\u00A0').replace(RX1,'$1$2\u00A0').replace(RX2,'$1\u00A0$2').replace(/(Etap\w*) (I{1,3})\b/g,'$1\u00A0$2');if(r!==v)n.nodeValue=r}};
  fix(document.body);let q;new MutationObserver(()=>{clearTimeout(q);q=setTimeout(()=>fix(document.body),60)}).observe(document.body,{childList:true,subtree:true,characterData:true})}
+
+/* ---------- wejście i wyjście z widoków: jeden pasek, Esc, na telefonie strzałki spaceru ---------- */
+{const vb=document.getElementById('viewbar'),wp=document.createElement('div');wp.className='walkpad';
+ const AR=d=>`<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+ wp.innerHTML=`<button data-k="w" aria-label="Idź do przodu">${AR('M4 11l5-5 5 5')}</button><button data-k="s" aria-label="Cofnij się">${AR('M4 7l5 5 5-5')}</button>`;
+ document.getElementById('wrap').appendChild(wp);
+ wp.querySelectorAll('button').forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();keys[k]=1},off=()=>{keys[k]=0};
+   b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,off))});
+ const isMob=()=>MOB.matches;
+ window.syncView=function(){const w=walking,i=intOn&&!w;document.body.classList.toggle('walking',w);document.body.classList.toggle('in-view',w||i);
+   if(!w&&!i){vb.hidden=true;vb.innerHTML='';return}
+   const esc=isMob()?'':'<span class="vb-k">Esc</span>';let h='';
+   if(w)h=`<span class="vb-t">Spacer · ${sel}</span>${isMob()?'':'<span class="vb-k">W A S D · przeciągnij, by się rozejrzeć</span>'}${esc}<button class="vb-x" data-vx>${IC_CLOSE} Zakończ spacer</button>`;
+   else{const att=PLANS[U[sel].t]?.attic,l=INT?INT.level:0;
+     h=`<span class="vb-t">Wnętrze · ${sel}</span>`+(att?`<span class="vb-sep"></span><button data-vl="0" class="${l===0?'on':''}">parter</button><button data-vl="1" class="${l===1?'on':''}">poddasze</button><span class="vb-sep"></span>`:'')+`${esc}<button class="vb-x" data-vx>${IC_CLOSE} Wyjdź z domu</button>`}
+   vb.innerHTML=h;vb.hidden=false;
+   vb.querySelector('[data-vx]').onclick=()=>{if(walking)walk(false);else setInterior(false)};
+   vb.querySelectorAll('[data-vl]').forEach(b=>b.onclick=()=>setLevel(+b.dataset.vl))};
+ const wrapFn=n=>{const f=window[n];window[n]=function(...a){const r=f.apply(this,a);syncView();return r}};
+ ['setInterior','walk','setLevel'].forEach(wrapFn);
+ /* Esc: najpierw spacer (obsłużony wyżej), potem wnętrze, na końcu pełny ekran */
+ addEventListener('keydown',e=>{if(e.key!=='Escape'||walking||!intOn)return;e.stopImmediatePropagation();setInterior(false)},true);
+ MOB.addEventListener?.('change',syncView);syncView()}
 </script>
 </body>
 </html>
