@@ -21,5 +21,20 @@ const [,,A,B,OUT]=process.argv;
           [a,b]={front:[[x+s*5,5,B.d/2+19],[x,2,B.d/2]],ogrod:[[x+s*5,5,-B.d/2-17],[x,2,-B.d/2]],bok:[[s*(B.w/2+8),3.5,9],[s*B.w/2,1.5,2]]}[v],V=q=>g.localToWorld(new THREE.Vector3(...q));
         cam.position.copy(V(a));cam.lookAt(V(b));ren.render(scene,cam);return ren.domElement.toDataURL('image/jpeg',.85)},[id,v]);
       fs.writeFileSync(path.join(OUT,`${id.replace(' ','')}-${v}-${n}.jpg`),Buffer.from(u.split(',')[1],'base64'))}
+    /* wnętrza: rzut z góry + meble w ścianach i zastawione drzwi */
+    for(const id of await p.evaluate(()=>Object.keys(units))){
+      const {u,t}=await p.evaluate(id=>{sel=id;buildInterior(id);cancelAnimationFrame(camAnim);const g=INT.g,B=BUD[units[id].b],t=[],gi=g.matrixWorld.clone().invert();g.updateMatrixWorld(true);
+        const bb=m=>new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position).applyMatrix4(gi.clone().multiply(m.matrixWorld)),W=[],F=[];
+        g.traverse(m=>{if(!m.isMesh)return;if(m.userData.sciana&&!(INT.att&&INT.att.children.includes(m)))W.push(bb(m));else if(m.userData.mebel)F.push(bb(m))});
+        let sc=0,dr=0;F.forEach(f=>{const c=f.clone().expandByScalar(-0.06);if(c.isEmpty())return;if(W.some(w=>w.intersectsBox(c)))sc++;
+          if(f.max.y>0.15&&f.min.y<1.9&&(INT.gaps||[]).some(([x,z,wd])=>c.intersectsBox(new THREE.Box3(new THREE.Vector3(x-wd/2+.1,.1,z-wd/2+.1),new THREE.Vector3(x+wd/2-.1,1.9,z+wd/2-.1)))))dr++});
+        if(sc)t.push(id+': meble wchodzące w ścianę: '+sc);if(dr)t.push(id+': meble zastawiające drzwi: '+dr);
+        const c=g.localToWorld(new THREE.Vector3(0,0,0));cam.position.set(c.x,34,c.z+9);cam.lookAt(c);const shot=()=>{scene.updateMatrixWorld(true);ren.render(scene,cam);return ren.domElement.toDataURL('image/jpeg',.85)};
+        const u=[shot()];if(INT.att){setLevel(1);u.push(shot())}clearInterior();return{u,t}},id);
+      if(t.length){console.log(n,t.join('\n  '));if(n==='nowa')bad+=t.length}
+      u.forEach((q,i)=>fs.writeFileSync(path.join(OUT,`${id.replace(' ','')}-${i?'poddasze':'wnetrze'}-${n}.jpg`),Buffer.from(q.split(',')[1],'base64')))}
     await p.close()};
-  await Promise.all([run('stara',A),run('nowa',B)]);await br.close();process.exit(bad?1:0)})();
+  await Promise.all([run('stara',A),run('nowa',B)]);await br.close();
+  /* które domy zmieniły wygląd (kontrola, czy poprawka nie ruszyła innych) */
+  const zm={};fs.readdirSync(OUT).filter(f=>f.endsWith('-nowa.jpg')).forEach(f=>{const o=path.join(OUT,f.replace('-nowa','-stara')),[id,v]=f.split('-');if(!fs.existsSync(o)||!fs.readFileSync(o).equals(fs.readFileSync(path.join(OUT,f))))(zm[id]=zm[id]||[]).push(v)});
+  console.log('zmienione ujęcia:',Object.entries(zm).map(([k,v])=>k+' ('+v.join(', ')+')').join('; ')||'brak');process.exit(bad?1:0)})();
