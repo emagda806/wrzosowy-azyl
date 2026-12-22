@@ -1,0 +1,29 @@
+/* Automatyczne sprawdzenie przed publikacją: node tools/sprawdz.js
+   Kończy się kodem 1, gdy coś nie gra. Reszta listy (rzeczy do obejrzenia) jest w CLAUDE.md */
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{spawn,execFileSync}=require('child_process');
+const R=path.join(__dirname,'..'),PORT='8197',W=[],ok=(n,w,opis='')=>W.push([!!w,n,opis]);
+for(const f of fs.readdirSync(path.join(R,'js')).filter(f=>f.endsWith('.js'))){let d=1;try{execFileSync(process.execPath,['--check',path.join(R,'js',f)],{stdio:'pipe'})}catch(e){d=0}ok('składnia '+f,d)}
+{const p=path.join(R,'index.html'),a=fs.readFileSync(p,'utf8');execFileSync(process.execPath,[path.join(__dirname,'wersja.js')],{stdio:'pipe'});const b=fs.readFileSync(p,'utf8');if(a!==b)fs.writeFileSync(p,a);ok('numer wersji plików aktualny',a===b,a===b?'':'uruchom node tools/wersja.js i zapisz')}
+const srv=spawn(process.execPath,[path.join(__dirname,'serwer.js'),PORT]);process.on('exit',()=>srv.kill());
+(async()=>{await new Promise(r=>setTimeout(r,600));const b=await chromium.launch();
+ const otworz=async(w,h)=>{const p=await b.newPage({viewport:{width:w,height:h}}),er=[];p.on('pageerror',e=>er.push(e.message));p.on('response',r=>r.status()>=400&&!/favicon/.test(r.url())&&er.push(r.status()+' '+r.url()));await p.goto(`http://127.0.0.1:${PORT}/`);await p.evaluate(()=>uruchomMakiete());
+  await p.waitForFunction(()=>{try{return groundM.map&&document.getElementById('orbitHint').textContent}catch(e){return 0}});return [p,er]};
+ const komputer=async()=>{const [p,er]=await otworz(1366,768);
+  const o=await p.evaluate(()=>{window.requestAnimationFrame=()=>0;const o={},led=()=>LEDS.filter(m=>m.visible).length,h=v=>{hour.value=v;setSun()};scene.updateMatrixWorld(true);
+   h(12);o.dzien=led();h(22);o.noc=led();o.led=LEDS.length;const bb=document.getElementById('buildBtn');bb.click();buildM=0;applyBuild();o.budowa=led();bb.click();o.poBudowie=led();h(17.5);
+   o.wnetrza=Object.keys(units).filter(id=>{try{buildInterior(id);return !INT||INT.id!==id}catch(e){return true}});setInterior(false);
+   /* pompy: 12 sztuk, nic na nich nie stoi */
+   const P=[];scene.traverse(x=>x.userData.pompa&&P.push(x));o.pompy=P.length;o.kolizje=[];P.forEach(x=>{const bx=new THREE.Box3().setFromObject(x).expandByScalar(-0.02);x.parent.children.forEach(c=>{if(c===x||c.userData.house)return;const cb=new THREE.Box3().setFromObject(c);if(cb.intersectsBox(bx)&&cb.max.y>bx.min.y+0.4)o.kolizje.push(x.userData.pompa)})});
+   /* stacja i droga nie wchodzą na sąsiada; auta nie wjeżdżają w stację */
+   const{a,mx,mn,L}=ROAD,s=q=>(q.x-mx)*Math.cos(a)+(-q.z-mn)*Math.sin(a);let lo=1e9,md=1e9;const C=MOV.filter(m=>m.kind==='car');for(let i=0;i<7000;i++){animStep(1/20);C.forEach((m,j)=>{lo=Math.min(lo,s(m.o.position));for(let k=0;k<j;k++)md=Math.min(md,m.o.position.distanceTo(C[k].o.position))})}
+   o.autoOdDrogi=lo+L/2-ROAD.pocz;o.autaOdstep=md;const sb=new THREE.Box3().setFromObject(ROAD.trafo);o.drzewaNaStacji=DRZEWA.filter(d=>sb.distanceToPoint(new THREE.Vector3(d[0],sb.min.y,d[1]))<0.5).length;
+   ren.render(scene,cam);o.trojkaty=ren.info.render.triangles;o.wywolania=ren.info.render.calls;return o});
+  ok('komputer: bez błędów',!er.length,er.join('; '));ok('światła LED: w dzień zgaszone, w nocy wszystkie',o.dzien===0&&o.noc===o.led&&o.budowa===0&&o.poBudowie===o.led,`${o.dzien}/${o.noc}/${o.led}`);
+  ok('wnętrza wszystkich lokali',!o.wnetrza.length,o.wnetrza.join(', '));ok('pompy ciepła: 12, bez kolizji',o.pompy===12&&!o.kolizje.length,o.pompy+' '+o.kolizje.join(', '));
+  ok('auta zostają na drodze i nie zderzają się',o.autoOdDrogi>1.9&&o.autaOdstep>1.9,`od stacji ${o.autoOdDrogi.toFixed(1)} m, odstęp ${o.autaOdstep.toFixed(1)} m`);ok('drzewa nie stoją na stacji',!o.drzewaNaStacji);
+  ok('ciężar sceny (do 160 tys. trójkątów, 1500 wywołań)',o.trojkaty<160e3&&o.wywolania<1500,`${o.trojkaty} / ${o.wywolania}`)};
+ const przyciski=async()=>{const [p,er]=await otworz(1366,768);await p.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';document.getElementById('wrap').scrollIntoView({block:'end',behavior:'instant'})});await p.waitForTimeout(500);
+  const kat=()=>p.evaluate(()=>(ctl.getAzimuthalAngle()-ROAD.a)*180/Math.PI),kl=async k=>{await p.click(`[data-ob=${k}]`);await p.waitForTimeout(2600);return kat()},x=[await kl('l'),await kl('p')];ok('przyciski obrotu: równo co 90°',Math.abs(x[0])<1&&Math.abs(x[1]-90)<1&&!er.length,x.map(v=>v.toFixed(1)).join(', ')+er.join('; '))};
+ const telefon=async()=>{const [p,er]=await otworz(390,844);const o=await p.evaluate(()=>({szer:document.documentElement.scrollWidth,ob:getComputedStyle(document.getElementById('obrot')).display}));ok('telefon: bez błędów',!er.length,er.join('; '));ok('telefon: nic nie wystaje, przyciski obrotu schowane',o.szer<=390&&o.ob==='none',o.szer+' '+o.ob)};
+ for(const f of [()=>Promise.all([komputer(),telefon()]),przyciski])await f().catch(e=>ok('sprawdzenie przerwane',0,e.message.split('\n')[0]));
+ await b.close();W.forEach(([d,n,t])=>console.log(d?'OK ':'ŹLE',n,t?'· '+t:''));const z=W.filter(w=>!w[0]).length;console.log(z?`\nNIE PUBLIKOWAĆ: ${z} do poprawy`:'\nWszystko OK');process.exit(z?1:0)})();
