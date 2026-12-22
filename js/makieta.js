@@ -164,9 +164,9 @@ function pien(L,kol,laty){const P=[],N=[],K=[],I=[],up=new THREE.Vector3(),e1=ne
       P.push(p[0]+(q[0]-p[0])*f+x*r,p[1]+(q[1]-p[1])*f+y*r,p[2]+(q[2]-p[2])*f+z*r);N.push(x,y,z);K.push(kol[0]*c,kol[1]*c,kol[2]*c);if(h<H&&i<S){const a0=k+h*(S+1)+i,b=a0+S+1;I.push(a0,b,a0+1,b,b+1,a0+1)}}});
   return bufor(P,N,K,I)}
 const DRZEWA=[],KRZEWY=[],BR=[0.40,0.33,0.26],
-GAT=[/* lipa */{l:[[150,0.69],[67,1.00],[28,1.40]].map(([n,w])=>korona([[0,4.3,0,1.75,1.05],[1.15,3.6,0.35,1.2,0.9],[-1.05,3.7,0.6,1.25,0.9],[0.1,3.5,-1.2,1.2,0.9],[-0.25,5.35,0.1,1.05,0.95]],n,w,1)),p:pien([[[0,-0.1,0],[0.05,2.3,0],0.24,0.17],[[0.05,2.1,0],[0,4.4,0.1],0.17,0.05],[[0,2,0],[1.1,3.6,0.35],0.1,0.03],[[0,2.1,0],[-1,3.7,0.55],0.1,0.03],[[0,2.2,0],[0.1,3.5,-1.1],0.09,0.03]],BR),k:[0xA6BF86,0x9DB87D,0xB0C68F]},
- /* klon, szeroki */{l:[[150,0.69],[67,1.00],[28,1.40]].map(([n,w])=>korona([[0.2,3.9,0,1.6,0.85],[1.5,3.5,-0.4,1.15,0.85],[-1.45,3.6,-0.3,1.2,0.85],[0.35,3.5,1.3,1.15,0.85],[-0.4,3.7,-1.35,1.1,0.85],[0.1,4.8,0.1,1.2,0.8]],n,w,2)),p:pien([[[0,-0.1,0],[-0.08,1.8,0.05],0.27,0.2],[[-0.08,1.6,0],[0.9,3.6,-0.2],0.15,0.04],[[-0.08,1.6,0],[-1.2,3.6,-0.2],0.15,0.04],[[-0.08,1.7,0],[0.2,4.6,0.2],0.14,0.04],[[0,1.8,0],[0.3,3.5,1.2],0.1,0.03]],BR),k:[0x98B37A,0xA2BB84,0x8FAB72]},
- /* brzoza, smukła */{l:[[120,0.55],[54,0.80],[28,1.12]].map(([n,w])=>korona([[0,5.2,0,0.85,1.35],[0.4,4,0.2,0.95,1.2],[-0.45,3.9,-0.1,0.95,1.2],[0,3.1,0.35,0.95,0.95],[0.15,3.3,-0.55,0.8,1]],n,w,3)),p:pien([[[0,-0.1,0],[0.08,3.2,0],0.15,0.1],[[0.08,3.1,0],[0,5.9,0],0.1,0.03],[[0.05,2.3,0],[0.6,3.9,0.2],0.05,0.02],[[0.05,2.5,0],[-0.6,4,-0.1],0.05,0.02]],[0.86,0.85,0.8],true),k:[0xB6CA91,0xAEC489,0xBFD09B]}],
+GAT=[/* lipa */{l:[[150,0.69],[67,1.00],[26,1.40]].map(([n,w])=>korona([[0,4.3,0,1.75,1.05],[1.15,3.6,0.35,1.2,0.9],[-1.05,3.7,0.6,1.25,0.9],[0.1,3.5,-1.2,1.2,0.9],[-0.25,5.35,0.1,1.05,0.95]],n,w,1)),p:pien([[[0,-0.1,0],[0.05,2.3,0],0.24,0.17],[[0.05,2.1,0],[0,4.4,0.1],0.17,0.05],[[0,2,0],[1.1,3.6,0.35],0.1,0.03],[[0,2.1,0],[-1,3.7,0.55],0.1,0.03],[[0,2.2,0],[0.1,3.5,-1.1],0.09,0.03]],BR),k:[0xA6BF86,0x9DB87D,0xB0C68F]},
+ /* klon, szeroki */{l:[[150,0.69],[67,1.00],[26,1.40]].map(([n,w])=>korona([[0.2,3.9,0,1.6,0.85],[1.5,3.5,-0.4,1.15,0.85],[-1.45,3.6,-0.3,1.2,0.85],[0.35,3.5,1.3,1.15,0.85],[-0.4,3.7,-1.35,1.1,0.85],[0.1,4.8,0.1,1.2,0.8]],n,w,2)),p:pien([[[0,-0.1,0],[-0.08,1.8,0.05],0.27,0.2],[[-0.08,1.6,0],[0.9,3.6,-0.2],0.15,0.04],[[-0.08,1.6,0],[-1.2,3.6,-0.2],0.15,0.04],[[-0.08,1.7,0],[0.2,4.6,0.2],0.14,0.04],[[0,1.8,0],[0.3,3.5,1.2],0.1,0.03]],BR),k:[0x98B37A,0xA2BB84,0x8FAB72]},
+ /* brzoza, smukła */{l:[[120,0.55],[54,0.80],[26,1.12]].map(([n,w])=>korona([[0,5.2,0,0.85,1.35],[0.4,4,0.2,0.95,1.2],[-0.45,3.9,-0.1,0.95,1.2],[0,3.1,0.35,0.95,0.95],[0.15,3.3,-0.55,0.8,1]],n,w,3)),p:pien([[[0,-0.1,0],[0.08,3.2,0],0.15,0.1],[[0.08,3.1,0],[0,5.9,0],0.1,0.03],[[0.05,2.3,0],[0.6,3.9,0.2],0.05,0.02],[[0.05,2.5,0],[-0.6,4,-0.1],0.05,0.02]],[0.86,0.85,0.8],true),k:[0xB6CA91,0xAEC489,0xBFD09B]}],
 IGL=[/* sosna: wysoki rudy pień, nieregularna korona u góry */{l:korona([[0.2,9.6,0,1.5,0.8],[-0.9,8.3,0.5,1.5,0.6],[1.1,7.9,-0.3,1.45,0.6],[-0.4,6.9,-1,1.5,0.55],[0.7,6.3,0.9,1.35,0.55],[-1.2,5.6,0.1,1.15,0.55],[0.9,4.9,-0.7,1,0.55]],165,0.58,5,1),p:pien([[[0,-0.1,0],[0.1,4.5,0],0.24,0.18],[[0.1,4.4,0],[0.15,9.6,0],0.18,0.05],[[0.1,6,0],[-1,8.2,0.5],0.07,0.03],[[0.1,5.6,0],[1.1,7.8,-0.3],0.07,0.03],[[0.1,4.4,0],[0.9,4.9,-0.7],0.06,0.02],[[0.1,4.8,0],[-1.1,5.6,0.1],0.06,0.02]],[0.47,0.35,0.27]),k:[0x7F9A72,0x76916A,0x88A27B]},
  /* świerk: stożek od ziemi */{l:korona([[0,1.5,0,2.1,0.34],[0,2.7,0,1.85,0.36],[0,3.9,0,1.6,0.4],[0,5.1,0,1.33,0.46],[0,6.3,0,1.06,0.56],[0,7.5,0,0.78,0.75],[0,8.7,0,0.5,1.2],[0,10,0,0.2,3]],185,0.6,6,1),p:pien([[[0,-0.1,0],[0,9.6,0],0.2,0.03]],BR),k:[0x6A8870,0x62806A,0x739078]}],
 IGLASTE=[],KRZAK=korona([[0,0.1,0,0.85,0.8],[0.5,-0.05,0.25,0.6,0.8],[-0.45,0,-0.25,0.62,0.85],[0.05,-0.05,-0.5,0.55,0.8]],44,0.46,4),KRZAK3=korona([[0,0.1,0,0.9,0.8],[0.5,-0.05,0.2,0.6,0.8],[-0.45,0,-0.25,0.62,0.85]],14,0.82,7),DALEKIE=[],DALEKIEK=[];
@@ -213,18 +213,53 @@ function car(col){const g=new THREE.Group(),A=AUTO,m=MS(col),b=(G,M,x=0,y=0,z=0,
   b(A.nad,m);b(A.prog,A.mG);b(A.szyby,A.mSz);b(A.tyl,m);b(A.pas,A.mT);b(A.tablica,A.mTa,-2.2,0.76);b(A.dach,m);A.slupy.forEach(q=>b(q,m));
   [-1.36,1.36].forEach(x=>[-1,1].forEach(z=>{b(A.nadkole,A.mG,x,0.41,z*0.84).rotation.x=Math.PI/2;b(A.kolo,A.mG,x,0.38,z*0.85).rotation.x=Math.PI/2;b(A.felga,A.mF,x,0.38,z*0.956).rotation.x=Math.PI/2}));
   [-1,1].forEach(z=>{b(A.reflektor,LEDM,2.11,0.85,z*0.62,[0.12,0.05,0.2]);b(A.lusterko,m,0.62,1.2,z*0.95,[0.07,0.08,0.11])});return g}
+/* czerwone auto sportowe (bez marki): 4,5 m długości, 1,2 m wysokości, szczegółowość jak w pozostałych autach; dwie siatki z kolorami w wierzchołkach */
+function sportowe(){const RED=0xC4121A,CZ=0x15171A,V=(x,y,z)=>new THREE.Vector3(x,y,z),
+  siatka=(L,M)=>{const P=[],N=[],K=[],c=new THREE.Color(),m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
+    L.forEach(([G,k,x=0,y=0,z=0,ro=[0,0,0],s=[1,1,1]])=>{const g=(G.index?G.toNonIndexed():G.clone()).applyMatrix4(m.compose(V(x,y,z),q.setFromEuler(e.set(...ro)),V(...s)));P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);c.setHex(k);for(let i=g.attributes.position.count;i--;)K.push(c.r,c.g,c.b)});
+    const G=new THREE.BufferGeometry();[['position',P],['normal',N],['color',K]].forEach(([n,a])=>G.setAttribute(n,new THREE.Float32BufferAttribute(a,3)));return mesh(G,M)},
+  /* wartość z tabeli [x, w] wygładzona między punktami */
+  tab=(T,x)=>{let i=0;while(i<T.length-2&&x>T[i+1][0])i++;const [a,b]=[T[i],T[i+1]],d=(b[1]-a[1])/(b[0]-a[0]),n=j=>j<=0||j>=T.length-1?(j<=0?(T[1][1]-T[0][1])/(T[1][0]-T[0][0]):d):(T[j+1][1]-T[j-1][1])/(T[j+1][0]-T[j-1][0]),h=b[0]-a[0],t=(x-a[0])/h,t2=t*t,t3=t2*t;
+    return (2*t3-3*t2+1)*a[1]+(t3-2*t2+t)*h*n(i)+(3*t2-2*t3)*b[1]+(t3-t2)*h*n(i+1)};
+  const W=[[-2.2,0.8],[-2.1,0.89],[-1.4,0.95],[-0.6,0.915],[0,0.885],[0.8,0.91],[1.35,0.935],[1.85,0.87],[2.15,0.7],[2.28,0.48]],
+    BL=[[-2.2,0.83],[-1.9,0.9],[-1.4,0.94],[-0.9,0.88],[-0.3,0.78],[0.3,0.73],[0.9,0.76],[1.35,0.79],[1.8,0.68],[2.1,0.52],[2.28,0.4]],
+    SR=[[-2.2,0.85],[-1.9,0.89],[-1.3,0.88],[-0.4,0.8],[0.6,0.76],[1.2,0.66],[1.8,0.53],[2.1,0.44],[2.28,0.37]],
+    DO=[[-2.2,0.36],[-2,0.24],[-1.4,0.16],[1.6,0.15],[2.1,0.18],[2.28,0.24]];
+  /* karoseria: pół przekroju to punkty [część szerokości, wysokość], drugie pół to odbicie */
+  const X=[-2.2,-2.17,-2.08,-1.9,-1.4,-1,-0.6,0,0.6,1.05,1.4,1.75,2,2.15,2.28],pos=[],idx=[];
+  X.forEach(x=>{const w=tab(W,x),b=tab(BL,x),c=tab(SR,x),d=tab(DO,x),t=x<-0.2&&x>-1.2?0.05*Math.sin((x+1.2)*Math.PI):0,
+     H=[[0.86,d],[0.985,d+0.05],[1,d+(b-d)*0.3],[0.975-t,d+(b-d)*0.55],[1,b-0.1],[0.965,b-0.035],[0.86,b],[0.68,b+(c-b)*0.45-0.012],[0.45,c-0.008],[0.2,c]];
+     [...H.map(([z,y])=>[z*w,y]),...H.slice().reverse().map(([z,y])=>[-z*w,y])].forEach(([z,y])=>pos.push(x,y,z))});
+  const n=20;for(let k=0;k<X.length-1;k++)for(let i=0;i<n;i++){const a=k*n+i,b=k*n+(i+1)%n;idx.push(a,a+n,b,b,a+n,b+n)}
+  [[0,1],[X.length-1,0]].forEach(([k,o])=>{const m=pos.length/3;pos.push(X[k],k?0.31:0.62,0);for(let i=0;i<n;i++){const a=k*n+i,b=k*n+(i+1)%n;o?idx.push(m,a,b):idx.push(m,b,a)}});
+  const kar=new THREE.BufferGeometry();kar.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));kar.setIndex(idx);kar.computeVertexNormals();
+  const B=(a,b,c)=>new THREE.BoxGeometry(a,b,c),C=(a,h,k=16)=>new THREE.CylinderGeometry(a,a,h,k),KU=new THREE.SphereGeometry(1,10,8),HP=Math.PI/2,
+   kab=bryla([[-1.55,0.84,0.9,0.5,0.42],[-1.25,0.82,1.0,0.62,0.48],[-0.9,0.78,1.11,0.72,0.52],[-0.5,0.74,1.17,0.77,0.53],[-0.15,0.72,1.18,0.78,0.53],[0.2,0.7,1.11,0.77,0.52],[0.55,0.7,0.96,0.74,0.54],[0.85,0.7,0.82,0.68,0.56],[1.02,0.68,0.74,0.58,0.5]],4,24),
+   dach=bryla([[-1.02,1.02,1.09,0.5,0.45],[-0.8,1.08,1.145,0.535,0.47],[-0.5,1.12,1.19,0.545,0.47],[-0.15,1.13,1.2,0.545,0.47],[0.08,1.1,1.165,0.53,0.46]],4,20),
+   /* tylny słupek opadający na błotnik */
+   slup=bryla([[-1.62,0.8,0.915,0.7,0.6],[-1.3,0.8,1.0,0.725,0.56],[-1,0.8,1.085,0.75,0.535],[-0.72,0.8,1.15,0.775,0.525],[-0.62,0.8,1.165,0.782,0.53]],4,24);
+  const L=[[kar,RED],[kab,0x1B2024],[dach,RED],[slup,RED],
+     [B(0.62,0.012,0.7),0x1B2024,-1.27,1.035,0,[0,0,0.2]],
+     [B(0.2,0.035,1.5),RED,-2.12,0.9,0,[0,0,-0.18]]],
+   K=[[B(3.1,0.07,1.8),CZ,-0.05,0.16,0],[B(0.05,0.16,1.36),CZ,-2.2,0.7,0],[B(0.18,0.2,1.3),CZ,-2.12,0.34,0],[B(0.02,0.1,0.48),0xE9E8E3,-2.215,0.55,0]];
+  [-1,1].forEach(z=>{L.push([KU,RED,0.45,0.86,z*0.9,[0,0,0],[0.08,0.06,0.15]]);
+    K.push([KU,CZ,-0.72,0.6,z*0.855,[0,z*0.06,-0.35],[0.27,0.13,0.07]],[KU,CZ,2.27,0.315,z*0.24,[0,0,0],[0.035,0.045,0.17]],
+     [C(0.1,0.03),0xD0241C,-2.235,0.7,z*0.5,[0,0,HP]],[C(0.055,0.14,12),0xB9BDBE,-2.24,0.42,z*0.34,[0,0,HP]]);
+    [-1.36,1.36].forEach(x=>K.push([C(0.4,0.2,24),0x1B1D1B,x,0.37,z*0.852,[HP,0,0]],[C(0.345,0.22,24),0x1B1D1B,x,0.345,z*0.86,[HP,0,0]],[C(0.25,0.02,20),0xAEB2B3,x,0.345,z*0.968,[HP,0,0]]))});
+  const g=new THREE.Group(),lak=new THREE.MeshPhongMaterial({vertexColors:true,specular:0x5A5A5A,shininess:60}),mat=new THREE.MeshLambertMaterial({vertexColors:true});g.add(siatka(L,lak),siatka(K,mat));
+  [-1,1].forEach(z=>{const o=mesh(KU,LEDM);o.position.set(1.84,0.655,z*0.64);o.scale.set(0.2,0.03,0.05);o.rotation.set(0,z*0.35,-0.42);g.add(o)});return g}
 /* ruch: auta na drodze i spacerowicze wzdłuż drogi; pozycja liczona wzdłuż osi drogi */
 const MOV=[];
 function onRoad(o,s,off){const{a,mx,mn}=ROAD;o.position.x=mx+Math.sin(a)*off+s*Math.cos(a);o.position.z=-(mn-Math.cos(a)*off)-s*Math.sin(a)}
 /* auta jeżdżą drogą wewnętrzną z kostki (5 m, jak na planie osiedla na stronie), piesi idą poboczem */
 /* przy 1A droga się kończy i auta zawracają; z drugiej strony przyjeżdżają drogą zza Domu 7. Ruch prawostronny, równe odstępy, piesi zostają przy osiedlu */
 const ZAW=1.1,LIMZ=-(ROAD.L/2-ROAD.pocz-3.6),LIMW=ROAD.L/2+ROAD.dalej-0.6,LIMP=ROAD.L/2-6.5;/* piesi zawracają przed stacją */
-[0,1,3].forEach((c,i)=>{const D=LIMW-LIMZ,f=(i/3+0.12)*2*D,dir=f<D?1:-1,o=car(CARC[c]);scene.add(o);MOV.push({o,s:dir>0?LIMZ+f:LIMW-(f-D),off:ROAD.os+dir*ZAW,dir,v:6.5,t:-1,kind:'car'})});
+[0,1,3,-1].forEach((c,i)=>{const D=LIMW-LIMZ,f=(i/4+0.09)*2*D,dir=f<D?1:-1,o=c<0?sportowe():car(CARC[c]);o.userData.sport=c<0;scene.add(o);MOV.push({o,s:dir>0?LIMZ+f:LIMW-(f-D),off:ROAD.os+dir*ZAW,dir,v:4.2,t:-1,kind:'car'})});
 [[-40,0.3,1,1.25,0xC4553F,1.66],[-38.9,0.75,1,1.25,0x2F4A6B,1.8],[25,0.5,-1,1.35,0xD9B44A,1.72],[80,0.3,-1,1.1,0x4F7F6A,1.15],[81,0.75,-1,1.1,0xB86B8A,1.68],[-90,0.5,1,1.3,0x6B8CA6,1.74],[70,0.4,-1,1.2,0xE9E8E3,1.7],[-75,0.6,1,1.4,0x8E2F2A,1.62]].forEach(([s,off,dir,v,c,h])=>{const o=person(h,c);scene.add(o);MOV.push({o,s,off:off+ROAD.ziel-1.1,dir,v,kind:'walk',ph:s})});
 function animStep(dt){for(const m of MOV){
   if(m.kind==='car'){let kat=m.dir>0?0:Math.PI,s=m.s;const lim=m.dir>0?LIMW:-LIMZ;
     if(m.t<0){s=m.s+=m.dir*m.v*dt;if(m.s*m.dir>=lim){s=m.s=m.dir*lim;m.t=0}}
-    else{m.t=Math.min(1,m.t+dt/2.6);const f=m.t*Math.PI;s=m.dir*(lim+ZAW*Math.sin(f));m.off=ROAD.os+m.dir*ZAW*Math.cos(f);kat+=f;if(m.t>=1){m.dir=-m.dir;m.t=-1}}
+    else{m.t=Math.min(1,m.t+dt/3.6);const f=m.t*Math.PI;s=m.dir*(lim+ZAW*Math.sin(f));m.off=ROAD.os+m.dir*ZAW*Math.cos(f);kat+=f;if(m.t>=1){m.dir=-m.dir;m.t=-1}}
     m.o.rotation.y=ROAD.a+kat;onRoad(m.o,s,m.off);m.o.position.y=0.14;continue}
   m.s+=m.dir*m.v*dt;if(Math.abs(m.s)>LIMP){m.s=Math.sign(m.s)*LIMP;m.dir=-Math.sign(m.s)}onRoad(m.o,m.s,m.off);
   m.ph+=dt*7;m.o.position.y=0.1+Math.abs(Math.sin(m.ph))*0.04}}

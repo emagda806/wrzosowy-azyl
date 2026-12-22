@@ -22,6 +22,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - W bliźniakach każdy lokal ma swój śmietnik i ogrodzenie od sąsiada: z tyłu od ściany do granicy, z przodu od garażu do środkowego słupka bramy.
 - Tarasy z tej samej kostki co podjazdy.
 - Oświetlenie LED: pod skosami dachu i w górnej belce ramy przy tarasie, świeci w dół o zmroku.
+- Po drodze jeździ dodatkowo czerwone auto sportowe (bez marki i znaczka); wszystkie auta jadą wolniej, ok. 15 km/h.
 - Cała działka po lewej od 1A zarośnięta drzewami i krzakami aż do obwodnicy (inwestor, zasięg ze zdjęcia lotniczego; liczba i wysokość drzew przyjęte na oko).
 - Godziny słońca liczą cień drzew sąsiada przy 1A; korony przepuszczają część światła (przez środek sosny ok. 40%, świerka 20%, drzewa liściastego 25%, przyjęte bez potwierdzenia): 1A czerwiec ok. 9,2 h, marzec ok. 6,2 h.
 - Działka po lewej od 1A: gęsty pas sosen i świerków za płotem, ok. 9–14 m (zdjęcie; wysokości i liczba drzew przyjęte na oko).
