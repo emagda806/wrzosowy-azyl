@@ -10,11 +10,11 @@ const U={
 '2B':{t:'b123',pl:'b122',a:122.49,p:541.46,s:'s',r:'3 · 2',g:'1 auto',h:T1},
 '3A':{t:'b111p',a:111.53,pod:33.15,p:531.57,s:'r',c:1299000,m:11647.09,r:'3 · 1',g:'1 auto',h:T3},
 '3B':{t:'b111p',a:111.53,pod:33.15,p:530.42,s:'d',c:1299000,m:11647.09,r:'3 · 1',g:'1 auto',h:T3},
-'4A':{t:'b116',pl:'b111p',a:116.57,p:541.11,s:'d',c:1129000,m:9685.17,r:'3 · 2',g:'1 auto',h:T3},
-'4B':{t:'b116',pl:'b111p',a:116.57,p:536.89,s:'d',c:1129000,m:9685.17,r:'3 · 2',g:'1 auto',h:T3},
+'4A':{t:'b116',a:116.57,p:541.11,s:'d',c:1129000,m:9685.17,r:'3 · 2',g:'1 auto',h:T3},
+'4B':{t:'b116',a:116.57,p:536.89,s:'d',c:1129000,m:9685.17,r:'3 · 2',g:'1 auto',h:T3},
 'Dom 5':{t:'w175',a:175.26,p:1048,s:'d',c:1690000,m:9642.82,r:'4 · 2',g:'2 auta',h:T3},
-'6A':{t:'b116',pl:'b111p',a:116.57,p:516.71,s:'d',c:1129000,m:9685.17,r:'3 · 2',g:'1 auto',h:T3},
-'6B':{t:'b116',pl:'b111p',a:116.57,p:512.29,s:'d',c:1129000,m:9685.17,r:'3 · 2',g:'1 auto',h:T3},
+'6A':{t:'b116',a:116.57,p:516.71,s:'d',c:1129000,m:9685.17,r:'3 · 2',g:'1 auto',h:T3},
+'6B':{t:'b116',a:116.57,p:512.29,s:'d',c:1129000,m:9685.17,r:'3 · 2',g:'1 auto',h:T3},
 'Dom 7':{t:'w175',a:175.26,p:1036,s:'s',r:'4 · 2',g:'2 auta',h:T7}};
 /* Układ i szerokości: rzuty z rspinwestycje.pl. Wysokości e, r, ge (okap, kalenica, garaż) i wysokość portali: odczytane z wizualizacji, DO POTWIERDZENIA z przekrojem.
    Budynki 1 i 2: wysokość dachu zmierzona ze zdjęcia z budowy (22.12.2026, dokładność ok. 10 cm). */
