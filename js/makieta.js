@@ -133,18 +133,21 @@ function bryla(st,pw=4,N=28){const pos=[],idx=[],sg=(v,e)=>Math.sign(v)*Math.pow
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setIndex(idx);G.computeVertexNormals();return G}
 const AUTO={
   /* SUV: 4,4 m długości, 1,7 m wysokości */
-  nad:bryla([[-2.2,0.55,0.95,0.74,0.7],[-2.17,0.45,1.06,0.84,0.79],[-2.07,0.37,1.12,0.9,0.84],[-1.8,0.33,1.14,0.93,0.88],[-0.9,0.31,1.14,0.935,0.89],[0.6,0.31,1.13,0.935,0.89],[1.1,0.31,1.1,0.935,0.89],[1.6,0.33,1.06,0.93,0.87],[1.95,0.37,1.0,0.9,0.83],[2.13,0.44,0.91,0.82,0.76],[2.2,0.54,0.8,0.7,0.65]],6,40),
+  nad:bryla([[-2.2,0.5,1.02,0.78,0.74],[-2.17,0.43,1.09,0.86,0.81],[-2.07,0.37,1.13,0.91,0.86],[-1.8,0.33,1.14,0.93,0.88],[-0.9,0.31,1.14,0.935,0.89],[0.6,0.31,1.13,0.935,0.89],[1.1,0.31,1.1,0.935,0.89],[1.6,0.33,1.06,0.93,0.87],[1.95,0.37,1.0,0.9,0.83],[2.13,0.44,0.91,0.82,0.76],[2.2,0.54,0.8,0.7,0.65]],6,40),
   szyby:bryla([[-2.08,0.98,1.12,0.72,0.68],[-1.98,0.96,1.34,0.8,0.71],[-1.8,0.95,1.56,0.83,0.69],[-1.4,0.95,1.65,0.84,0.68],[-0.5,0.95,1.67,0.84,0.68],[0.1,0.95,1.62,0.84,0.68],[0.45,0.95,1.49,0.83,0.69],[0.85,0.95,1.25,0.8,0.71],[1.1,0.94,1.08,0.72,0.66]],6,36),
-  dach:bryla([[-2.0,1.52,1.57,0.58,0.54],[-1.85,1.54,1.65,0.69,0.62],[-1.4,1.58,1.705,0.715,0.63],[-0.5,1.6,1.725,0.715,0.63],[0,1.57,1.68,0.705,0.62],[0.22,1.54,1.6,0.6,0.55]],4),
-  slupy:[-1.32,-0.36].map(x=>bryla([[x-0.05,1,1.62,0.85,0.7],[x+0.05,1,1.62,0.85,0.7]],6,36)),
+  dach:bryla([[-1.94,1.52,1.56,0.66,0.62],[-1.86,1.52,1.615,0.705,0.64],[-1.7,1.55,1.66,0.72,0.635],[-1.4,1.58,1.69,0.72,0.63],[-0.5,1.6,1.725,0.715,0.63],[0,1.57,1.68,0.705,0.62],[0.22,1.54,1.6,0.6,0.55]],4),
+  /* tylny słupek w kolorze auta i wąski pas świateł dookoła tyłu */
+  tyl:bryla([[-1.9,1,1.56,0.835,0.715],[-1.62,1,1.65,0.855,0.7],[-1.5,1,1.65,0.855,0.698]],6,36),
+  pas:bryla([[-2.215,0.93,0.985,0.7,0.7],[-2.19,0.925,0.99,0.8,0.8],[-2.13,0.925,0.99,0.868,0.862],[-2.03,0.925,0.99,0.902,0.897],[-1.88,0.935,0.98,0.915,0.91]],10,36),
+  slupy:[-0.36].map(x=>bryla([[x-0.05,1,1.62,0.85,0.7],[x+0.05,1,1.62,0.85,0.7]],6,36)),
   prog:bryla([[-2.1,0.34,0.5,0.86,0.88],[-1.9,0.29,0.5,0.945,0.945],[1.85,0.29,0.5,0.945,0.945],[2.1,0.35,0.5,0.84,0.86]],8),
   nadkole:new THREE.CylinderGeometry(0.45,0.45,0.22,28),kolo:new THREE.CylinderGeometry(0.38,0.38,0.22,28),felga:new THREE.CylinderGeometry(0.26,0.26,0.02,20),
-  reflektor:new THREE.SphereGeometry(1,12,8),lusterko:new THREE.SphereGeometry(1,10,8),
-  mSz:MS(0x23282C),mG:MS(0x1B1D1B),mF:MS(0xAEB2B3),mT:MS(0xA32A22)};
+  reflektor:new THREE.SphereGeometry(1,12,8),lusterko:new THREE.SphereGeometry(1,10,8),tablica:new THREE.BoxGeometry(0.03,0.11,0.5),
+  mSz:MS(0x23282C),mG:MS(0x1B1D1B),mF:MS(0xAEB2B3),mT:MS(0xA32A22),mTa:MS(0xE9E8E3)};
 function car(col){const g=new THREE.Group(),A=AUTO,m=MS(col),b=(G,M,x=0,y=0,z=0,s)=>{const o=mesh(G,M);o.position.set(x,y,z);if(s)o.scale.set(...s);g.add(o);return o};
-  b(A.nad,m);b(A.prog,A.mG);b(A.szyby,A.mSz);b(A.dach,m);A.slupy.forEach(q=>b(q,m));
+  b(A.nad,m);b(A.prog,A.mG);b(A.szyby,A.mSz);b(A.tyl,m);b(A.pas,A.mT);b(A.tablica,A.mTa,-2.2,0.76);b(A.dach,m);A.slupy.forEach(q=>b(q,m));
   [-1.36,1.36].forEach(x=>[-1,1].forEach(z=>{b(A.nadkole,A.mG,x,0.41,z*0.84).rotation.x=Math.PI/2;b(A.kolo,A.mG,x,0.38,z*0.85).rotation.x=Math.PI/2;b(A.felga,A.mF,x,0.38,z*0.956).rotation.x=Math.PI/2}));
-  [-1,1].forEach(z=>{b(A.reflektor,LEDM,2.11,0.85,z*0.62,[0.12,0.05,0.2]);b(A.reflektor,A.mT,-2.13,0.97,z*0.7,[0.1,0.08,0.16]);b(A.lusterko,m,0.62,1.2,z*0.95,[0.07,0.08,0.11])});return g}
+  [-1,1].forEach(z=>{b(A.reflektor,LEDM,2.11,0.85,z*0.62,[0.12,0.05,0.2]);b(A.lusterko,m,0.62,1.2,z*0.95,[0.07,0.08,0.11])});return g}
 /* ruch: auta na drodze i spacerowicze wzdłuż lawendy; pozycja liczona wzdłuż osi drogi */
 const MOV=[];
 function onRoad(o,s,off){const{a,mx,mn}=ROAD;o.position.x=mx+Math.sin(a)*off+s*Math.cos(a);o.position.z=-(mn-Math.cos(a)*off)-s*Math.sin(a)}
