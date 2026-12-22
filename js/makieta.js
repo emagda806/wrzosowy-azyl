@@ -110,32 +110,30 @@ let ROAD;
 { /* od ogrodzenia: 2,5 m zieleni, 5 m drogi, 0,5 m wrzosów (wymiary od inwestora) */
   const ZIEL=2.5,JEZD=5,WRZ=0.5,OS=ZIEL+JEZD/2,TRAWA=MS(0xA9B98C);
   const a=Math.atan2(SE1[1]-SW0[1],SE1[0]-SW0[0]),L=Math.hypot(SE1[0]-SW0[0],SE1[1]-SW0[1]),mx=(SW0[0]+SE1[0])/2,mn=(SW0[1]+SE1[1])/2;
-  /* droga zaczyna się 5,4 m od granicy działki 1A: w tym miejscu, w pasie drogi, stoi stacja transformatorowa (projekt zagospodarowania dz. 207/7) */
-  const POCZ=5.4;ROAD={a,L,mx,mn,os:OS,ziel:ZIEL,pocz:POCZ};const put=(o,off)=>{o.position.set(mx+Math.sin(a)*off,o.position.y,-(mn-Math.cos(a)*off));o.rotation.y=a;scene.add(o)};
+  /* droga kończy się równo z działką 1A; POCZ = odcinek przy stacji transformatorowej, na który nie wjeżdżają auta */
+  const POCZ=5.2;ROAD={a,L,mx,mn,os:OS,ziel:ZIEL,pocz:POCZ};const put=(o,off)=>{o.position.set(mx+Math.sin(a)*off,o.position.y,-(mn-Math.cos(a)*off));o.rotation.y=a;scene.add(o)};
   /* dz. 206/4 – droga wewnętrzna z kostki, pas 8,8 m (ULDK) */
-  {const g=new THREE.Group(),road=BX(L+3-POCZ,0.14,JEZD,MS(0xCFCCC4),false);road.position.set((3+POCZ)/2,0.07,0);g.add(road);put(g,OS)}
+  {const g=new THREE.Group(),road=BX(L+3,0.14,JEZD,MS(0xCFCCC4),false);road.position.set(1.5,0.07,0);g.add(road);put(g,OS)}
   /* za Domem 7 droga idzie dalej (kolejnych 7 działek, celowo niepokazanych na makiecie) */
   ROAD.dalej=210;{const D=ROAD.dalej,g=new THREE.Group(),r2=BX(D,0.14,JEZD,MS(0xCFCCC4),false),v2=BX(D,0.1,ZIEL,TRAWA,false);r2.position.set(L/2+3+D/2,0.07,0);v2.position.set(L/2+D/2,0.05,ZIEL/2-OS);g.add(r2,v2);put(g,OS)}
   const verge=BX(L,0.1,ZIEL,TRAWA,false);verge.position.y=0.05;put(verge,ZIEL/2);
   /* jasny krawężnik między zielenią a drogą, jak na zdjęciu z budowy */
-  {const D=L+3+ROAD.dalej-POCZ,g=new THREE.Group(),k=BX(D,0.155,0.12,MS(0xDEDAD0),false);k.position.set((3+ROAD.dalej+POCZ)/2,0.0775,0);g.add(k);put(g,ZIEL-0.06)}
-  {const g=new THREE.Group(),lav=BX(L-POCZ,0.12,WRZ,MS(0x7E8A72),false);lav.position.set(POCZ/2,0.06,0);g.add(lav);put(g,ZIEL+JEZD+WRZ/2)}
-  /* stacja transformatorowa przy rogu działki 1A: jasne ściany, płaski ciemny dach (zdjęcie), miejsce i wymiary z projektu; drzwi od strony drogi przyjęte */
-  {const g=new THREE.Group(),t=new THREE.Group(),OD=3.16,G=5.6,W=2.66,D=3.66,cx=2.33,b=(w,h,d,c,x,y,z,cast=true)=>{const o=BX(w,h,d,MS(c),cast);o.position.set(x,y,z);t.add(o);return o};
-   /* wymiary z projektu: plac 5,4 × 5,6 m od 3,16 m za ogrodzeniem, stacja 2,66 × 3,66 m, 1 m od granicy sąsiada; opaska i dojście z drogi, obrzeże z trzech stron */
-   b(POCZ,0.1,G,0xC3C0B8,POCZ/2,0.05,0,false);b(POCZ-cx-W/2,0.02,D,0xA9A79F,(POCZ+cx+W/2)/2,0.11,0,false);
-   b(0.12,0.2,G,0xDEDAD0,0.06,0.1,0,false);[-1,1].forEach(q=>b(POCZ,0.2,0.12,0xDEDAD0,POCZ/2,0.1,q*(G/2-0.06),false));
-   b(W+0.02,0.22,D+0.02,0x9A9B98,cx,0.21,0);b(W,2.3,D,0xEDEBE5,cx,1.45,0);b(W+0.24,0.16,D+0.24,0x3F4347,cx,2.68,0);b(W+0.1,0.05,D+0.1,0x54585C,cx,2.78,0);
-   const f=cx+W/2;[[-0.85,1.15],[0.75,1.5]].forEach(([z,w])=>{b(0.04,2.05,w,0x6A6E71,f+0.01,1.34,z);b(0.02,2.05,0.02,0x3F4347,f+0.035,1.34,z);for(let i=0;i<7;i++)b(0.03,0.03,w-0.24,0x4A4E51,f+0.035,0.52+i*0.07,z,false);b(0.05,0.2,0.05,0x24272A,f+0.05,1.4,z+0.1,false)});
-   const sh=new THREE.Shape();sh.moveTo(-0.16,-0.1);sh.lineTo(0.16,-0.1);sh.lineTo(0,0.19);const zn=new THREE.Mesh(new THREE.ShapeGeometry(sh),MS(0xF2C200));zn.rotation.y=Math.PI/2;zn.position.set(f+0.04,1.95,-0.57);t.add(zn);
-   {const v=BX(POCZ,0.1,OD-ZIEL,TRAWA,false);v.position.set(POCZ/2,0.05,-(G+OD-ZIEL)/2);t.add(v)}
-   t.position.x=-L/2;g.add(t);put(g,OD+G/2);ROAD.trafo=t}
+  {const D=L+3+ROAD.dalej,g=new THREE.Group(),k=BX(D,0.155,0.12,MS(0xDEDAD0),false);k.position.set((3+ROAD.dalej)/2,0.0775,0);g.add(k);put(g,ZIEL-0.06)}
+  {const g=new THREE.Group(),lav=BX(L,0.12,WRZ,MS(0x7E8A72),false);lav.position.set(0,0.06,0);g.add(lav);put(g,ZIEL+JEZD+WRZ/2)}
+  /* stacja transformatorowa przy rogu działki 1A: stoi na pasie zieleni i ok. 0,6 m na drodze, dłuższym bokiem wzdłuż drogi, drzwiami do pola (inwestor);
+     3,66 × 2,66 m, 1 m od granicy sąsiada (projekt dz. 207/7), jasne ściany i płaski ciemny dach (zdjęcie). z = odległość od ogrodzenia */
+  {const g=new THREE.Group(),t=new THREE.Group(),W=3.66,D=2.66,cx=1+W/2,cz=0.45+D/2,b=(w,h,d,c,x,y,z,cast=true)=>{const o=BX(w,h,d,MS(c),cast);o.position.set(x,y,z);t.add(o);return o};
+   b(W+0.8,0.18,D+0.7,0xC3C0B8,cx,0.09,cz+0.05,false);
+   b(W+0.02,0.2,D+0.02,0x9A9B98,cx,0.26,cz);b(W,2.25,D,0xEDEBE5,cx,1.47,cz);b(W+0.24,0.16,D+0.24,0x3F4347,cx,2.68,cz);b(W+0.1,0.05,D+0.1,0x54585C,cx,2.78,cz);
+   const f=cz+D/2;[[-0.87,1.15],[0.75,1.5]].forEach(([x,w])=>{b(w,2.02,0.04,0x6A6E71,cx+x,1.38,f+0.01);b(0.02,2.02,0.02,0x3F4347,cx+x,1.38,f+0.035);for(let i=0;i<7;i++)b(w-0.24,0.03,0.03,0x4A4E51,cx+x,0.56+i*0.07,f+0.035,false);b(0.05,0.2,0.05,0x24272A,cx+x+0.1,1.42,f+0.05,false)});
+   const sh=new THREE.Shape();sh.moveTo(-0.16,-0.1);sh.lineTo(0.16,-0.1);sh.lineTo(0,0.19);const zn=new THREE.Mesh(new THREE.ShapeGeometry(sh),MS(0xF2C200));zn.position.set(cx-1.15,1.98,f+0.04);t.add(zn);
+   t.position.x=-L/2;g.add(t);put(g,0);ROAD.trafo=t}
   /* za lawendą samo pole: bez drugiej drogi i bez latarni */
 [[-60,0.8,0x2A2C29,1.78],[-58.8,1.2,0x6D4C6A,1.66],[-10,-1.2,0x62655F,1.72],[34,0.9,0x8B978A,1.7],[35,1.3,0xB9A27E,1.12],[70,-1,0x4E5A66,1.8]].forEach(([s,o,c,h])=>{const g=new THREE.Group(),pp=person(h,c);pp.position.x=s;g.add(pp);g.position.y=0.1;put(g,ZIEL-0.75+o*0.3)});
   /* pas wrzosów: drobne kępki w 2 rzędach, z rozrzutem i kilkoma odcieniami (fiolet, róż, zieleń liści) */
-  const lg=new THREE.Group(),step=0.19,rows=2,cnt=Math.floor((L-POCZ)/step)*rows,lm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshLambertMaterial({flatShading:true}),cnt),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),col=new THREE.Color();
+  const lg=new THREE.Group(),step=0.19,rows=2,cnt=Math.floor(L/step)*rows,lm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshLambertMaterial({flatShading:true}),cnt),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),col=new THREE.Color();
   let sd=12345;const rn=()=>(sd=sd*16807%2147483647)/2147483647,HC=[0x9C7FB0,0xB58DB8,0x8A6E9E,0xC39BC0,0xA486B4,0x7F8C6E];
-  for(let i=0;i<cnt;i++){const r=i%rows,k=(i/rows)|0,rad=0.1+rn()*0.05;v3.set(-L/2+POCZ+k*step+(r%2)*step/2+(rn()-.5)*0.12,0.12+rad*0.55,-0.11+r*0.22+(rn()-.5)*0.06);
+  for(let i=0;i<cnt;i++){const r=i%rows,k=(i/rows)|0,rad=0.1+rn()*0.05;v3.set(-L/2+k*step+(r%2)*step/2+(rn()-.5)*0.12,0.12+rad*0.55,-0.11+r*0.22+(rn()-.5)*0.06);
     s3.set(rad*(1+rn()*0.4),rad*0.75,rad*(1+rn()*0.4));q4.setFromAxisAngle(new THREE.Vector3(0,1,0),rn()*6.28);m4.compose(v3,q4,s3);lm.setMatrixAt(i,m4);lm.setColorAt(i,col.setHex(HC[(rn()*HC.length)|0]))}
   lm.instanceColor.needsUpdate=true;lm.castShadow=true;lg.add(lm);put(lg,ZIEL+JEZD+WRZ/2)}
 /* drzewa i krzewy: pień z gałęziami i korona z kępek liści; wszystkie rysowane naraz (instancje), żeby telefon nadążał */
@@ -216,7 +214,7 @@ const MOV=[];
 function onRoad(o,s,off){const{a,mx,mn}=ROAD;o.position.x=mx+Math.sin(a)*off+s*Math.cos(a);o.position.z=-(mn-Math.cos(a)*off)-s*Math.sin(a)}
 /* auta jeżdżą drogą wewnętrzną z kostki (5 m, jak na planie osiedla na stronie), piesi idą poboczem */
 /* przy 1A droga się kończy i auta zawracają; z drugiej strony przyjeżdżają drogą zza Domu 7. Ruch prawostronny, równe odstępy, piesi zostają przy osiedlu */
-const ZAW=1.1,LIMZ=-(ROAD.L/2-ROAD.pocz-3.6),LIMW=ROAD.L/2+ROAD.dalej-0.6,LIMP=ROAD.L/2-1;
+const ZAW=1.1,LIMZ=-(ROAD.L/2-ROAD.pocz-3.6),LIMW=ROAD.L/2+ROAD.dalej-0.6,LIMP=ROAD.L/2-6.5;/* piesi zawracają przed stacją */
 [0,1,3].forEach((c,i)=>{const D=LIMW-LIMZ,f=(i/3+0.12)*2*D,dir=f<D?1:-1,o=car(CARC[c]);scene.add(o);MOV.push({o,s:dir>0?LIMZ+f:LIMW-(f-D),off:ROAD.os+dir*ZAW,dir,v:6.5,t:-1,kind:'car'})});
 [[-40,0.3,1,1.25,0xC4553F,1.66],[-38.9,0.75,1,1.25,0x2F4A6B,1.8],[25,0.5,-1,1.35,0xD9B44A,1.72],[80,0.3,-1,1.1,0x4F7F6A,1.15],[81,0.75,-1,1.1,0xB86B8A,1.68],[-90,0.5,1,1.3,0x6B8CA6,1.74],[70,0.4,-1,1.2,0xE9E8E3,1.7],[-75,0.6,1,1.4,0x8E2F2A,1.62]].forEach(([s,off,dir,v,c,h])=>{const o=person(h,c);scene.add(o);MOV.push({o,s,off:off+ROAD.ziel-1.1,dir,v,kind:'walk',ph:s})});
 function animStep(dt){for(const m of MOV){

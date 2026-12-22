@@ -25,7 +25,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Oświetlenie LED: pod skosami dachu i w górnej belce ramy przy tarasie, świeci w dół o zmroku.
 - Działka po lewej od 1A: gęsty pas sosen i świerków za płotem, ok. 9–14 m (zdjęcie; wysokości i liczba drzew przyjęte na oko).
 - Krzewy: kępy przy tylnym ogrodzeniu i w tylnych rogach, nigdy przed tarasami.
-- Stacja transformatorowa: 2,66 × 3,66 m, przy rogu działki 1A w pasie drogi; droga zaczyna się za nią, 5,4 m od granicy (projekt dz. 207/7). Drzwi od strony drogi i kolory przyjęte ze zdjęcia/planu.
+- Stacja transformatorowa: 3,66 × 2,66 m, przy rogu działki 1A, na pasie zieleni i trochę na drodze, drzwi od strony pola (inwestor; w projekcie dz. 207/7 była obrócona i w pasie drogi). Droga kończy się równo z działką 1A.
 - Pompy ciepła: przy bocznej ścianie, między ramą tarasu a przednim narożnikiem (decyzja inwestora, w projekcie dz. 207/7 są przy samym narożniku); wygląd ze zdjęcia: okrągła kratka, czarne podstawy, żwir z obrzeżem. Domy 5 i 7: strona pomieszczenia technicznego - do potwierdzenia.
 - Nad wejściami nie ma daszków, we wszystkich domach.
 - Za Domem 7 będzie jeszcze 7 działek z takimi samymi domami. Celowo nie pokazujemy ich na makiecie, jest tylko dłuższa droga i ogrodzenie z tyłu i między działkami, bez frontu (szerokości działek przyjęte jak w pierwszych siedmiu).
