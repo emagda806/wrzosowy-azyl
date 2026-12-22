@@ -610,7 +610,7 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),t2=o.
   const lb=bx.clone().applyMatrix4(inv),dz=zc-t2.position.z,L0=t2.geometry.parameters.depth,W0=t2.geometry.parameters.width,sx0=Math.sign(t2.position.x)||-1,xin=t2.position.x-sx0*W0/2;
   grp.children.forEach(c=>{if(c.userData.deco&&c.position.x>=lb.min.x&&c.position.x<=lb.max.x&&c.position.z>=lb.min.z&&c.position.z<=lb.max.z)c.position.z+=dz});
   t2.position.x=xin+sx0*TS[2]/2;t2.scale.x=TS[2]/W0;t2.position.z=zc;t2.scale.z=L/L0});
-/* pompy ciepła (wg zdjęcia inwestora): przy bocznej ścianie, tuż przy przednim narożniku, jak w projekcie dz. 207/7; w domach jednorodzinnych od strony pom. technicznego */
+/* pompy ciepła (wg zdjęcia inwestora): przy bocznej ścianie, między ramą tarasu a przednim narożnikiem; w domach jednorodzinnych od strony pom. technicznego */
 {const PC=MS(0xC9CDCF),PD=MS(0x1E2124),PB=MS(0xB9BBB8),PS=MS(0x8E9396),
   /* wygląd wg zdjęcia: okrągła kratka z promieni i pierścieni, jasny środek; żwir z obrzeżem */
   rys=(n,f)=>{const c=document.createElement('canvas');c.width=c.height=n;f(c.getContext('2d'),n);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t},
@@ -631,7 +631,7 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),h=o.h
   d(G.sk,PC,0.5,0.76,0);d(G.gora,PS,0.5,1.185,0);d(G.ram,PC,0.71,0.76,0.16,false);d(G.kr,krata,0.7225,0.76,0.16,false).rotation.y=q*Math.PI/2;
   for(let i=0;i<7;i++)d(G.lam,PS,0.704,0.62+i*0.05,-0.39,false);d(G.lam,PD,0.704,1.08,-0.39,false);
   [-1,1].forEach(e=>{for(let i=0;i<10;i++)d(G.bok,PD,0.5,0.45+i*0.065,e*0.563,false)});
-  scal(p);p.position.set(h.position.x+q*w/2,0,B.twin?B.zs-0.1:6);p.userData.deco=1;p.userData.pompa=id;h.parent.add(p)})}
+  scal(p);p.position.set(h.position.x+q*w/2,0,B.twin?(B.zn+B.por[1]*B.len/PL.D+B.zs)/2:6);p.userData.deco=1;p.userData.pompa=id;h.parent.add(p)})}
 /* tarasy z tej samej kostki co podjazdy, w tej samej skali */
 Object.values(units).forEach(o=>(o.terr||[]).forEach(([,m])=>{const g=m.geometry.parameters,uv=m.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*g.width*m.scale.x/2.4,uv.getY(i)*g.depth*m.scale.z/2.4)}));
 const FLOOR={l:0xDCC29A,s:0xE6D3B2,h:0xE6E2D9,w:0xDDE3E3,t:0xD6D4CD};
