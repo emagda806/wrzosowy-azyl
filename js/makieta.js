@@ -32,12 +32,15 @@ const groundM=MS(0xEEF1E9);const ground=BX(1200,0.4,900,groundM,false);ground.po
 new THREE.TextureLoader().load('img/teren.webp',tx=>{tx.anisotropy=ren.capabilities.getMaxAnisotropy();groundM.map=tx;groundM.color.set(0xffffff);groundM.needsUpdate=true});
 
 
-const C={gr:0x5b5d60,roof:0x3a3b3e,white:0xf3f1ec,wood:0xc0925f,glass:0x2e3338,pv:0x1f2733,wallW:0xeeece6,door:0x45474a,terr:0xd8d4cc};
+const C={gr:0x5b5d60,roof:0x74787c,white:0xf3f1ec,wood:0xc0925f,glass:0x2e3338,pv:0x1f2733,wallW:0xeeece6,door:0x74777b,terr:0xd8d4cc};
 const WOODTEX=(()=>{const cv=document.createElement('canvas');cv.width=128;cv.height=128;const g=cv.getContext('2d');
   for(let i=0;i<8;i++){const l=150+((i*37)%25);g.fillStyle=`rgb(${l+45},${l+5},${l-45})`;g.fillRect(i*16,0,16,128);g.fillStyle='rgba(80,50,25,.35)';g.fillRect(i*16+15,0,1,128)}
   const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(0.75,0.75);return tx})();
+/* dach z blachy na rąbek (szary) i kostka podjazdu: wg zdjęcia budynku 1 z budowy */
+const ROOFTEX=(()=>{const cv=document.createElement('canvas');cv.width=8;cv.height=64;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,8,64);g.fillStyle='#8d9094';g.fillRect(0,0,8,5);
+  const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(1,2);tx.anisotropy=8;return tx})();
 const LEDS=[],LEDM=new THREE.MeshBasicMaterial({color:0xFFE2A8});
-const mats=wall=>({wall:M(wall),roof:M(C.roof),white:M(C.white),wood:M(0xffffff,{map:WOODTEX}),glass:M(C.glass),pv:M(C.pv),door:M(C.door),terr:M(C.terr)});
+const mats=wall=>({wall:M(wall),roof:M(C.roof,{map:ROOFTEX}),white:M(C.white),wood:M(0xffffff,{map:WOODTEX}),glass:M(C.glass),pv:M(C.pv),door:M(C.door),terr:M(C.terr)});
 
 /* bryła dwuspadowa, kalenica wzdłuż osi z (północ–południe). Szczyt: wystająca rama z tynku (rn/rs) i cofnięta ściana z drewna, jak na rzutach.
    e/e+r = wysokość okapu/kalenicy; ps = strona wspólnej ściany bliźniaka (-1/1), tam rama jest cieńsza */
@@ -50,7 +53,9 @@ function gable({w,d,e,r,m,pv,garage=0,skylights=0,rn=0.4,rs=0.4,ps=0}){
   [[1,rs],[-1,rn]].forEach(([sd,rec])=>{if(rec<=0)return;
     const fr=mesh(ext(shape([[-w/2,0],[-xl,0],[-xl,y(xl,IN)],[0,top+IN],[xr,y(xr,IN)],[xr,0],[w/2,0],[w/2,e],[0,top],[-w/2,e]]),rec),m.white);fr.position.z=sd>0?zs:-d/2;fr.userData.occ=1;fr.userData.rama=1;g.add(fr);
     const wd=mesh(ext(shape([[-xl,0],[xr,0],[xr,y(xr,IN)],[0,top+IN],[-xl,y(xl,IN)]]),0.04),m.wood,false);wd.position.z=sd>0?zs:zn-0.04;g.add(wd);
-    if(sd>0&&garage)(garage===2?[-1.62,1.62]:[0]).forEach(x=>{const dr=BX(garage===2?2.5:4.9,2.25,0.06,m.door,false);dr.position.set(x,1.13,zs+0.06);g.add(dr)});
+    if(sd>0&&garage)(garage===2?[-1.62,1.62]:[0]).forEach(x=>{const dr=BX(garage===2?2.5:4.9,2.25,0.06,m.door,false);dr.position.set(x,1.13,zs+0.06);g.add(dr);
+      /* brama segmentowa: poziome łączenia paneli */
+      [0.5,0.95,1.4,1.85].forEach(yy=>{const l=BX(garage===2?2.5:4.9,0.025,0.02,m.pv,false);l.position.set(x,yy,zs+0.1);g.add(l)})});
     /* listwa LED pod ramą szczytu */
     [[-1,xl],[1,xr]].forEach(([q,x])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(x/Math.cos(a),0.05,0.05),LEDM);l.position.set(q*x/2,y(x/2,IN-0.04),sd>0?zs+rec*0.6:zn-rec*0.6);l.rotation.z=-q*a;l.visible=false;g.add(l);LEDS.push(l)})});
   /* fotowoltaika: jeden pas przy kalenicy; okna dachowe w osi wg rzutu poddasza */
@@ -432,7 +437,9 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),h=o.h
   PL.win.forEach(([s,a,b,sill=0.05,head=2.25])=>{const door=sill<0.02&&head<2.2,m=door?o.m.door:o.m.glass,H=head-sill,y=(sill+head)/2;let pn;
     if(s[0]==='v'){const x0=X(a),x1=X(b);pn=BX(Math.abs(x1-x0),H,0.06,m,false);pn.position.set((x0+x1)/2,y,s==='v0'?B.zn-0.06:B.zs+0.06)}
     else{const L=(b-a)*sz,sg=(s==='u1'?1:-1)*(B.twin?o.sd:1);pn=BX(0.06,H,L,m,false);pn.position.set(sg*(w/2+0.06),y,(Z(a)+Z(b))/2)}
-    add(pn)});
+    add(pn);
+    /* drzwi wejściowe: pionowy pasek szkła */
+    if(door&&s==='v1'){const sz1=add(BX(0.16,1.6,0.02,o.m.glass,false));sz1.position.set(pn.position.x,1.15,pn.position.z+0.04)}});
   /* daszek nad wejściem: od ściany garażu za okno wiatrołapu, 1 m głębokości (linia przerywana na rzutach) */
   const dr=PL.win.find(x=>x[0]==='v1'&&x[3]===0);if(dr){const xa=B.twin?B.gw/2:B.gw,xb=dr[2]*sx+(B.twin?1.35:2),cn=BX(xb-xa,0.14,1.0,MS(0xF3F1EC));cn.position.set((X(xa/sx)+X(xb/sx))/2,2.5,B.zs+0.54);add(cn)}
   /* portal wokół okien bocznych: wystaje 0,5 m, w środku okładzina z drewna */
