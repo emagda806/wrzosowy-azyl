@@ -14,7 +14,8 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 ## Ustalone
 - Ogrodzenie panelowe z każdej strony, także od ulicy, 1,7 m razem z podmurówką.
 - Przy wjazdach ciemne stalowe słupki jak przy budynku 1, we wszystkich domach.
-- Odległość ogrodzenia od drogi zostaje taka jak w makiecie (1 m).
+- Od ogrodzenia: 2,5 m zieleni, 5 m drogi, 0,5 m wrzosów.
+- Bramy i furtki z poziomych profili (wzór: ogrodzenialublin.pl).
 - Budynki 4 i 6 są takie jak 3, także w środku: poddasze i schody.
 - Domy 5 i 7 są jednorodzinne: jedna brama i jedna furtka.
 - Nad wejściami nie ma daszków, we wszystkich domach.
