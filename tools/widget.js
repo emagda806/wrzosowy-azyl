@@ -27,7 +27,11 @@ body.widget{padding:0!important;background:transparent}
 .widget .toolbar,.widget .panel__foot,.widget .seclink{flex:none}
 .widget:not(.is-full) #wrap{flex:1;height:auto!important;min-height:0!important}
 .widget .seclink{margin:0;padding:8px 2px 0;font-size:12px}
-.bez-przyciskow .toolbar,.bez-opisow .panel__foot,.bez-slonca #heatBtn,.bez-slonca #heatProg,.bez-budowy #buildBtn,.bez-slonca.bez-budowy .tgroup:has(#heatBtn){display:none!important}
+.bez-przyciskow .toolbar,.bez-opisow .panel__foot,.bez-slonca #heatBtn,.bez-slonca #heatProg,.bez-slonca .sunbar:not(#buildbar),.bez-slonca #sunInfo,.bez-budowy #buildBtn,.bez-slonca.bez-budowy .tgroup:has(#heatBtn){display:none!important}
+/* bez paska słońca reszta zjeżdża na dół (chyba że jest tam pasek budowy) */
+.bez-slonca #wrap:has(#buildbar[style*=none]) .obrot{bottom:16px}.bez-slonca #wrap:has(#buildbar[style*=none]) .tip{bottom:24px}
+.bez-slonca .panel__foot{justify-content:flex-end}
+@media(max-width:760px){.bez-slonca .viewbar{bottom:10px}.bez-slonca body.is-full .viewbar{bottom:max(28px,env(safe-area-inset-bottom))}.bez-slonca body.is-full .walkpad{bottom:88px}}
 /* na telefonie osi budowy i tak nie ma, więc bez mapy słońca grupa byłaby pusta */
 @media(max-width:760px){.bez-slonca .tgroup:has(#heatBtn){display:none!important}}
 </style>

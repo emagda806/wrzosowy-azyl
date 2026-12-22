@@ -45,7 +45,7 @@ Dopisuje się je do `<div>`, np. `<div class="wrzosowy-azyl-makieta" data-dom="3
 | `data-godzina` | od `4` do `22`, np. `17.5` to 17:30 | `17.5` |
 | `data-start` | `auto` (wczytuje się sama), `klik` (po kliknięciu) | komputer sam, telefon po stuknięciu |
 | `data-przyciski` | `nie` ukrywa pasek nad makietą | widoczne |
-| `data-slonce` | `nie` wyłącza mapę słońca (pasek z godziną i porą roku zostaje) | włączona |
+| `data-slonce` | `nie` wyłącza mapę słońca, dolny pasek z porą roku i godziną oraz wschód i zachód. Porę roku i godzinę ustawia się wtedy na stałe przez `data-miesiac` i `data-godzina` | włączone |
 | `data-budowa` | `nie` wyłącza oś budowy; na telefonie nie ma jej nigdy | włączona na komputerze |
 | `data-opisy` | `nie` ukrywa pasek pod makietą (wschód i zachód słońca, podpowiedź o przesuwaniu); na telefonie nie ma go nigdy | widoczne na komputerze |
 | `data-linki` | `tu` otwiera karty domów w tym samym oknie | nowa karta |
