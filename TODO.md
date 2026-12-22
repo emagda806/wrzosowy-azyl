@@ -8,12 +8,14 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - [ ] Czy budynki 2–7 też mają stalowe słupki bramy i brak daszków nad wejściem
 - [ ] Odległość ulicy od ogrodzenia: na zdjęciu budynku 1 ok. 3 m, w makiecie 1 m
 - [ ] Czy od ulicy też jest ogrodzenie panelowe (zdjęcie pokazuje bok działki)
-- [ ] Jak wygląda droga za Domem 7 (wjazd na osiedle)? W makiecie kończy się tam tak samo jak przy 1A
 - [ ] Położenie okien i drzwi w każdym typie domu
 - [ ] Antresola i schody w 3A/3B
 - [ ] Treść dopisku „Makieta poglądowa, nie stanowi oferty”
 - [ ] Czy obraz z przyciskiem „Uruchom makietę 3D” na telefonie wystarcza jako wersja uproszczona
 - [ ] Akceptacja architekta lub osoby, która zna projekt
+
+## Ustalone
+- Za Domem 7 będzie jeszcze 7 działek z takimi samymi domami. Celowo nie pokazujemy ich na makiecie.
 
 ## Do zrobienia po akceptacji
 - [ ] Przycisk „Zobacz makietę 3D” na stronie inwestycji
