@@ -18,6 +18,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Od ogrodzenia: 2,5 m zieleni, 5 m drogi, 0,5 m wrzosów.
 - Bramy i furtki z poziomych profili (wzór: ogrodzenialublin.pl).
 - Budynki 4 i 6 są takie jak 3, także w środku: poddasze i schody.
+- Okna dachowe w 3, 4 i 6 wg rzutu poddasza: w każdym lokalu 3 na połaci zewnętrznej (dwa w pokoju, jedno w łazience) i 2 na wewnętrznej; panele na połaci zewnętrznej są przez to krótsze (miejsce paneli do potwierdzenia).
 - Domy 5 i 7 są jednorodzinne: jedna brama i jedna furtka.
 - W bliźniakach każdy lokal ma swój śmietnik i ogrodzenie od sąsiada: z tyłu od ściany do granicy, z przodu od garażu do środkowego słupka bramy.
 - Tarasy z tej samej kostki co podjazdy.
