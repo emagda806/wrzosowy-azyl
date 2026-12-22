@@ -187,6 +187,7 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
  /* ogrodzenie panelowe wg zdjęcia z budowy: 1,7 m razem z podmurówką, panele z siatki ok. 2,5 m, cienkie grafitowe słupki */
  const OGR={h:1.7,pod:0.2,p:2.5},FL=[],seg=(a,b,skip,y=0.3)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/0.05),P=t=>[a[0]+(b[0]-a[0])*t,-(a[1]+(b[1]-a[1])*t)];let st=null;
    for(let i=0;i<=n;i++){const wol=skip&&skip(P(i/n)[0]);if(!wol&&st===null)st=i;if(st!==null&&(wol||i===n)){const e=wol?i-1:i;if((e-st)*L/n>0.2)FL.push([P(st/n),P(e/n),y]);st=null}}};
+ const PROF={n:12,h:0.1,s:0.027,m:MS(0x2B3036)};
  const plateM=n=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');g.fillStyle='#D9D8D2';g.fillRect(0,0,64,64);
    g.fillStyle='#1B1D1B';g.font='500 30px "IBM Plex Mono", monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(n,32,34);return new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(cv)})};
  const order=['1A','1B','2A','2B','3A','3B','4A','4B','Dom 5','6A','6B','Dom 7'],num=id=>String(order.indexOf(id)+1).padStart(2,'0');
@@ -198,6 +199,12 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
    if(B.twin)seg([cx,c[1]+B.d/2+3.4],[cx,nN]);
    /* stalowe słupki wg zdjęcia budynku 1. Bliźniak: furtka ok. 1 m, brama, szeroki słupek w osi, brama, furtka. Dom pojedynczy: brama i furtka od strony wejścia */
    (B.twin?[[-5.25,0.15],[-4.2,0.15],[0,0.34],[4.2,0.15],[5.25,0.15]]:[[-gh,0.15],[gh-1.05,0.15],[gh,0.15]]).forEach(([dx,w])=>{const x=gx+dx,p=BX(w,1.63,0.15,MS(0x262C36));p.position.set(x,0.3+0.815,-nS(x));scene.add(p)});
+   /* bramy i furtki z poziomych profili (zamknięte), między słupkami */
+   (B.twin?[[-5.175,-4.275,-1],[-4.125,-0.17,0],[0.17,4.125,0],[4.275,5.175,1]]:[[-gh+0.075,gh-1.125,0],[gh-0.975,gh-0.075,1]]).forEach(([a,b,f])=>{const x0=gx+a+0.03,x1=gx+b-0.03,xs=(x0+x1)/2,z0=-nS(x0),z1=-nS(x1),W=Math.hypot(x1-x0,z1-z0),g=new THREE.Group();
+     g.position.set(xs,0.3,(z0+z1)/2);g.rotation.y=-Math.atan2(z1-z0,x1-x0);
+     for(let i=0;i<PROF.n;i++){const t=BX(W,PROF.h,0.03,PROF.m);t.position.y=0.07+PROF.h/2+i*(PROF.h+PROF.s);g.add(t)}
+     const H=PROF.n*(PROF.h+PROF.s)-PROF.s;(f?[-1,1]:[-1,0,1]).forEach(k=>{const t=BX(0.05,H,0.03,PROF.m);t.position.set(k*(W/2-0.025),0.07+H/2,-0.03);g.add(t)});
+     if(f){const t=BX(0.04,0.22,0.05,MS(0xAEB2B3));t.position.set(-f*(W/2-0.07),0.95,0.03);g.add(t)}scene.add(g)});
    (B.twin?[[-1,ids[0]],[1,ids[1]]]:[[1,ids[0]]]).forEach(([sd,id])=>{const x=gx+sd*(gh+0.5),pl=new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.3),plateM(num(id)));pl.position.set(x,1.27,-nS(x)+0.34);scene.add(pl)});
    [[gx-gh-0.5,B.twin],[gx+gh+0.5,true]].forEach(([x,on])=>{if(!on)return;const mb=BX(0.42,0.5,0.26,MS(0x2A2C29));mb.position.set(x,1.25,-nS(x)+0.2);scene.add(mb)});
    {const x=gx+gh+2.2,bs=BX(2.2,1.25,0.95,MS(0x4E5053));bs.position.set(x,0.3+0.62,-nS(x)-0.75);scene.add(bs);
