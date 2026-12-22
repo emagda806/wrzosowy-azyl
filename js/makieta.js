@@ -526,6 +526,13 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),t2=o.
   const lb=bx.clone().applyMatrix4(inv),dz=zc-t2.position.z,L0=t2.geometry.parameters.depth,W0=t2.geometry.parameters.width,sx0=Math.sign(t2.position.x)||-1,xin=t2.position.x-sx0*W0/2;
   grp.children.forEach(c=>{if(c.userData.deco&&c.position.x>=lb.min.x&&c.position.x<=lb.max.x&&c.position.z>=lb.min.z&&c.position.z<=lb.max.z)c.position.z+=dz});
   t2.position.x=xin+sx0*TS[2]/2;t2.scale.x=TS[2]/W0;t2.position.z=zc;t2.scale.z=L/L0});
+/* pompy ciepła (wg zdjęcia inwestora): przy bocznej ścianie, między ramą tarasu a przednim narożnikiem; w domach jednorodzinnych od strony pom. technicznego */
+{const PC=MS(0xD9DBDA),PD=MS(0x2B2F33),PB=MS(0xA9A8A2),G=[new THREE.BoxGeometry(0.6,0.12,1.35),new THREE.BoxGeometry(0.42,0.95,1.15),new THREE.CylinderGeometry(0.36,0.36,0.02,28),new THREE.TorusGeometry(0.2,0.012,6,28),new THREE.TorusGeometry(0.32,0.012,6,28),new THREE.CylinderGeometry(0.07,0.07,0.03,16),new THREE.BoxGeometry(0.3,0.1,0.08)];
+Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),h=o.house;if(!PL||!h||!B.por)return;
+  const q=B.twin?o.sd:-1,w=B.twin?B.w/2:B.w,zp=B.zn+B.por[1]*B.len/PL.D,p=new THREE.Group(),d=(g,m,x,y,z)=>{const c=mesh(g,m);c.position.set(x,y,z);p.add(c);return c};
+  d(G[0],PB,0,0.06,0);[-0.4,0.4].forEach(z=>d(G[6],PD,0,0.17,z));d(G[1],PC,0,0.69,0);
+  const f=q*0.215;d(G[2],PD,f,0.7,-0.14).rotation.z=Math.PI/2;[3,4].forEach(i=>d(G[i],PC,f+q*0.015,0.7,-0.14).rotation.y=Math.PI/2);d(G[5],PC,f+q*0.015,0.7,-0.14).rotation.z=Math.PI/2;
+  p.position.set(h.position.x+q*(w/2+0.55),0,B.twin?(zp+B.zs)/2:6);p.userData.deco=1;p.userData.pompa=id;h.parent.add(p)})}
 /* tarasy z tej samej kostki co podjazdy, w tej samej skali */
 Object.values(units).forEach(o=>(o.terr||[]).forEach(([,m])=>{const g=m.geometry.parameters,uv=m.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*g.width*m.scale.x/2.4,uv.getY(i)*g.depth*m.scale.z/2.4)}));
 const FLOOR={l:0xDCC29A,s:0xE6D3B2,h:0xE6E2D9,w:0xDDE3E3,t:0xD6D4CD};
