@@ -39,6 +39,9 @@ const WOODTEX=(()=>{const cv=document.createElement('canvas');cv.width=128;cv.he
 /* dach z blachy na rąbek (szary) i kostka podjazdu: wg zdjęcia budynku 1 z budowy */
 const ROOFTEX=(()=>{const cv=document.createElement('canvas');cv.width=8;cv.height=64;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,8,64);g.fillStyle='#8d9094';g.fillRect(0,0,8,5);
   const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(1,2);tx.anisotropy=8;return tx})();
+const KOSTKA=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d'),K=['#8b8f92','#6f7478','#a3a19a','#565b60','#b3aea2','#7d8286'];let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;
+  g.fillStyle='#4d5155';g.fillRect(0,0,256,256);for(let y=0;y<16;y++)for(let x=-1;x<8;x++){g.fillStyle=K[r()*K.length|0];g.fillRect(x*32+(y%2)*16+1,y*16+1,30,14)}
+  const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=8;return tx})();
 const LEDS=[],LEDM=new THREE.MeshBasicMaterial({color:0xFFE2A8});
 const mats=wall=>({wall:M(wall),roof:M(C.roof,{map:ROOFTEX}),white:M(C.white),wood:M(0xffffff,{map:WOODTEX}),glass:M(C.glass),pv:M(C.pv),door:M(C.door),terr:M(C.terr)});
 
@@ -161,14 +164,18 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
    if(num){const pl=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.4),plateM(num));pl.position.set(x,1.55,-n+0.26);scene.add(pl)}};
  const order=['1A','1B','2A','2B','3A','3B','4A','4B','Dom 5','6A','6B','Dom 7'],num=id=>String(order.indexOf(id)+1).padStart(2,'0');
  PLOTS.forEach(({q,grp,B,ids,ang,c,cx,nN},k)=>{const[NW,SWp,SEp,NE]=q,nS=x=>SWp[1]+(SEp[1]-SWp[1])*(x-SWp[0])/(SEp[0]-SWp[0]);
-   const lx=B.twin?0:-B.w/2+B.gw/2,gx=c[0]+lx*Math.cos(ang),gh=B.gw/2+0.55;
+   const lx=B.twin?0:-B.w/2+B.gw/2,gx=c[0]+lx*Math.cos(ang)+(B.stal?Math.sin(ang)*(c[1]-nS(c[0])):0),gh=B.stal?5.25:B.gw/2+0.55;
    seg(SWp,NW);seg(NW,NE);seg(SWp,SEp,x=>Math.abs(x-gx)<gh+0.3);if(k===PLOTS.length-1)seg(SEp,NE);
    if(B.twin)seg([cx,c[1]+B.d/2+3.4],[cx,nN]);
-   post(gx-gh,nS(gx-gh),B.twin?num(ids[0]):null);post(gx+gh,nS(gx+gh),B.twin?num(ids[1]):num(ids[0]));
+   if(B.stal){/* stalowe słupki: furtka ok. 1 m, brama, szeroki słupek w osi, brama, furtka */
+     [[-5.25,0.15],[-4.2,0.15],[0,0.34],[4.2,0.15],[5.25,0.15]].forEach(([dx,w])=>{const x=gx+dx,p=BX(w,1.63,0.15,MS(0x262C36));p.position.set(x,0.3+0.815,-nS(x));scene.add(p)});
+     [[-1,ids[0]],[1,ids[1]]].forEach(([sd,id])=>{const x=gx+sd*(gh+0.5),pl=new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.3),plateM(num(id)));pl.position.set(x,1.27,-nS(x)+0.34);scene.add(pl)})}
+   else{post(gx-gh,nS(gx-gh),B.twin?num(ids[0]):null);post(gx+gh,nS(gx+gh),B.twin?num(ids[1]):num(ids[0]))}
    [[gx-gh-0.5,B.twin],[gx+gh+0.5,true]].forEach(([x,on])=>{if(!on)return;const mb=BX(0.42,0.5,0.26,MS(0x2A2C29));mb.position.set(x,1.25,-nS(x)+0.2);scene.add(mb)});
    {const x=gx+gh+2.2,bs=BX(2.2,1.25,0.95,MS(0x4E5053));bs.position.set(x,0.3+0.62,-nS(x)-0.75);scene.add(bs);
     const lid=BX(2.3,0.08,1.05,MS(0x3a3b3e));lid.position.set(x,0.3+1.29,-nS(x)-0.75);scene.add(lid)}
-   const zF=B.d/2+B.gp+0.4,zS=c[1]-nS(gx),dw=BX(B.gw+0.6,0.06,Math.max(0.5,zS-zF),MS(0xD3D1CB),false);dw.position.set(lx,0.03,(zF+zS)/2);grp.add(dw);
+   const zF=B.d/2+B.gp+0.4,zS=c[1]-nS(gx),dw=BX(B.gw+0.6,0.06,Math.max(0.5,zS-zF),MS(0xD3D1CB),false);dw.position.set(lx,0.03,(zF+zS)/2);
+   if(B.stal){const z0=B.zs+1.5,L=zS-z0,tx=KOSTKA.clone();tx.needsUpdate=true;tx.repeat.set(10.9/2.4,L/2.4);const k=BX(10.9,0.07,L,new THREE.MeshLambertMaterial({map:tx}),false);k.position.set(0,0.035,(z0+zS)/2);k.userData.deco=1;grp.add(k)}else grp.add(dw);
    /* zaparkowane auta na podjazdach (nie przy każdym domu) */
    (B.twin?[-1,1]:[0]).forEach((sd,j)=>{if((k+j)%3!==0)return;const c=car(CARC[(k*2+j)%CARC.length]);c.rotation.y=Math.PI/2*(j?1:-1);
      c.position.set(lx+sd*(B.twin?1.55:0),0.03,Math.min(zS-2.6,zF+2.6));c.userData.deco=1;grp.add(c)});
@@ -441,7 +448,7 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),h=o.h
     /* drzwi wejściowe: pionowy pasek szkła */
     if(door&&s==='v1'){const sz1=add(BX(0.16,1.6,0.02,o.m.glass,false));sz1.position.set(pn.position.x,1.15,pn.position.z+0.04)}});
   /* daszek nad wejściem: od ściany garażu za okno wiatrołapu, 1 m głębokości (linia przerywana na rzutach) */
-  const dr=PL.win.find(x=>x[0]==='v1'&&x[3]===0);if(dr){const xa=B.twin?B.gw/2:B.gw,xb=dr[2]*sx+(B.twin?1.35:2),cn=BX(xb-xa,0.14,1.0,MS(0xF3F1EC));cn.position.set((X(xa/sx)+X(xb/sx))/2,2.5,B.zs+0.54);add(cn)}
+  const dr=PL.win.find(x=>x[0]==='v1'&&x[3]===0);if(dr&&!B.stal){const xa=B.twin?B.gw/2:B.gw,xb=dr[2]*sx+(B.twin?1.35:2),cn=BX(xb-xa,0.14,1.0,MS(0xF3F1EC));cn.position.set((X(xa/sx)+X(xb/sx))/2,2.5,B.zs+0.54);add(cn)}
   /* portal wokół okien bocznych: wystaje 0,5 m, w środku okładzina z drewna */
   if(B.por){const[p0,p1]=B.por,L=(p1-p0)*sz,z0=Z(p0),z1=Z(p1),pm=B.twin?o.m.white:M(C.gr);(B.twin?[o.sd]:[-1,1]).forEach(q=>{const x=q*(w/2+0.25);
     [z0+0.25,z1-0.25].forEach(z=>{const c=add(BX(0.5,3.1,0.5,pm));c.position.set(x,1.55,z);c.userData.occ=1});const c=add(BX(0.5,0.45,L,pm));c.position.set(x,2.88,(z0+z1)/2);c.userData.occ=1;
