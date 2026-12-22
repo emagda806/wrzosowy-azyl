@@ -694,7 +694,8 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
      pełna wysokość zostaje jako niewidoczna bryła rzucająca cień (słońce wpada tylko oknami) */
   const CUT=1.3,shadowM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
   g.children.slice().forEach(m=>{if(m.material!==wallM&&m.material!==glassM)return;const P=m.geometry.parameters,y0=m.position.y-P.height/2,y1=m.position.y+P.height/2;
-    if(y1<=CUT+0.01)return;const sh=m.clone();sh.material=shadowM;sh.castShadow=true;sh.receiveShadow=false;g.add(sh);
+    if(m.material===glassM)m.castShadow=false; /* szyba nie rzuca cienia */
+    if(y1<=CUT+0.01)return;if(m.material===wallM){const sh=m.clone();sh.material=shadowM;sh.castShadow=true;sh.receiveShadow=false;g.add(sh)}
     if(y0>=CUT){m.visible=false;return}
     const h=y1-y0,nh=CUT-y0;m.scale.y=nh/h;m.position.y=y0+nh/2;
     if(m.material===wallM){const cap=BX(P.width+0.002,0.03,P.depth+0.002,cutM,false);cap.position.set(m.position.x,CUT+0.015,m.position.z);g.add(cap)}});
