@@ -24,6 +24,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - W bliźniakach każdy lokal ma swój śmietnik i ogrodzenie od sąsiada: z tyłu od ściany do granicy, z przodu od garażu do środkowego słupka bramy.
 - Tarasy z tej samej kostki co podjazdy.
 - Oświetlenie LED: pod skosami dachu i w górnej belce ramy przy tarasie, świeci w dół o zmroku.
+- Piesi: 6 idących (było 8), ruch prawostronny, każdy na swojej ścieżce i w jednym tempie; `tools/sprawdz.js` pilnuje, żeby w siebie nie wchodzili. Stojący są przy ogrodzeniu, nie przed bramami.
 - Brama 3A co kilka minut otwiera się na zewnątrz (dwa skrzydła): auto wyjeżdża tyłem, jedzie do wylotu osiedla, wraca i parkuje. Czeka na lukę w ruchu, a piesi stają przed bramą. Pozostałe bramy są zamknięte.
 - Po drodze jeździ dodatkowo czerwone auto sportowe (bez marki i znaczka); wszystkie auta jadą wolniej, ok. 15 km/h.
 - Cała działka po lewej od 1A zarośnięta drzewami i krzakami aż do obwodnicy (inwestor, zasięg ze zdjęcia lotniczego; liczba i wysokość drzew przyjęte na oko).

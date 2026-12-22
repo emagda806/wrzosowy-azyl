@@ -130,7 +130,7 @@ let ROAD;
    const sh=new THREE.Shape();sh.moveTo(-0.16,-0.1);sh.lineTo(0.16,-0.1);sh.lineTo(0,0.19);const zn=new THREE.Mesh(new THREE.ShapeGeometry(sh),MS(0xF2C200));zn.position.set(cx-1.15,1.98,f+0.04);t.add(zn);
    t.position.x=-L/2;g.add(t);put(g,0);ROAD.trafo=t}
   /* za lawendą samo pole: bez drugiej drogi i bez latarni */
-[[-60,0.8,0x2A2C29,1.78],[-58.8,1.2,0x6D4C6A,1.66],[-10,-1.2,0x62655F,1.72],[34,0.9,0x8B978A,1.7],[35,1.3,0xB9A27E,1.12],[70,-1,0x4E5A66,1.8]].forEach(([s,o,c,h])=>{const g=new THREE.Group(),pp=person(h,c);pp.position.x=s;g.add(pp);g.position.y=0.1;put(g,ZIEL-0.75+o*0.3)});
+[[-70,0.8,0x2A2C29,1.78],[-69.1,1.2,0x6D4C6A,1.66],[-10,-1.2,0x62655F,1.72],[39,0.9,0x8B978A,1.7],[39.8,1.3,0xB9A27E,1.12],[70,-1,0x4E5A66,1.8]].forEach(([s,,c,h])=>{const g=new THREE.Group(),pp=person(h,c);pp.position.x=s;pp.userData.stoi=1;g.add(pp);g.position.y=0.1;put(g,0.35)});/* stoją przy ogrodzeniu, poza ścieżkami pieszych i nie przed bramami */
   /* pas wrzosów: drobne kępki w 2 rzędach, z rozrzutem i kilkoma odcieniami (fiolet, róż, zieleń liści) */
   const lg=new THREE.Group(),step=0.19,rows=2,cnt=Math.floor(L/step)*rows,lm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshLambertMaterial({flatShading:true}),cnt),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),col=new THREE.Color();
   let sd=12345;const rn=()=>(sd=sd*16807%2147483647)/2147483647,HC=[0x9C7FB0,0xB58DB8,0x8A6E9E,0xC39BC0,0xA486B4,0x7F8C6E];
@@ -257,7 +257,11 @@ function onRoad(o,s,off){const{a,mx,mn}=ROAD;o.position.x=mx+Math.sin(a)*off+s*M
 /* przy 1A droga się kończy i auta zawracają; z drugiej strony przyjeżdżają drogą zza Domu 7. Ruch prawostronny, równe odstępy, piesi zostają przy osiedlu */
 const ZAW=1.1,LIMZ=-(ROAD.L/2-ROAD.pocz-3.6),LIMW=ROAD.L/2+ROAD.dalej-0.6,LIMP=ROAD.L/2-6.5;/* piesi zawracają przed stacją */
 [0,1,3,-1].forEach((c,i)=>{const D=LIMW-LIMZ,f=(i/4+0.09)*2*D,dir=f<D?1:-1,o=c<0?sportowe():car(CARC[c]);o.userData.sport=c<0;scene.add(o);MOV.push({o,s:dir>0?LIMZ+f:LIMW-(f-D),off:ROAD.os+dir*ZAW,dir,v:VAUT,t:-1,kind:'car'})});
-[[-40,0.3,1,1.25,0xC4553F,1.66],[-38.9,0.75,1,1.25,0x2F4A6B,1.8],[25,0.5,-1,1.35,0xD9B44A,1.72],[80,0.3,-1,1.1,0x4F7F6A,1.15],[81,0.75,-1,1.1,0xB86B8A,1.68],[-90,0.5,1,1.3,0x6B8CA6,1.74],[70,0.4,-1,1.2,0xE9E8E3,1.7],[-75,0.6,1,1.4,0x8E2F2A,1.62]].forEach(([s,off,dir,v,c,h])=>{const o=person(h,c);scene.add(o);MOV.push({o,s,off:off+ROAD.ziel-1.1,dir,v,kind:'walk',ph:s})});
+/* piesi: ruch prawostronny po pasie zieleni, każdy na swojej ścieżce (x = odległość od środka pasa) i w jednym tempie, więc nikt nikogo nie wyprzedza ani w nikogo nie wchodzi.
+   u = droga przebyta w pętli: tam, zawrotka półkolem, z powrotem, zawrotka. Pary idą obok siebie */
+const PI_V=1.25,PI_OS=1.55,PI_Z=2.6*PI_V,PI_P=2*(2*LIMP+PI_Z);
+function pieszy(m){const A=2*LIMP,d=m.u<A+PI_Z?1:-1,q=d>0?m.u:m.u-A-PI_Z,f=Math.max(0,q-A)/PI_Z*Math.PI;m.dir=d;m.s=d*(Math.min(q,A)-LIMP+m.x*Math.sin(f));m.off=PI_OS+d*m.x*Math.cos(f)}
+[[-40,0.3,1,0xC4553F,1.66],[-40,0.75,1,0x2F4A6B,1.8],[-90,0.45,1,0x6B8CA6,1.74],[25,0.45,-1,0xD9B44A,1.72],[80,0.3,-1,0xB86B8A,1.68],[80,0.75,-1,0x4F7F6A,1.15]].forEach(([s,x,dir,c,h],i)=>{const o=person(h,c);scene.add(o);const m={o,x,u:dir>0?s+LIMP:3*LIMP+PI_Z-s,v:PI_V,kind:'walk',ph:i*1.7};pieszy(m);MOV.push(m)});
 /* brama 3A: domownik co jakiś czas wyjeżdża tyłem na drogę, jedzie do wylotu osiedla, wraca i parkuje.
    Kolejność: czeka na lukę w ruchu, piesi zatrzymują się przed bramą, skrzydła otwierają się na zewnątrz (105°), auto wyjeżdża, brama się zamyka.
    Miejsca w układzie drogi: s wzdłuż, off = odległość od ogrodzenia w stronę drogi */
@@ -295,7 +299,8 @@ function animStep(dt){wyjazdKrok(dt);for(const m of MOV){
     else{m.t=Math.min(1,m.t+dt/3.6);const f=m.t*Math.PI;s=m.dir*(lim+ZAW*Math.sin(f));m.off=ROAD.os+m.dir*ZAW*Math.cos(f);kat+=f;if(m.t>=1){m.dir=-m.dir;m.t=-1}}
     m.o.rotation.y=ROAD.a+kat;onRoad(m.o,s,m.off);m.o.position.y=0.14;continue}
   if(WYJ&&WYJ.stop){const a=Math.abs(m.s-WYJ.sg),b=Math.abs(m.s+m.dir*m.v*dt-WYJ.sg);if(b<a&&a>=WY.strefa&&b<WY.strefa){m.o.position.y=0.1;continue}} /* pieszy czeka, aż brama się zamknie */
-  m.s+=m.dir*m.v*dt;if(Math.abs(m.s)>LIMP){m.s=Math.sign(m.s)*LIMP;m.dir=-Math.sign(m.s)}onRoad(m.o,m.s,m.off);
+  if(MOV.some(q=>{if(q===m||q.kind!=='walk')return false;const d=(q.u-m.u+PI_P)%PI_P;return d>0.3&&d<1.2})){m.o.position.y=0.1;continue} /* ktoś stoi tuż przed nim: czeka */
+  m.u=(m.u+m.v*dt)%PI_P;pieszy(m);onRoad(m.o,m.s,m.off);
   m.ph+=dt*7;m.o.position.y=0.1+Math.abs(Math.sin(m.ph))*0.04}}
 /* ---------- MEBLE TARASOWE I SYLWETKI LUDZI (styl wizualizacji: drewno + białe poduszki) ---------- */
 const WOOD=0xB08A60,CUSH=0xEDEBE4,CONC=0xCFCDC6;
