@@ -22,6 +22,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - W bliźniakach każdy lokal ma swój śmietnik i ogrodzenie od sąsiada: z tyłu od ściany do granicy, z przodu od garażu do środkowego słupka bramy.
 - Tarasy z tej samej kostki co podjazdy.
 - Oświetlenie LED: pod skosami dachu i w górnej belce ramy przy tarasie, świeci w dół o zmroku.
+- Krzewy: kępy przy tylnym ogrodzeniu i w tylnych rogach, nigdy przed tarasami.
 - Stacja transformatorowa: 2,66 × 3,66 m, przy rogu działki 1A w pasie drogi; droga zaczyna się za nią, 5,4 m od granicy (projekt dz. 207/7). Drzwi od strony drogi i kolory przyjęte ze zdjęcia/planu.
 - Pompy ciepła: przy bocznej ścianie, tuż przy przednim narożniku (projekt dz. 207/7); wygląd ze zdjęcia: okrągła kratka, czarne podstawy, żwir z obrzeżem. Domy 5 i 7: strona pomieszczenia technicznego - do potwierdzenia.
 - Nad wejściami nie ma daszków, we wszystkich domach.

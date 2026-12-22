@@ -279,10 +279,12 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
    if(B.twin)[-1,1].forEach(sd=>{const x0=B.gw/2,x1=B.w/2;
      lm(x1-x0,0.06,0.9,PAV,sd*(x0+x1)/2,0.03,B.zs+0.45,false)});
    else{const x0=lx+B.gw/2,x1=B.w/2;lm(x1-x0,0.06,0.9,PAV,(x0+x1)/2,0.03,B.zs+0.45,false)}
-   /* krzewy i trawy ozdobne przy ogrodzeniu */
-   const zN=-(nN-c[1])+1.1,half=B.twin?13.5:13.5,SH=[0x9FB684,0xABC08E,0x92AA78,0xB6C69A];
-   for(let i=0;i<14;i++){const r=0.45+rnd()*0.5,sx=-half+rnd()*2*half,sz=i<9?zN+rnd()*1.2:-2+rnd()*8,side=i<9?sx:(rnd()<.5?-1:1)*(B.w/2+3.2+rnd()*2);
-     const v=grp.localToWorld(new THREE.Vector3(side,r*0.7,sz));krzew(v.x,v.y,v.z,r,SH[i%4])}
+   /* krzewy: kępy wzdłuż tylnego ogrodzenia i w tylnych rogach, z dala od tarasów i od płotu między lokalami; miejsce liczone od granic działki */
+   const SH=[0x9FB684,0xABC08E,0x92AA78,0xB6C69A],R4=q.map(k=>grp.worldToLocal(new THREE.Vector3(k[0],0.3,-k[1]))),[nw,sw,se,ne]=R4,
+     tyl=x=>nw.z+(ne.z-nw.z)*(x-nw.x)/(ne.x-nw.x),W2=(ne.x-nw.x)/2,sr=(ne.x+nw.x)/2;
+   /* [strona, odległość od osi działki jako część połowy szerokości, odległość od tylnego płotu] */
+   [[-1,0.92,1.1],[-1,0.8,1.0],[-1,0.93,2.6],[-1,0.5,1.0],[-1,0.41,1.2],[-1,0.32,0.95],[-1,0.94,4.3],[1,0.92,1.1],[1,0.81,1.0],[1,0.93,2.7],[1,0.52,1.0],[1,0.43,1.2],[1,0.34,0.95],[1,0.94,4.4]].forEach(([st,u,t],i)=>{
+     const r=0.45+rnd()*0.5,x=sr+st*u*W2+(rnd()-0.5)*0.4,z=tyl(x)+t+(rnd()-0.5)*0.2;if(i>8){rnd();rnd()}const v=grp.localToWorld(new THREE.Vector3(x,r*0.7,z));krzew(v.x,v.y,v.z,r,SH[i%4])});
    /* tarasy: meble + ludzie */
    const put2=(o,x,z,ry=0)=>{o.position.set(x,o.position.y+0.16,z);o.rotation.y=ry;o.userData.deco=1;grp.add(o);return o};
    /* komplet odsunięty od ściany (0,3–0,6 m, zależnie od głębokości tarasu) */
@@ -294,7 +296,7 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
      if((k+j)%3===1){put2(person(1.75,PEOPLE[(k+j+2)%6]),sd*(hw/2+2.4),tz-2.6);put2(person(1.15,PEOPLE[(k+4)%6]),sd*(hw/2+1.2),tz-5.5)}
      if((k+j)%4===2)put2(person(1.68,PEOPLE[(k+1)%6]),sd*(B.w/2+1.3),zf+1.7)});
    else{const tz=B.zn-1.25;put2(furniture('lounge'),-1.5,loz,Math.PI);put2(furniture('dining'),-B.w/2-1.6,-1.2,Math.PI/2);put2(furniture('planter'),B.w/2-1.05,B.zn-0.55);
-     put2(person(1.72,PEOPLE[k%6],true),-2.97,loz+0.65,Math.PI);put2(person(1.66,PEOPLE[(k+3)%6]),3,tz-4.5)}
+     put2(person(1.72,PEOPLE[k%6],true),-2.97,loz+0.65,Math.PI);put2(person(1.66,PEOPLE[(k+3)%6]),3,tz-3)}
    const tw=(lxx,lz,s)=>{const v=grp.localToWorld(new THREE.Vector3(lxx,0,lz));tree(v.x,v.z,s)};
    if(B.twin){tw(-B.w/2-4,-B.d/2-5.5,0.62);tw(B.w/2+4,-B.d/2-5.5,0.7)}else{tw(B.w/2+4.5,-B.d/2-5,0.75);tw(-B.w/2-5,B.d/2-2,0.55)}});
  /* za Domem 7: kolejnych 7 działek o tych samych szerokościach, ogrodzone z tyłu i między sobą, bez frontu i bez domów */
