@@ -281,13 +281,25 @@ ren.domElement.addEventListener('dblclick',()=>{if(sel&&!walking)setInterior(tru
 /* telefon: poza pełnym ekranem makieta nie łapie przewijania (palec przewija stronę, stuknięcie wybiera dom); obracanie na pełnym ekranie */
 const MOB=matchMedia('(max-width:760px), (max-height:500px) and (max-width:1000px)');
 function syncTouch(){const lock=MOB.matches&&!document.body.classList.contains('is-full')&&!walking;ctl.enabled=!lock;ren.domElement.style.touchAction=lock?'pan-y':'none';wrap.classList.toggle('is-locked',lock)}
-/* gesty w trybie przewijania: palec w bok obraca, w pionie przewija stronę, dwa palce przybliżają */
+/* przeciąganie w bok przesuwa osiedle wzdłuż ulicy; obracanie po włączeniu przycisku „Obracaj”, prawym przyciskiem myszy i zawsze we wnętrzu domu */
+let obrot=false;const przesuwa=()=>!obrot&&!intOn&&!walking;
+const XS=Object.values(units).map(o=>o.house.getWorldPosition(new THREE.Vector3()).x),XMIN=Math.min(...XS),XMAX=Math.max(...XS),osX=new THREE.Vector3();
+function przesun(dx){cancelAnimationFrame(camAnim);osX.setFromMatrixColumn(cam.matrixWorld,0);
+  const m=2*cam.position.distanceTo(ctl.target)*Math.tan(cam.fov*Math.PI/360)/H(),k=(osX.x<0?-1:1)/Math.max(0.5,Math.abs(osX.x)),x=ctl.target.x;
+  const nx=Math.min(Math.max(XMAX,x),Math.max(Math.min(XMIN,x),x-dx*m*k));ctl.target.x=nx;cam.position.x+=nx-x}
+{const b=document.getElementById('obrotBtn'),el=ren.domElement,pt=new Map();
+ b.onclick=()=>{obrot=!obrot;b.classList.toggle('on',obrot);b.setAttribute('aria-pressed',obrot)};
+ wrap.addEventListener('pointerdown',()=>{const p=przesuwa();ctl.mouseButtons.LEFT=p?-1:THREE.MOUSE.ROTATE;ctl.mouseButtons.RIGHT=p?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;ctl.touches.ONE=p?-1:THREE.TOUCH.ROTATE},true);
+ el.addEventListener('pointerdown',e=>{if(!ctl.enabled||e.button)return;pt.set(e.pointerId,e.clientX);if(e.pointerType==='mouse')el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId))return;const dx=e.clientX-pt.get(e.pointerId);pt.set(e.pointerId,e.clientX);if(dx&&pt.size===1&&przesuwa())przesun(dx)});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,e=>pt.delete(e.pointerId)))}
+/* gesty w trybie przewijania: palec w bok przesuwa albo obraca, w pionie przewija stronę, dwa palce przybliżają */
 {const tp=new Map(),el=ren.domElement,sph=new THREE.Spherical(),off=new THREE.Vector3();
  const apply=(dTheta,scale)=>{cancelAnimationFrame(camAnim);off.copy(cam.position).sub(ctl.target);sph.setFromVector3(off);sph.theta-=dTheta;
    sph.radius=Math.min(ctl.maxDistance,Math.max(intOn?6:ctl.minDistance,sph.radius*scale));off.setFromSpherical(sph);cam.position.copy(ctl.target).add(off);cam.lookAt(ctl.target)};
  el.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!ctl.enabled)tp.set(e.pointerId,[e.clientX,e.clientY])});
  el.addEventListener('pointermove',e=>{if(ctl.enabled||!tp.has(e.pointerId))return;const p=tp.get(e.pointerId),q=[e.clientX,e.clientY];
-   if(tp.size===1){const dx=q[0]-p[0];if(Math.abs(dx)>0)apply(dx*0.009,1)}
+   if(tp.size===1){const dx=q[0]-p[0];if(dx){if(przesuwa())przesun(dx);else apply(dx*0.009,1)}}
    else if(tp.size===2){const o=[...tp.entries()].find(([k])=>k!==e.pointerId)[1],d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d1=Math.hypot(q[0]-o[0],q[1]-o[1]);if(d0>0&&d1>0)apply(0,d0/d1)}
    tp.set(e.pointerId,q)});
  ['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,e=>tp.delete(e.pointerId)))}
