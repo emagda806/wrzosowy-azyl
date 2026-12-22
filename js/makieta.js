@@ -431,20 +431,25 @@ function przesun(dx){cancelAnimationFrame(camAnim);osX.setFromMatrixColumn(cam.m
  /* gładzik: dwa palce w bok obracają, w pionie przybliżają jak dotąd */
  wrap.addEventListener('wheel',e=>{if(walking||!ctl.enabled||e.target!==el||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();e.stopPropagation();obroc(-e.deltaX*0.003)},{capture:true,passive:false});
  document.getElementById('orbitHint').textContent='Przeciągnij: przesuwanie · prawy przycisk myszy: obracanie';
- /* przyciski. Obrót: kliknięcie ustawia makietę równo do ulicy (kolejne co 90°), przytrzymanie obraca płynnie i na końcu wyrównuje, gdy brakuje niewiele. Zbliżanie: krok albo płynnie */
- {const KR={l:[1,1],p:[-1,1],b:[0,0.6],d:[0,1.7]},Q=Math.PI/2;let kr=null,t0=0,t1=0,cel=null;
-  const kat=()=>Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z),
-  ruch=(k,s)=>{bylo=1;obroc(KR[k][0]*0.9*s,Math.pow(KR[k][1],s))},stop=()=>{cancelAnimationFrame(kr);kr=cel=null},
-  /* obrót do kąta c najkrótszą drogą od bieżącego położenia */
-  ustaw=c=>{stop();cel=c;let t=performance.now(),r=c-kat();r-=Math.round(r/(4*Q))*4*Q;const r0=r;let s=0;
-   kr=requestAnimationFrame(function krok(n){s=Math.min(1,s+Math.min(0.1,Math.max(0,n-t)/450));t=n;const zost=r0*Math.pow(1-s,3);obroc(-(r-zost));r=zost;if(s<1)kr=requestAnimationFrame(krok);else kr=cel=null})},
-  klik=k=>{bylo=1;if(!KR[k][0])return ruch(k,0.3);const w=((cel===null?kat():cel)-ROAD.a)/Q;ustaw(ROAD.a+Q*(k==='l'?Math.ceil(w-0.03)-1:Math.floor(w+0.03)+1))};
-  document.querySelectorAll('#obrot [data-ob]').forEach(b=>{const k=b.dataset.ob,obr=KR[k][0];let wcis=false;
-   b.addEventListener('pointerdown',e=>{if(e.button)return;wcis=true;b.setPointerCapture(e.pointerId);t0=t1=performance.now();if(!obr){stop();ruch(k,0.12)}
-    const plynnie=t=>{if(!wcis)return;if(obr&&t-t1<260){t0=t;requestAnimationFrame(plynnie);return}if(cel!==null)stop();ruch(k,Math.min(0.1,Math.max(0,t-t0)/1000));t0=t;kr=requestAnimationFrame(plynnie)};requestAnimationFrame(plynnie)});
-   ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>{if(!wcis)return;wcis=false;if(!obr)return stop();
-    if(performance.now()-t1<260){if(n==='pointerup')klik(k);return}stop();const w=(kat()-ROAD.a)/Q,r=Math.round(w);if(Math.abs(w-r)<0.17)ustaw(ROAD.a+Q*r)}));
-   b.addEventListener('click',e=>{if(!e.detail)klik(k)})});addEventListener('blur',stop)}
+ /* przyciski. Obrót jest płynny; na ustawieniach prostych do ulicy (co 90°) makieta na chwilę się zatrzymuje, a puszczona tuż obok sama się wyrównuje.
+    Krótkie kliknięcie: ok. 10°, z zatrzymaniem na prostym ustawieniu. Zbliżanie: krok albo płynnie */
+ {const OBR={l:-1,p:1},ZB={b:0.6,d:1.7},Q=Math.PI/2,ST=Math.PI/180;let kr=null,cel=null;
+  const kat=()=>Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z),stop=()=>{cancelAnimationFrame(kr);kr=cel=null},
+  wzgl=k=>(k-ROAD.a)/Q,zoom=(k,s)=>obroc(0,Math.pow(ZB[k],s)),
+  /* najbliższe proste ustawienie na drodze od kąta k o d w stronę q; null, gdy go nie ma */
+  prosta=(k,q,d)=>{const w=wzgl(k),r=q>0?Math.floor(w+1e-3)+1:Math.ceil(w-1e-3)-1;return Math.abs(r-w)*Q<=d?ROAD.a+Q*r:null},
+  /* łagodne dojście do kąta c */
+  ustaw=c=>{stop();cel=c;let t=performance.now(),r=c-kat(),s=0;r-=Math.round(r/(4*Q))*4*Q;const r0=r;
+   kr=requestAnimationFrame(function krok(n){s=Math.min(1,s+Math.min(0.1,Math.max(0,n-t)/260));t=n;const zost=r0*Math.pow(1-s,3);obroc(zost-r);r=zost;if(s<1)kr=requestAnimationFrame(krok);else kr=cel=null})},
+  stuk=(k,od)=>{const q=OBR[k],p=prosta(od,q,14*ST);ustaw(p===null?od+q*10*ST:p)};
+  document.querySelectorAll('#obrot [data-ob]').forEach(b=>{const k=b.dataset.ob,q=OBR[k];let wcis=false,od=0,t0=0,t1=0,postoj=0;
+   b.addEventListener('pointerdown',e=>{if(e.button)return;bylo=1;od=cel===null?kat():cel;stop();wcis=true;postoj=0;b.setPointerCapture(e.pointerId);t0=t1=performance.now();if(!q)zoom(k,0.12);
+    kr=requestAnimationFrame(function krok(t){if(!wcis)return;const dt=Math.min(0.1,Math.max(0,t-t0)/1000);t0=t;
+     if(!q)zoom(k,dt);else if(t>=postoj){const d=0.8*dt,p=prosta(kat(),q,d);if(p===null)obroc(-q*d);else{let r=p-kat();r-=Math.round(r/(4*Q))*4*Q;obroc(-r);postoj=t+600}}
+     kr=requestAnimationFrame(krok)})});
+   ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>{if(!wcis)return;wcis=false;stop();if(!q)return;
+    if(performance.now()-t1<220)return stuk(k,od);const r=Math.round(wzgl(kat()));if(Math.abs(wzgl(kat())-r)*Q<8*ST)ustaw(ROAD.a+Q*r)}));
+   b.addEventListener('click',e=>{if(e.detail)return;bylo=1;if(q)stuk(k,cel===null?kat():cel);else zoom(k,0.3)})});addEventListener('blur',stop)}
  if(MOB.matches)setTimeout(()=>mobTip('Jeden palec przesuwa, dwa palce obracają'),900)}
 /* pasek opcji na telefonie: wygaszenie krawędzi + jednorazowe „pokazanie”, że się przesuwa */
 {const tb=document.querySelector('.toolbar'),upd=()=>{const max=tb.scrollWidth-tb.clientWidth;tb.classList.toggle('mid',tb.scrollLeft>4&&tb.scrollLeft<max-4);tb.classList.toggle('end',max>4&&tb.scrollLeft>=max-4)};
