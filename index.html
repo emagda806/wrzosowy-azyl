@@ -1939,18 +1939,19 @@ const U={
 '6A':{t:'b116',a:116.57,p:516.71,s:'d',c:1129000,m:9685.17,r:'3 · 2',g:'1 auto',h:T3},
 '6B':{t:'b116',a:116.57,p:512.29,s:'d',c:1129000,m:9685.17,r:'3 · 2',g:'1 auto',h:T3},
 'Dom 7':{t:'w175',a:175.26,p:1036,s:'s',r:'4 · 2',g:'2 auta',h:T7}};
+/* Układ i szerokości: rzuty z rspinwestycje.pl. Wysokości e, r, ge (okap, kalenica, garaż) i wysokość portali: odczytane z wizualizacji, DO POTWIERDZENIA z przekrojem. */
 /* Bryły (m): w szerokość, d głębokość bryły głównej, e okap, r wzniesienie dachu, gw/gp garaż szer./wysunięcie */
 const BUD={
 1:{twin:true,w:16,d:18.15,e:4.0,r:2.31,gw:6.94,gp:4.13,rn:0.83,rs:0.82,ge:3.66,tn:1.8,ts:[5.55,13.45,1.8],por:[5.55,13.45],gwin:[1.55,3.15]},
 2:{twin:true,w:16,d:17.93,e:4.0,r:2.31,gw:6.94,gp:4.2,rn:0.8,rs:0.83,ge:3.66,tn:1.9,ts:[5.35,13.25,1.8],por:[5.35,13.25],gwin:[1.62,3.22]},
 3:{twin:true,w:15,d:18.0,e:4.6,r:2.17,gw:6.94,gp:4.13,rn:0.78,rs:0.82,ge:3.66,tn:2.0,ts:[5.45,13.35,2.5],por:[5.45,13.35],gwin:[1.55,3.15],attic:true},
 4:{twin:true,w:15,d:18.0,e:4.0,r:2.17,gw:6.94,gp:4.13,rn:0.78,rs:0.82,ge:3.66,tn:2.0,ts:[5.45,13.35,2.5],por:[5.45,13.35],gwin:[1.55,3.15]},
-5:{twin:false,w:12,d:15.4,e:3.1,r:4.1,gw:6.7,gp:6.3},
+5:{twin:false,w:11,d:16.2,e:4.0,r:3.17,gw:6.7,gp:6.3,rn:0.5,rs:0.5,ge:4.0,tn:2.5,ts:[1.65,10.05,3.0],por:[1.65,10.05],gwin:[3.55,5.15]},
 6:{twin:true,w:15,d:18.0,e:4.0,r:2.17,gw:6.94,gp:4.13,rn:0.78,rs:0.82,ge:3.66,tn:2.0,ts:[5.45,13.35,2.5],por:[5.45,13.35],gwin:[1.55,3.15]},
-7:{twin:false,w:12,d:15.4,e:3.1,r:4.1,gw:6.7,gp:6.3}};
+7:{twin:false,w:11,d:16.2,e:4.0,r:3.17,gw:6.7,gp:6.3,rn:0.5,rs:0.5,ge:4.0,tn:2.0,ts:[1.65,10.05,3.0],por:[1.65,10.05],gwin:[3.55,5.15]}};
 /* rn/rs: cofnięcie ściany szczytowej za ramę (N/S), ge: okap garażu, tn: głębokość tarasu płn., ts: taras boczny [v0,v1,głębokość],
    por: portal okienny [v0,v1], gwin: okno garażu [od, do] od czoła garażu; v liczone od lica ściany północnej */
-Object.values(BUD).forEach(B=>{B.rn??=0.4;B.rs??=0.4;B.ge??=2.8;B.tn??=2.4;B.zn=-B.d/2+B.rn;B.zs=B.d/2-B.rs;B.len=B.zs-B.zn;B.gl=B.gp+B.rs;B.gz=B.d/2+B.gp-B.gl/2});
+Object.values(BUD).forEach(B=>{B.zn=-B.d/2+B.rn;B.zs=B.d/2-B.rs;B.len=B.zs-B.zn;B.gl=B.gp+B.rs;B.gz=B.d/2+B.gp-B.gl/2});
 /* Działki ULDK (NW, SW, SE, NE) */
 const P=[
 ['207/7',1,['1A','1B'],[[22.4404510,51.2373344],[22.4404728,51.2370028],[22.4408975,51.2370143],[22.4408748,51.2373460]]],
@@ -2368,10 +2369,12 @@ const PLANS={
    win:[['v0',0.8,2.6],['v0',4.58,6.38],['u1',6.35,7.45],['u1',8.8,12.8],['v1',4.03,5.13,0,2.15],['v1',5.76,6.46]],
    doors:[['u',4.32,3.67],['u',2.92,3.67],['u',4.32,5.64],['u',2.92,5.64],['u',2.92,7.46],['u',3.27,13.43],['v',14.15,4.49],['v',14.15,2.48]],
    open:[['u',2.92,0,3.1],['u',4.32,0,3.1],['v',8.15,2.92,4.32],['u',3.27,8.15,12.38]]},
- w175:{W:12,D:15.2,twin:false,rooms:[['Sypialnia',18.18,0,5.1,0,4.6,'s'],['Łazienka',5.59,5.1,7.7,0,3.0,'w'],['Pokój',11.52,7.7,12,0,4.0,'s'],
-   ['Salon + jadalnia',0,0,6.1,4.6,9.9,'l'],['Kuchnia',13.45,0,6.1,9.9,12.8,'l'],['Komunikacja',13.22,6.1,7.7,3.0,12.8,'h'],['Pokój',11.17,7.7,12,4.0,7.3,'s'],
-   ['Pokój',11.52,7.7,12,7.3,11.0,'s'],['Łazienka',6.63,7.7,12,11.0,12.8,'w'],['Spiżarka',2.93,0,1.9,12.8,15.2,'t'],['Pom. tech.',6.58,1.9,7.0,12.8,15.2,'t'],['Wiatrołap',9.01,7.0,12,12.8,15.2,'h']],
-   win:[['v0',1.6,3.4],['v0',5.6,6.6,1.2,2.2],['v0',8.9,9.9],['u0',5.5,8.5],['u0',10.3,12.3,1.1,2.0],['u1',5.2,6.2],['u1',8.4,9.4],['u1',11.6,12.2,1.5,2.1],['v1',8.2,9.2,0,2.15]]}};
+ w175:{W:11,D:15.2,twin:false,rooms:[['Sypialnia',18.18,0,4.5,0,4.45,'s'],['',0,4.5,5.7,2.6,4.45,'s'],['Łazienka',5.59,4.5,7.15,0,2.6,'w'],['Pokój',11.52,7.15,11,0,3.8,'s'],
+   ['Salon + jadalnia',29.23,0,5.7,4.45,10.1,'l'],['Kuchnia',13.45,0,5.7,10.1,12.85,'l'],['Komunikacja',13.22,5.7,7.15,2.6,12.85,'h'],['Pokój',11.17,7.15,11,3.8,7.25,'s'],
+   ['Pokój',11.52,7.15,11,7.25,10.7,'s'],['Łazienka',6.63,7.15,11,10.7,12.85,'w'],['Spiżarka',2.93,0,2.0,12.85,15.2,'t'],['Pom. tech.',6.58,2.0,5.7,12.85,15.2,'t'],['Wiatrołap',9.01,5.7,11,12.85,15.2,'h']],
+   win:[['v0',1.5,3.3,0.05,2.3],['v0',5.5,6.5,0.05,2.3],['v0',8.5,9.5,0.05,2.3],['u0',6.15,9.15,0.05,2.3],['u0',10.31,12.31,1.4,2.3],['u1',5.03,6.03,0.05,2.3],['u1',8.48,9.48,0.05,2.3],['u1',11.2,12.4,1.7,2.3],['v1',7.35,8.45,0,2.19],['v1',9.05,9.81,0.05,2.3]],
+   doors:[['u',4.5,1.57],['u',5.7,3.24],['u',7.15,3.24],['u',7.15,5.04],['u',7.15,8.56],['u',7.15,11.79],['u',5.7,7.26,0.98],['u',5.7,11.54,0.98],['v',12.85,6.47],['v',12.85,1.39],['u',5.7,13.72]],
+   open:[['u',4.5,2.6,4.45],['v',10.1,0,5.7]]}};
 /* poddasze nieużytkowe (strych 33,15 m², strop na +3,12 m) nad strefą sypialni. Od salonu oddziela je pełna ściana (oś B), nad salonem jest otwarta przestrzeń.
    sch = klatka [u0,u1,v0,v1], st = koniec biegu górnego, kl = ściana klatki z drzwiami na strych, dz = środek tych drzwi */
 PLANS.b111p.attic={y:3.12,v1:8.15,area:33.15,s:[0,2.92,6.07,8.15],st:3.77,kl:5.0,dz:7.0};
@@ -2391,7 +2394,7 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),h=o.h
 /* taras boczny (z meblami) przesunięty na wprost największego okna salonu, jak na rzucie zagospodarowania */
 Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),t2=o.terr&&o.terr[1]&&o.terr[1][1];if(!PL||!t2)return;
   /* wymiary z rzutów: bliźniaki – taras 7,9 m kończy się na linii wiatrołapu; dom 175 – 3 × 8,4 m (25 m²) */
-  const TS=B.ts||{b123:[14.6-7.9,14.6,2.0],b111p:[13.8-7.9,13.8,2.5],b116:[13.8-7.9,13.8,2.5],w175:[1.4,9.8,3.0]}[U[id].t];if(!TS)return;
+  const TS=B.ts;if(!TS)return;
   const sz=B.len/PL.D,zc=B.zn+(TS[0]+TS[1])/2*sz,L=(TS[1]-TS[0])*sz;
   const grp=t2.parent,bx=new THREE.Box3().setFromObject(t2).expandByScalar(0.6),inv=new THREE.Matrix4().copy(grp.matrixWorld).invert();
   const lb=bx.clone().applyMatrix4(inv),dz=zc-t2.position.z,L0=t2.geometry.parameters.depth,W0=t2.geometry.parameters.width,sx0=Math.sign(t2.position.x)||-1,xin=t2.position.x-sx0*W0/2;
@@ -2449,7 +2452,22 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
   const cyl=(r,h,c,x,y,z)=>{const o=mesh(new THREE.CylinderGeometry(r,r,h,18),MS(c));o.position.set(x,y,z);o.userData.mebel=1;g.add(o);return o};
   const plant=(x,z,s=1)=>{cyl(0.2*s,0.4*s,pick([0xCFCDC6,0x8A6A4C,0xE9E8E3]),x,0.2*s,z);const l=mesh(new THREE.IcosahedronGeometry(0.42*s,0),new THREE.MeshLambertMaterial({color:pick([0x6F8F5A,0x7F9866,0x5E7D52]),flatShading:true}));l.position.set(x,0.75*s,z);g.add(l)};
   const BEDS=PL.rooms.filter(q=>q[6]==='s'&&q[0]&&q[0]!=='Garderoba'),OFFICE=BEDS.length>=3?BEDS.filter(q=>q[0]==='Pokój').sort((p1,p2)=>p1[1]-p2[1])[0]:null;
-  PL.rooms.forEach(ROOM=>{const[n,a,u0,u1,v0,v1,k]=ROOM,xa=Math.min(X(u0),X(u1))+0.35,xb=Math.max(X(u0),X(u1))-0.35,za=Z(v0)+0.35,zb=Z(v1)-0.35,w=xb-xa,d=zb-za,cx=(xa+xb)/2,cz=(za+zb)/2;
+  /* wolne dojście do drzwi: mebel (z tym, co na nim stoi) przesuwa się o najmniejszą odległość; drobiazg, dla którego nie ma miejsca, znika */
+  const PRZEJ=GAPS.concat((PL.open||[]).filter(q=>q[0]==='v'&&q[3]-q[2]<1.6).map(([ax,c,p,q])=>[ax,c,(p+q)/2,q-p])).map(([ax,c,m,wd])=>{const x=ax==='u'?X(c):X(m),z=ax==='u'?Z(m):Z(c),h=wd/2-0.05,dx=ax==='u'?0.7:h,dz=ax==='u'?h:0.7;return new THREE.Box3(new THREE.Vector3(x-dx,0.1,z-dz),new THREE.Vector3(x+dx,2,z+dz))});
+  const lbox=o=>{const b=new THREE.Box3();o.updateMatrix();const add=(m,M4)=>{if(m.geometry){m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox.clone().applyMatrix4(M4))}m.children.forEach(c=>{c.updateMatrix();add(c,M4.clone().multiply(c.matrix))})};add(o,o.matrix);return b};
+  const zwolnij=(items,[,,u0,u1,v0,v1])=>{const S0=0.03,IT=items.map(o=>({o,b:lbox(o)})).filter(q=>q.b.max.y>0.15),WL=g.children.filter(m=>m.userData.sciana&&m.visible).map(m=>lbox(m)),
+      R=new THREE.Box3(new THREE.Vector3(Math.min(X(u0),X(u1))-0.01,-1,Z(v0)-0.01),new THREE.Vector3(Math.max(X(u0),X(u1))+0.01,5,Z(v1)+0.01)),shr=b=>b.clone().expandByVector(new THREE.Vector3(-S0,-S0,-S0));
+    /* grupy: rzeczy, które się stykają */
+    const G=[];IT.forEach(q=>{const t=G.filter(c=>c.some(p=>p.b.clone().expandByScalar(0.02).intersectsBox(q.b)));const nw=[q].concat(...t);t.forEach(c=>G.splice(G.indexOf(c),1));G.push(nw)});
+    const hit=q=>PRZEJ.some(z=>z.intersectsBox(shr(q.b)));
+    G.forEach(c=>{let H=c.filter(hit);if(!H.length)return;
+      const vol=q=>{const v=q.b.getSize(new THREE.Vector3());return v.x*v.y*v.z};
+      if(c.length>1&&H.every(q=>vol(q)<0.12)){H.forEach(q=>g.remove(q.o));return}
+      const inne=G.filter(q=>q!==c).flat(),V=[];for(let i=-20;i<=20;i++)for(let j=-20;j<=20;j++)V.push([i*0.1,j*0.1]);
+      V.sort((p,q)=>Math.hypot(...p)-Math.hypot(...q));
+      const ok=V.find(([dx,dz])=>c.every(q=>{const b=shr(q.b).translate(new THREE.Vector3(dx,0,dz));return R.containsBox(b)&&!PRZEJ.some(z=>z.intersectsBox(b))&&!WL.some(w=>w.intersectsBox(b))&&!inne.some(p=>g.children.includes(p.o)&&p.b.intersectsBox(b))}));
+      if(ok)c.forEach(q=>{q.o.position.x+=ok[0];q.o.position.z+=ok[1];q.b.translate(new THREE.Vector3(ok[0],0,ok[1]))});else{H.forEach(q=>g.remove(q.o));(g.userData.usuniete=g.userData.usuniete||[]).push(H.length)}})};
+  const urzadz=ROOM=>{const[n,a,u0,u1,v0,v1,k]=ROOM,xa=Math.min(X(u0),X(u1))+0.35,xb=Math.max(X(u0),X(u1))-0.35,za=Z(v0)+0.35,zb=Z(v1)-0.35,w=xb-xa,d=zb-za,cx=(xa+xb)/2,cz=(za+zb)/2;
     if(!n){if(k==='s'&&u1-u0<1)bx((u1-u0)*sx-0.14,2.2,(v1-v0)*sz-0.5,0xD9D6CE,cx,1.1,cz+0.12);return}
     if(w<0.6||d<0.6)return;
     /* układ funkcjonalny: okna, otwarcie na kuchnię i ściany z drzwiami (przy holu, korytarzu, łazience) z rzutu */
@@ -2482,15 +2500,19 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
         const rz=sW*(T.span/2-0.45),c2=pick(LIN);T.box(0.72,0.32,1.75,c2,rz,0.16,0.55+0.88);T.box(0.72,0.36,0.42,c2,rz,0.5,0.55+1.55);T.box(0.62,0.1,0.5,pick(ACC),rz,0.37,0.55+1.2);
         const[lx,lz]=T.pos(rz-sW*0.05,0.55+1.95+0.25);cyl(0.03,1.5,DARK,lx,0.75,lz);cyl(0.18,0.2,0xF3F1EC,lx,1.55,lz)}
       else if(rnd()<0.7){const ac=pick(ACC),ra=(sW||1)*(T.span/2-0.45);T.box(0.75,0.42,0.75,ac,ra,0.21,1.1);T.box(0.14,0.4,0.75,ac,ra+(sW||1)*0.3,0.6,1.1)}
-      const fd=fB+(T.dep-fB)/2+0.05,[dx,dz]=T.pos(sK*0.25,fd),dt=furniture('dining');dt.position.set(dx,0,dz);dt.rotation.y=T.rot;g.add(dt);
+      const fd=fB+(T.dep-fB)/2+0.05,[dx,dz]=T.pos(sK*0.25,fd),dt=furniture('dining');dt.position.set(dx,0,dz);dt.rotation.y=T.rot;dt.children.forEach(m=>m.userData.mebel=1);g.add(dt);
       {const[px,pz]=(PL.open||[]).some(q=>q[0]==='v'&&Math.abs(q[1]-v0)<0.03)?T.pos((sW||1)*(T.span/2-0.3),T.dep-0.3):T.pos(-(sW||1)*(T.span/2-0.25),0.25);plant(px,pz,1.2)}}
     else if(n==='Kuchnia'){const fr=pick([WHITE,0xD9D6CE,0x6F7A6B,0x4F5B66,0xC9A97F]),top=pick([0xE9E8E3,0x2A2C29,0xB9B7B0]);
       /* zabudowa na ścianie naprzeciw otwarcia na salon; stół jest w jadalni, więc w kuchni go nie ma */
       const kE=Object.keys(OPEN)[0],cE=kE?OPP[kE]:(w>=d?'za':'xa'),K=F(cE);
-      K.box(K.span,0.9,0.62,fr,0,0.45,0.31);K.box(K.span,0.04,0.64,top,0,0.92,0.32);
-      K.box(0.66,2.05,0.66,pick([WHITE,0xB9B7B0]),-(K.span/2-0.33),1.02,0.33);K.box(K.span-0.7,0.7,0.35,fr,0.35,1.85,0.18);
-      K.box(0.6,0.02,0.5,DARK,K.span*0.22,0.95,0.32);K.box(0.5,0.03,0.4,0x9FA3A0,-K.span*0.05,0.95,0.32);
-      if(K.dep>=2.5){K.box(Math.min(1.8,K.span-1.2),0.92,0.85,fr,0.2,0.46,0.62+1.05+0.42);K.box(Math.min(1.8,K.span-1.2)+0.04,0.04,0.9,top,0.2,0.94,0.62+1.05+0.42)}}
+      let kl=-K.span/2,kh=K.span/2;if(cE==='za'||cE==='zb')(PL.doors||[]).forEach(([ax,c,m,wd=0.9])=>{if(ax!=='v'||Math.abs(c-(cE==='za'?v0:v1))>0.03||m<u0||m>u1)return;
+        const q=(cE==='za'?1:-1)*(X(m)-cx),h=wd/2+0.05;if(q<0)kl=Math.max(kl,q+h);else kh=Math.min(kh,q-h)});
+      const KS=kh-kl,kc=(kl+kh)/2;
+      K.box(KS,0.9,0.62,fr,kc,0.45,0.31);K.box(KS,0.04,0.64,top,kc,0.92,0.32);
+      K.box(0.66,2.05,0.66,pick([WHITE,0xB9B7B0]),kl+0.33,1.02,0.33);K.box(KS-0.7,0.7,0.35,fr,kc+0.35,1.85,0.18);
+      K.box(0.6,0.02,0.5,DARK,kc+KS*0.22,0.95,0.32);K.box(0.5,0.03,0.4,0x9FA3A0,kc-KS*0.05,0.95,0.32);
+      if(K.dep>=2.5){const iw=Math.min(1.8,KS-1.2);K.box(iw,0.92,0.85,fr,kc+0.2,0.46,0.62+1.05+0.42);K.box(iw+0.04,0.04,0.9,top,kc+0.2,0.94,0.62+1.05+0.42)}
+      else if(kE&&K.span>4){const wE=bigWin(),sg=wE?K.sign(wE):1,L=3.0;K.box(L,0.92,0.75,fr,sg*(K.span/2-L/2),0.46,K.dep-0.05);K.box(L+0.04,0.04,0.8,top,sg*(K.span/2-L/2),0.94,K.dep-0.05)}}
     else if(ROOM===OFFICE){const wood=pick(WD),wE=bigWin();
       /* gabinet (najmniejszy pokój, gdy w domu są co najmniej 3 pokoje): biurko pod oknem, krzesło, regał na pełnej ścianie, fotel */
       const D=F(wE||['za','zb','xa','xb'].find(free)||'za'),dw2=Math.min(1.6,D.span-0.4);
@@ -2527,7 +2549,8 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
     else if(n==='Hall'&&w>=1.0){const cand=['xa','xb','za','zb'].filter(free);if(cand.length){const S=F(cand[0]);S.box(Math.min(S.span*0.6,1.6),2.2,0.45,pick([WHITE,0xD9D6CE]),0,1.1,0.23)}}
     else if(n==='Komunikacja'){bx(0.35,0.8,1.2,pick(WD),xa+0.18,0.4,cz);plant(xa+0.25,za+0.3,0.7)}
     else if(k==='t'&&n!=='Garaż'){bx(0.5,1.9,d*0.8,0xD9D6CE,xa+0.25,0.95,cz);if(n.startsWith('Pom')){bx(0.6,0.85,0.6,WHITE,xb-0.3,0.42,zb-0.3);bx(0.55,1.8,0.55,WHITE,xb-0.3,0.9,za+0.3)}}
-  });
+  };
+  PL.rooms.forEach(ROOM=>{const i0=g.children.length;urzadz(ROOM);zwolnij(g.children.slice(i0),ROOM)});
   /* poddasze (tylko b111p): strop, schody, balustrada nad salonem */
   let att=null;
   if(PL.attic){const A=PL.attic,[s0,s1,sv0,sv1]=A.s,woodM=MS(0xCDB08A),ag=new THREE.Group();g.add(ag);att=ag;
@@ -2552,7 +2575,7 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
   /* niewidoczny strop: zasłania słońce z góry, więc światło wpada tylko przez okna */
   const lid=box(0,PL.W,0,PL.D,e,e+0.15,hideM);lid.castShadow=true;
   g.traverse(m=>{if(m.isMesh){m.userData.ids=[id];m.userData.grp=o.house.parent;picks.push(m)}});
-  INT={id,g,house:hs,att,level:0,gaps:GAPS.concat((PL.open||[]).filter(q=>q[0]==='v'&&q[3]-q[2]<1.6&&PL.rooms.some(m=>m[6]==='h'&&Math.abs(m[5]-q[1])<0.03&&m[2]<=q[2]+0.03&&m[3]>=q[3]-0.03)).map(([ax,c,a2,b2])=>[ax,c,(a2+b2)/2,b2-a2])).map(([ax,c,m,wd])=>ax==='u'?[X(c),Z(m),wd]:[X(m),Z(c),wd])};setLevel(0);g.updateMatrixWorld(true);computeWindowSun();
+  INT={id,g,house:hs,att,level:0,gaps:GAPS.concat((PL.open||[]).filter(q=>q[0]==='v'&&q[3]-q[2]<1.6&&PL.rooms.some(m=>m[6]==='h'&&Math.abs(m[5]-q[1])<0.03&&m[2]<=q[2]+0.03&&m[3]>=q[3]-0.03)).map(([ax,c,a2,b2])=>[ax,c,(a2+b2)/2,b2-a2])).map(([ax,c,m,wd])=>ax==='u'?[X(c),Z(m),wd,'x']:[X(m),Z(c),wd,'z'])};setLevel(0);g.updateMatrixWorld(true);computeWindowSun();
   const c=g.localToWorld(new THREE.Vector3(0,0,0)),off=new THREE.Vector3(B.twin?o.sd*9:10,24,22);flyTo(c.clone().add(off),c)}
 function flyTo(P1,T1v){const p0=cam.position.clone(),t0=ctl.target.clone();let s=0;cancelAnimationFrame(camAnim);
   (function step(){s=Math.min(1,s+0.04);const e=s<.5?2*s*s:1-Math.pow(-2*s+2,2)/2;cam.position.lerpVectors(p0,P1,e);ctl.target.lerpVectors(t0,T1v,e);if(s<1)camAnim=requestAnimationFrame(step)})()}
