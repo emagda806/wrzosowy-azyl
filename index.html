@@ -168,6 +168,7 @@ h2{font-size:var(--fs-2xl);font-weight:300;line-height:1.02;letter-spacing:-.025
 .chip--sm.on,.chip.on{background:var(--c-grafit);color:#F7F7F4}
 .chip .n{font-size:11px;font-weight:400;opacity:1;color:inherit}
 .lbl{font-family:var(--f-mono);font-size:10.5px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;line-height:1.6;color:var(--c-grafit);background:rgba(247,247,244,.92);border:0;padding:3px 8px}
+.lbl--s{background:#3A3D38;color:#F7F7F4}.lbl--r{background:var(--s-rezerwacja);color:#fff}.lbl--s .dot,.lbl--r .dot{background:currentColor}.lbl[hidden]{display:none}
 .lbl.sel{background:var(--c-wrzos);color:#F7F7F4}
 .room{font-size:10.5px;font-weight:400;letter-spacing:.06em;padding:3px 8px;background:rgba(247,247,244,.92)}
 .status{font-size:11px;letter-spacing:.04em;line-height:1.4;padding:3px 9px 3px 8px;gap:6px}
@@ -389,7 +390,7 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
   .sunbar #hour{height:22px}
   .sunbar .icbtn{min-width:38px!important;min-height:38px!important}
   .sunbar .val{font-size:13px}
-  .lbl{font-size:9px!important;padding:1px 5px!important}
+  .lbl{font-size:10px!important;padding:2px 6px!important;letter-spacing:.03em}
   .ov,.fsbtn{font-size:10px}
   #makieta>.lede{display:none}
   #makieta>h2{margin-bottom:20px!important}
@@ -410,8 +411,8 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
   .tag__head{flex-direction:row!important;align-items:center;gap:6px!important}
   .tag__toggle{width:auto!important;gap:6px!important}
   .tag__code,.tag.tag--closed .tag__code{font-size:15px!important}
-  .tag .status{font-size:0!important;padding:0!important;background:none!important;gap:0}
-  .tag .status::before{width:8px;height:8px}
+  .tag .status{font-size:10px!important;padding:3px 7px!important;gap:5px}
+  .tag .status--s{background:#3A3D38;color:#F7F7F4}.tag .status--r{background:var(--s-rezerwacja);color:#fff}
   .tag__chev{font-size:18px!important;width:12px!important}
   .tag__head .btn-in{display:none!important}
   .tag__head .btn-in.on{display:inline-flex!important;all:unset;font:500 12px var(--f-body)!important;color:var(--c-grafit);border-bottom:1px solid var(--c-grafit);margin:0 4px;cursor:pointer;font-size:0!important}
@@ -437,6 +438,8 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
   body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
   body.is-full .tabbar{display:none}
 }
+/* bardzo wąski telefon: przycisk pełnego ekranu z samą ikoną, żeby zmieścił się stan domu */
+@media (max-width:372px){.fsbtn{font-size:0!important;gap:0!important}.fsbtn svg{width:16px;height:16px}}
 /* pełny ekran na telefonie w pionie: pasek słońca nad kreską systemową i z dala od zaokrąglonych rogów */
 @media (max-width:760px) and (orientation:portrait){
   body.is-full .sunbar{left:16px!important;right:16px!important;bottom:max(28px,env(safe-area-inset-bottom))!important;border-radius:99px;padding:6px 8px!important;box-shadow:0 4px 16px rgba(27,29,27,.12)}
@@ -470,7 +473,7 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
       <p class="lede">Dwanaście domów parterowych pod Lublinem, w Etapie I. Na makiecie sprawdzisz układ działek, nasłonecznienie ogrodu w każdym miesiącu i rozkład pomieszczeń w wybranym domu.</p>
       <div class="hero__btns"><a class="btn-in" href="#makieta">Zacznij od makiety ↓</a></div>
     </div>
-    <figure class="hero__img"><img src="img/hero-1280.webp?v=12dafe23" srcset="img/hero-480.webp?v=12dafe23 480w, img/hero-800.webp?v=12dafe23 800w, img/hero-1280.webp?v=12dafe23 1280w" sizes="(max-width:900px) 100vw, 50vw" fetchpriority="high" alt="Wizualizacja: bliźniaki Wrzosowego Azylu od strony ulicy, przed nimi pas lawendy" width="1280" height="674"><figcaption>Wizualizacja · RSP Inwestycje</figcaption></figure>
+    <figure class="hero__img"><img src="img/hero-1280.webp?v=420c9d05" srcset="img/hero-480.webp?v=420c9d05 480w, img/hero-800.webp?v=420c9d05 800w, img/hero-1280.webp?v=420c9d05 1280w" sizes="(max-width:900px) 100vw, 50vw" fetchpriority="high" alt="Wizualizacja: bliźniaki Wrzosowego Azylu od strony ulicy, przed nimi pas lawendy" width="1280" height="674"><figcaption>Wizualizacja · RSP Inwestycje</figcaption></figure>
   </div>
   <ol class="journey">
     <li><a href="#makieta"><span class="journey__n">01</span><b>Układ osiedla</b></a></li>
@@ -502,7 +505,7 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
       <span id="heatProg" class="mono toolbar__note"></span>
     </div>
     <div id="wrap">
-      <div class="start3d" id="start3d"><picture><source media="(max-width:760px)" srcset="img/makieta-m.webp?v=12dafe23"><img src="img/makieta.webp?v=12dafe23" alt="Makieta osiedla Wrzosowy Azyl: siedem budynków Etapu I wzdłuż drogi wewnętrznej" width="1201" height="702" loading="lazy" decoding="async"></picture><button class="btn-in" type="button">Uruchom makietę 3D</button><p role="status"></p></div>
+      <div class="start3d" id="start3d"><picture><source media="(max-width:760px)" srcset="img/makieta-m.webp?v=420c9d05"><img src="img/makieta.webp?v=420c9d05" alt="Makieta osiedla Wrzosowy Azyl: siedem budynków Etapu I wzdłuż drogi wewnętrznej" width="1201" height="702" loading="lazy" decoding="async"></picture><button class="btn-in" type="button">Uruchom makietę 3D</button><p role="status"></p></div>
       <div class="viewbar" id="viewbar" hidden></div>
       <div id="labels" style="position:absolute;inset:0;pointer-events:none"></div>
       <div class="hud hud--tl"><span class="ov ov--plain"><span id="compass" style="display:inline-block;line-height:1">↑</span> N</span><button class="ov ov--plain fsbtn" id="fsBtn" aria-label="Pełny ekran"><svg class="ic" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 4.5V1h3.5M11 4.5V1H7.5M1 7.5V11h3.5M11 7.5V11H7.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg> Pełny ekran</button></div>
@@ -582,7 +585,7 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
   <p class="footer-claim">Wrzosowy Azyl w trzech wymiarach.</p>
 </footer>
 
-<script src="js/slonce-dane.js?v=12dafe23" defer></script>
-<script src="js/strona.js?v=12dafe23" defer></script>
+<script src="js/slonce-dane.js?v=420c9d05" defer></script>
+<script src="js/strona.js?v=420c9d05" defer></script>
 </body>
 </html>
