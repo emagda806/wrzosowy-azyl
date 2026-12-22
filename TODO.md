@@ -4,7 +4,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 
 ## Do potwierdzenia
 - [ ] Wysokość budynków 3–7 (odczytana z wizualizacji). Potrzebne zdjęcie od frontu, przekrój albo elewacja
-- [ ] Budynki 4 i 6: opis na stronie nadal mówi „parterowy 116 m²”, 2 łazienki i cena 1 129 000 zł. Potrzebne aktualne metraże, liczba łazienek i cena. Gotowe wnętrza jak w 3 są w zapisie `258825c`, wstrzymane do poprawienia opisu
+- [ ] Budynki 4 i 6: metraż, łazienki i cena wpisane na razie jak w 3 (1 299 000 zł). Potwierdzić ostateczne dane i poprawić też na rspinwestycje.pl (było: 116,57 m², 2 łazienki, 1 129 000 zł)
 - [ ] Położenie okien i drzwi w każdym typie domu
 - [ ] Antresola i schody w 3A/3B
 - [ ] Treść dopisku „Makieta poglądowa, nie stanowi oferty”
