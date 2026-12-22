@@ -3,7 +3,10 @@
 Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 
 ## Do potwierdzenia
-- [ ] Wysokość okapu, kalenicy i portali (odczytane z wizualizacji, brak przekrojów i elewacji). Najmniej pewny jest budynek 3.
+- [ ] Wysokość budynków 3–7 (odczytana z wizualizacji). Potrzebne zdjęcie od frontu, przekrój albo elewacja
+- [ ] Czy budynek 3 (a z nim 4 i 6) jest naprawdę wyższy od 1 i 2 o ok. 1 m
+- [ ] Czy budynki 2–7 też mają szeroki podjazd z kostki, stalowe słupki bramy i brak daszków nad wejściem
+- [ ] Odległość ulicy od ogrodzenia: na zdjęciu budynku 1 ok. 3 m, w makiecie 1 m
 - [ ] Położenie okien i drzwi w każdym typie domu
 - [ ] Antresola i schody w 3A/3B
 - [ ] Treść dopisku „Makieta poglądowa, nie stanowi oferty”
@@ -24,6 +27,9 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - [x] Pełny ekran na telefonie: karta domu i dolny pasek
 - [x] Szybkie ładowanie: makieta 3D wczytuje się osobno
 - [x] Budynki 4 i 6 tej samej wysokości co 3
+- [x] Budynek 1 dopasowany do zdjęcia z budowy: dach, brama, podjazd, wejścia
+- [x] Budynek 2: wysokość dachu ze zdjęcia
+- [x] Sterowanie jak w mapach, bez drugiej drogi i latarni
 
 ## Punkty kontrolne
 Każdy typ domu ma osobny zapis, więc można go poprawić lub cofnąć oddzielnie.
@@ -38,6 +44,9 @@ Każdy typ domu ma osobny zapis, więc można go poprawić lub cofnąć oddzieln
 | 5 i 7 (różna głębokość tarasu) oraz meble przy drzwiach we wszystkich domach | `46a6466` |
 | Szybkie ładowanie | `c6e0103` |
 | 4 i 6, wysokość jak 3 | `076ac7c` |
+| Szary dach i bramy, wszystkie domy | `7611a03` |
+| 1, wg zdjęcia | `bb4e6e8` |
+| 2, wysokość dachu | `6e6df18` |
 
 Po każdej poprawce porównać wersje (katalog na zrzuty musi istnieć):
 `node tools/porownaj.js stary.html index.html katalog-na-zrzuty`
