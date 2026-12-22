@@ -568,7 +568,6 @@ const MODES={
   trawnik:{col:()=>PORA.trawnik,leg:()=>[['#2E6B4E','dostępny'],['#8F5310','rezerwacja'],['#5A5D57','sprzedany']]},
   status:{col:u=>new THREE.Color(STATUS[u.s][1]),leg:()=>Object.values(STATUS).map(s=>[s[1],s[0]])}};
 const fade=(m,on)=>Object.values(m).forEach(x=>{x.opacity=on?1:0.16;x.depthWrite=on});
-const zl=n=>n.toLocaleString('pl-PL',{maximumFractionDigits:0});
 let tagOpen=false;
 function paint(){trawniki();
   for(const id in units){const o=units[id],on=vis(id);

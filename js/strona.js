@@ -1,6 +1,5 @@
 /* lekka część strony: dane, słońce w ogrodach, nawigacja; makieta 3D wczytuje się osobno */
 /* ---------- DANE (kopie z ../dane, wpisane tu, żeby plik działał bez serwera) ---------- */
-const TYPY={b123:'Bliźniak parterowy 123 m²',b111p:'Bliźniak z poddaszem 111 + 33 m²',b116:'Bliźniak parterowy 116 m²',w175:'Dom wolnostojący 175 m²'};
 const STATUS={d:['Dostępny','#DCE5CF'],r:['Rezerwacja','#F3E6D2'],s:['Sprzedany','#E3E7DD']}; /* kolory działek jak na planie osiedla na stronie */
 const T1='30.06.2027',T7='31.12.2027',T3='30.06.2028';
 const U={
@@ -47,7 +46,7 @@ const toXN=([lo,la])=>[(lo-LON0)*69760,(la-LAT0)*111250];
 let sel='1A',fs='all',ft='all',cmode='trawnik';
 const f1=x=>x.toLocaleString('pl-PL',{maximumFractionDigits:1});
 const ORDER=['1A','1B','2A','2B','3A','3B','4A','4B','Dom 5','6A','6B','Dom 7'],PARTS=['rano','w południe','wieczorem'];
-const CMP=[],MDAYS=[[80,'III'],[111,'IV'],[141,'V'],[172,'VI'],[202,'VII'],[233,'VIII'],[264,'IX'],[294,'X']],MCACHE={};
+const MDAYS=[[80,'III'],[111,'IV'],[141,'V'],[172,'VI'],[202,'VII'],[233,'VIII'],[264,'IX'],[294,'X']],MCACHE={};
 ORDER.forEach(id=>{if(SLONCE[id])MCACHE[id]=SLONCE[id].map(g=>({g}))});
 const MFULL=['marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik'];
 /* własne ikony (proste SVG): słońce rośnie z liczbą godzin; pora roku nad miesiącem */
