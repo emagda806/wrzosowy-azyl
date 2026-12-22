@@ -56,7 +56,7 @@ function sunIcon(s,size=28){s=Math.max(0,Math.min(1,s));const c=size/2,r=size*(0
 const SEASON=i=>i<3?`<svg width="16" height="16" viewBox="0 0 16 16" class="seas" aria-hidden="true"><path d="M8 14V7M8 9C8 6 6 4.5 3.5 4.5 3.5 7 5.5 9 8 9ZM8 7.5C8 5 9.8 3 12.5 3 12.5 5.8 10.6 7.5 8 7.5Z" fill="none" stroke="#7F9866" stroke-width="1.2" stroke-linejoin="round"/></svg>`
   :i<6?`<svg width="16" height="16" viewBox="0 0 16 16" class="seas" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="#F0DFA6" stroke="#D9A441" stroke-width="1.2"/><g stroke="#D9A441" stroke-width="1.2" stroke-linecap="round"><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M3.4 12.6l1.3-1.3M11.3 4.7l1.3-1.3"/></g></svg>`
   :`<svg width="16" height="16" viewBox="0 0 16 16" class="seas" aria-hidden="true"><path d="M3 13C3 7 7 3 13 3 13 9 9 13 3 13ZM3 13 9 7" fill="none" stroke="#B5763A" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
-function renderCmp(){const el=document.getElementById('cmp');const ids=ORDER,got=ids.filter(id=>MCACHE[id]);
+function renderCmp(){const el=document.getElementById('cmp');if(!el)return;/* widget.html: sama makieta */const ids=ORDER,got=ids.filter(id=>MCACHE[id]);
   if(!got.length){el.innerHTML='';return}
   const vals=got.flatMap(id=>MCACHE[id].map(x=>x.g)),lo=Math.min(...vals),hi=Math.max(...vals),S=v=>(v-lo+0.6)/(hi-lo+0.6);
   const avg=MDAYS.map((_,i)=>got.reduce((s,id)=>s+MCACHE[id][i].g,0)/got.length),rng=MDAYS.map((_,i)=>{const a=got.map(id=>MCACHE[id][i].g);return[Math.min(...a),Math.max(...a)]});
@@ -79,12 +79,12 @@ function uruchomMakiete(){if(makietaP)return makietaP;const st=document.getEleme
   makietaP=skrypt('js/three.js').then(()=>skrypt('js/makieta.js')).then(()=>{if(!window.makietaGotowa)throw new Error('makieta');return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}).then(()=>{st.classList.add('koniec');setTimeout(()=>st.remove(),500)});
   makietaP.catch(()=>{makietaP=null;b.disabled=false;b.textContent=t;st.querySelector('p').textContent='Nie udało się wczytać makiety. Spróbuj jeszcze raz.'});return makietaP}
 {const w=document.getElementById('wrap'),st=document.getElementById('start3d');st.querySelector('button').onclick=()=>uruchomMakiete().catch(()=>{});
- if(matchMedia('(min-width:1001px) and (pointer:fine)').matches){const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();uruchomMakiete().catch(()=>{})}},{threshold:0.35});io.observe(w)}
+ if(window.USTAW&&USTAW.start?USTAW.start==='auto':matchMedia('(min-width:1001px) and (pointer:fine)').matches){const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();uruchomMakiete().catch(()=>{})}},{threshold:0.35});io.observe(w)}
  /* przyciski nad makietą działają od razu: wczytują makietę i powtarzają kliknięcie */
  document.querySelector('#makieta .toolbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||window.makietaGotowa)return;e.stopImmediatePropagation();uruchomMakiete().then(()=>b.click()).catch(()=>{})},true);
- document.querySelector('.journey [data-go="in"]').addEventListener('click',()=>uruchomMakiete().then(()=>setTimeout(()=>{paint();if(!intOn)setInterior(true)},300)).catch(()=>{}))}
+ document.querySelector('.journey [data-go="in"]')?.addEventListener('click',()=>uruchomMakiete().then(()=>setTimeout(()=>{paint();if(!intOn)setInterior(true)},300)).catch(()=>{}))}
 /* mapka okolicy dopiero, gdy ktoś się do niej zbliża */
-{const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();skrypt('js/mapa.js')}},{rootMargin:'600px 0px'});io.observe(document.getElementById('mapa'))}
+{const m=document.getElementById('mapa');if(m){const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();skrypt('js/mapa.js')}},{rootMargin:'600px 0px'});io.observe(m)}}
 
 renderCmp();
 {const n=Object.values(U).filter(u=>u.s==='d').length,e=document.getElementById('nextAvail');if(e)e.textContent=`${n} z ${Object.keys(U).length} domów jest dostępnych. Rzuty, metraże i karta każdego domu.`}

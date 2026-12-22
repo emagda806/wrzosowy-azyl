@@ -635,7 +635,7 @@ function mobTip(s){let t=document.querySelector('#wrap .tip');if(!t){t=document.
 ren.domElement.addEventListener('dblclick',()=>{if(sel&&!walking)setInterior(true)});
 
 {const fb=document.getElementById('fsBtn');fb.onclick=()=>{const on=document.body.classList.toggle('is-full');fb.innerHTML=on?IC_CLOSE+' Zamknij':IC_FULL+' Pełny ekran';
-  if(on&&document.documentElement.requestFullscreen&&matchMedia('(max-width:760px), (max-height:500px) and (max-width:1000px)').matches)document.documentElement.requestFullscreen().catch(()=>{});
+  if(on&&!window.wRamce/* widget: ekran powiększa widget/widget.js */&&document.documentElement.requestFullscreen&&matchMedia('(max-width:760px), (max-height:500px) and (max-width:1000px)').matches)document.documentElement.requestFullscreen().catch(()=>{});
   if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('is-full')&&!walking)fb.click()});
  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('is-full'))fb.click()})}
