@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Widget makiety: ustawienia i podgląd</title>
+<style>
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1B1D1B;background:#F7F7F4}
+main{max-width:1200px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px;font-weight:600}
+form{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;margin:24px 0}
+label{display:grid;gap:4px;font-size:14px}
+select,input{font:inherit;box-sizing:border-box;width:100%;height:44px;padding:0 10px;border:1px solid #8A8D86;border-radius:4px;background:#fff;color:inherit}
+input[type=color]{padding:4px}
+pre{white-space:pre-wrap;word-break:break-word;background:#1B1D1B;color:#F7F7F4;padding:16px;border-radius:4px;font-size:14px;margin:0 0 12px}
+button{font:inherit;min-height:44px;padding:0 20px;border:0;border-radius:4px;background:#6D4C6A;color:#fff;cursor:pointer}
+#podglad{margin-top:32px}
+</style>
+</head>
+<body>
+<main>
+<h1>Widget makiety: ustawienia i podgląd</h1>
+<p>Wybierz ustawienia, skopiuj kod i wklej go na stronie. W WordPressie: blok „Własny HTML”.</p>
+<form id="u">
+<label>Wybrany dom<select name="dom"><option value="">1A (domyślnie)</option><option>1B</option><option>2A</option><option>2B</option><option>3A</option><option>3B</option><option>4A</option><option>4B</option><option>5</option><option>6A</option><option>6B</option><option>7</option></select></label>
+<label>Widok na start<select name="widok"><option value="">z góry pod skosem (domyślnie)</option><option value="ulica">z ulicy</option><option value="ogrod">od ogrodów</option><option value="gora">z góry</option></select></label>
+<label>Pora roku<select name="miesiac"><option value="">czerwiec (domyślnie)</option><option value="mar">marzec</option><option value="wrz">wrzesień</option><option value="gru">grudzień</option><option value="dzis">dzisiejsza data</option></select></label>
+<label>Godzina<select name="godzina"><option value="">17:30 (domyślnie)</option><option value="10">10:00</option><option value="13">13:00</option><option value="20">20:00</option><option value="22">22:00</option></select></label>
+<label>Start makiety<select name="start"><option value="">komputer sam, telefon po stuknięciu</option><option value="klik">zawsze po kliknięciu</option><option value="auto">zawsze sam</option></select></label>
+<label>Przyciski nad makietą<select name="przyciski"><option value="">widoczne</option><option value="nie">ukryte</option></select></label>
+<label>Linki do domów<select name="linki"><option value="">w nowej karcie</option><option value="tu">w tym samym oknie</option></select></label>
+<label>Wysokość<select name="wysokosc"><option value="">dopasowana do ekranu</option><option>500px</option><option>700px</option><option>900px</option></select></label>
+<label>Kolor wyróżnienia<input type="color" name="kolor" value="#6d4c6a"></label>
+<label>Tło pasków<input type="color" name="tlo" value="#f7f7f4"></label>
+</form>
+<pre id="kod" tabindex="0"></pre>
+<button type="button" id="kopiuj">Kopiuj kod</button>
+<div id="podglad"></div>
+</main>
+<script>
+const u=document.getElementById('u'),kod=document.getElementById('kod'),pod=document.getElementById('podglad'),adres=new URL('widget.js',location.href).href,DOM={kolor:'#6d4c6a',tlo:'#f7f7f4'};
+function pokaz(){const d=document.createElement('div');d.className='wrzosowy-azyl-makieta';for(const [k,v] of new FormData(u))if(v&&v!==DOM[k])d.dataset[k]=v;
+  kod.textContent=d.outerHTML+'\n<script src="'+adres+'" async><\/script>';pod.replaceChildren(d);const s=document.createElement('script');s.src=adres;pod.append(s)}
+u.addEventListener('change',pokaz);u.addEventListener('submit',e=>e.preventDefault());pokaz();
+document.getElementById('kopiuj').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(kod.textContent);b.textContent='Skopiowane'}catch(x){getSelection().selectAllChildren(kod);b.textContent='Zaznaczone, skopiuj ręcznie'}setTimeout(()=>b.textContent='Kopiuj kod',2000)};
+</script>
+</body>
+</html>

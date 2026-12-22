@@ -11,7 +11,7 @@ Publikacja to wypchnięcie na `main`, tylko po wyraźnej zgodzie właścicielki 
 3. **Bryły i wnętrza:** `BEZ_TERENU=1 node tools/porownaj.js <stara/index.html> index.html <katalog>` → „testy brył OK”.
 4. **Słońce:** po przesunięciu budynków, zmianie brył lub ogrodów `node tools/slonce.js`.
 5. **Podgląd:** `img/makieta.webp` i `img/makieta-m.webp` zrobione na nowo, jeśli zmiana jest na nich widoczna.
-6. **Wersja plików:** `node tools/wersja.js` i commit. Bez tego przeglądarka miesza stare pliki z nowymi.
+6. **Wersja plików:** `node tools/wersja.js` i commit (odświeża też `widget/makieta`, czyli makietę do osadzenia na innej stronie). Bez tego przeglądarka miesza stare pliki z nowymi.
 7. **Automat:** `node tools/sprawdz.js` → „Wszystko OK” (błędy, telefon, światła, wnętrza, pompy, auta, przyciski, ciężar sceny).
 8. **Lighthouse** na telefonie i komputerze: szybkość co najmniej 95, dostępność i dobre praktyki 100. SEO jest niskie celowo (`noindex` do akceptacji architekta).
 9. **Po publikacji:** pliki na żywo takie same jak w repozytorium, makieta uruchamia się na komputerze i telefonie bez błędów.

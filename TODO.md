@@ -55,6 +55,9 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Pory roku zmieniają się z datą, lato i godziny słońca bez zmian. Marzec: młode listki. Wrzesień: kolorowe liście. Połowa grudnia do połowy lutego: śnieg, gołe gałęzie, zimowe ubrania, puste tarasy. 6 grudnia do 6 stycznia: lampki na dachach od ulicy i choinka w ogrodzie domu 5.
 - Na telefonie etykiety nad domami i w rogu makiety mówią słowem „sprzedany” / „rezerwacja”, 2A i 2B mają jedną wspólną. Na komputerze zostaje kropka i legenda.
 
+## Widget
+Sama makieta do wklejenia na innej stronie: folder `widget`, opis w `widget/INSTRUKCJA.md`.
+
 ## Do zrobienia po akceptacji
 - [ ] Przycisk „Zobacz makietę 3D” na stronie inwestycji
 - [ ] Wyłączyć ukrywanie przed wyszukiwarkami (`noindex` w `index.html`)
