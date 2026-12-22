@@ -27,15 +27,17 @@ body.widget{padding:0!important;background:transparent}
 .widget .toolbar,.widget .panel__foot,.widget .seclink{flex:none}
 .widget:not(.is-full) #wrap{flex:1;height:auto!important;min-height:0!important}
 .widget .seclink{margin:0;padding:8px 2px 0;font-size:12px}
-.bez-przyciskow .toolbar{display:none!important}
+.bez-przyciskow .toolbar,.bez-slonca #heatBtn,.bez-slonca #heatProg,.bez-budowy #buildBtn,.bez-slonca.bez-budowy .tgroup:has(#heatBtn){display:none!important}
+/* na telefonie osi budowy i tak nie ma, więc bez mapy słońca grupa byłaby pusta */
+@media(max-width:760px){.bez-slonca .tgroup:has(#heatBtn){display:none!important}}
 </style>
 <script>
 /* ustawienia z adresu (?dom=3A&widok=ogrod...); nieznane wartości są pomijane */
 const USTAW=(()=>{const q=new URLSearchParams(location.search),z=(k,rx)=>{const v=q.get(k)||'';return rx.test(v)?v:''},hex=/^#[0-9a-f]{6}$/i;
-  return{dom:z('dom',/^([1-46][AB]|5|7)$/i).toUpperCase(),widok:z('widok',/^(ulica|ogrod|gora)$/),miesiac:z('miesiac',/^(mar|cze|wrz|gru|dzis)$/),godzina:z('godzina',/^\\d{1,2}(\\.\\d+)?$/),start:z('start',/^(auto|klik)$/),przyciski:z('przyciski',/^nie$/),linki:z('linki',/^tu$/),kolor:z('kolor',hex),tlo:z('tlo',hex)}})();window.USTAW=USTAW;
+  return{dom:z('dom',/^([1-46][AB]|5|7)$/i).toUpperCase(),widok:z('widok',/^(ulica|ogrod|gora)$/),miesiac:z('miesiac',/^(mar|cze|wrz|gru|dzis)$/),godzina:z('godzina',/^\\d{1,2}(\\.\\d+)?$/),start:z('start',/^(auto|klik)$/),przyciski:z('przyciski',/^nie$/),slonce:z('slonce',/^nie$/),budowa:z('budowa',/^nie$/),linki:z('linki',/^tu$/),kolor:z('kolor',hex),tlo:z('tlo',hex)}})();window.USTAW=USTAW;
 /* bez ustawienia: na komputerze sama, także w węższej kolumnie, na telefonie po stuknięciu */
 if(!USTAW.start)USTAW.start=matchMedia('(min-width:761px) and (pointer:fine)').matches?'auto':'klik';
-{const s=document.documentElement;if(USTAW.kolor)s.style.setProperty('--c-wrzos',USTAW.kolor);if(USTAW.tlo)s.style.setProperty('--c-papier',USTAW.tlo);if(USTAW.przyciski)s.classList.add('bez-przyciskow')}
+{const s=document.documentElement;if(USTAW.kolor)s.style.setProperty('--c-wrzos',USTAW.kolor);if(USTAW.tlo)s.style.setProperty('--c-papier',USTAW.tlo);if(USTAW.przyciski)s.classList.add('bez-przyciskow');if(USTAW.slonce)s.classList.add('bez-slonca');if(USTAW.budowa)s.classList.add('bez-budowy')}
 </script>
 </head>
 <body class="widget">
