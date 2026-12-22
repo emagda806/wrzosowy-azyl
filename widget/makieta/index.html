@@ -500,7 +500,7 @@ if(!USTAW.start)USTAW.start=matchMedia('(min-width:761px) and (pointer:fine)').m
   </div>
   <p class="seclink" id="zastrzezenie">Makieta poglądowa, nie stanowi oferty.</p>
 </main>
-<div id="rank" style="display:none"></div>
+<div hidden><div id="rank"></div></div><!-- ranking słońca jest tylko na głównej stronie -->
 <script>
 {const d=document.getElementById('doy'),g=document.getElementById('hour'),n=new Date();
  if(USTAW.miesiac)d.value=USTAW.miesiac==='dzis'?Math.floor((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(n.getFullYear(),0,0))/864e5):{mar:80,cze:172,wrz:266,gru:355}[USTAW.miesiac];

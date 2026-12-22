@@ -48,7 +48,7 @@ if(!USTAW.start)USTAW.start=matchMedia('(min-width:761px) and (pointer:fine)').m
 <main id="makieta" aria-label="Makieta 3D osiedla Wrzosowy Azyl">
   ${panel}
 </main>
-<div id="rank" style="display:none"></div>
+<div hidden><div id="rank"></div></div><!-- ranking słońca jest tylko na głównej stronie -->
 <script>
 {const d=document.getElementById('doy'),g=document.getElementById('hour'),n=new Date();
  if(USTAW.miesiac)d.value=USTAW.miesiac==='dzis'?Math.floor((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(n.getFullYear(),0,0))/864e5):{mar:80,cze:172,wrz:266,gru:355}[USTAW.miesiac];
@@ -71,8 +71,11 @@ ${skrypty.trim()}
 function zloz(){const h=strona(),m=new Map([['index.html',Buffer.from(h)]]);const fonty=[...new Set([...h.matchAll(/fonts\/[\w-]+\.woff2/g)].map(x=>x[0]))];
  [...PLIKI,...fonty].forEach(f=>m.set(f,fs.readFileSync(path.join(R,f))));return m}
 const pliki=(d,p='')=>fs.existsSync(d)?fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?pliki(path.join(d,e.name),p+e.name+'/'):[p+e.name]):[];
-const aktualny=()=>{const m=zloz(),j=pliki(CEL);return j.length===m.size&&j.every(f=>m.has(f)&&m.get(f).equals(fs.readFileSync(path.join(CEL,f))))};
-function zapisz(){const m=zloz();pliki(CEL).filter(f=>!m.has(f)).forEach(f=>fs.unlinkSync(path.join(CEL,f)));m.forEach((b,f)=>{const p=path.join(CEL,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,b)});
+/* numer wersji widgetu: dopisany do adresów w widget.js i przyklad.html, żeby przeglądarka nie łączyła starych plików z nowymi */
+const RECZNE=['widget.js','przyklad.html'].map(f=>path.join(R,'widget',f)),NR=/(\/\*wersja\*\/'|widget\.js\?v=)\w*/g;
+function numery(m){const h=require('crypto').createHash('sha256'),T=RECZNE.map(p=>fs.readFileSync(p,'utf8').replace(NR,'$1'));m.forEach((b,f)=>h.update(f).update(b));T.forEach(t=>h.update(t));const v=h.digest('hex').slice(0,8);return T.map(t=>t.replace(NR,'$1'+v))}
+const aktualny=()=>{const m=zloz(),j=pliki(CEL);return numery(m).every((t,i)=>t===fs.readFileSync(RECZNE[i],'utf8'))&&j.length===m.size&&j.every(f=>m.has(f)&&m.get(f).equals(fs.readFileSync(path.join(CEL,f))))};
+function zapisz(){const m=zloz();numery(m).forEach((t,i)=>fs.writeFileSync(RECZNE[i],t));pliki(CEL).filter(f=>!m.has(f)).forEach(f=>fs.unlinkSync(path.join(CEL,f)));m.forEach((b,f)=>{const p=path.join(CEL,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,b)});
  const z=require('zlib'),kb=x=>Math.round(x/1024)+' KB',B=[...m],s=B.reduce((a,[,b])=>a+b.length,0),g=B.reduce((a,[f,b])=>a+(/\.(js|html)$/.test(f)?z.gzipSync(b).length:b.length),0);
  console.log('widget/makieta: plików '+m.size+', na dysku '+kb(s)+', do pobrania najwyżej '+kb(g))}
 module.exports={zapisz,aktualny};if(require.main===module)zapisz();
