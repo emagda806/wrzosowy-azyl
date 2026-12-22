@@ -62,7 +62,7 @@ function renderCmp(){const el=document.getElementById('cmp');const ids=ORDER,got
   const vals=got.flatMap(id=>MCACHE[id].map(x=>x.g)),lo=Math.min(...vals),hi=Math.max(...vals),S=v=>(v-lo+0.6)/(hi-lo+0.6);
   const avg=MDAYS.map((_,i)=>got.reduce((s,id)=>s+MCACHE[id][i].g,0)/got.length),rng=MDAYS.map((_,i)=>{const a=got.map(id=>MCACHE[id][i].g);return[Math.min(...a),Math.max(...a)]});
   const hm=v=>Math.round(v),r2=([a,b])=>hm(a)===hm(b)?`${hm(a)} h`:`${hm(a)}–${hm(b)} h`;
-  document.getElementById('yrLede').textContent=`W czerwcu ogrody mają ${r2(rng[3])} słońca, w marcu ${r2(rng[0])}, w październiku ${r2(rng[7])}. Im większe słońce, tym dłużej świeci w ogrodzie.`;
+  document.getElementById('yrLede').textContent=`W czerwcu ogrody mają ${r2(rng[3])} słońca, w marcu ${r2(rng[0])}, w październiku ${r2(rng[7])}. Im większe słońce, tym dłużej świeci w ogrodzie. Wliczony jest cień domów i drzew rosnących za działką 1A.`;
   const strip=`<div class="yrstrip">${MDAYS.map(([,m],i)=>`<div class="yrm">${SEASON(i)}<span class="yrm__n">${MFULL[i]}</span>${sunIcon(S(avg[i]),56)}<b>${f1(avg[i])} h</b><span class="yrm__s">średnio</span></div>`).join('')}</div>`;
   const op=el.querySelector('details')?.open?' open':'';el.innerHTML=strip+`<details class="yrmore"${op}><summary class="chip">Każdy dom osobno</summary><div class="panel"><table class="cennik yeargrid"><thead><tr><th>Lokal</th>${MDAYS.map(([,m])=>`<th class="num">${m}</th>`).join('')}<th></th></tr></thead><tbody>`+
     ids.map(id=>{const m=MCACHE[id];return `<tr data-yr="${id}" class="${id===sel?'sel':''}"><td class="code">${id}</td>`+
