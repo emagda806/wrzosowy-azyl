@@ -29,9 +29,9 @@ const PORT={stara:8191,nowa:8192},srv=[['stara',A],['nowa',B]].map(([n,f])=>spaw
     /* wnętrza: rzut z góry + meble w ścianach i zastawione drzwi */
     for(const id of await p.evaluate(()=>Object.keys(units))){
       const {u,t}=await p.evaluate(id=>{sel=id;buildInterior(id);cancelAnimationFrame(camAnim);const g=INT.g,B=BUD[units[id].b],t=[],gi=g.matrixWorld.clone().invert();g.updateMatrixWorld(true);
-        const bb=m=>new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position).applyMatrix4(gi.clone().multiply(m.matrixWorld)),W=[],F=[];
-        g.traverse(m=>{if(!m.isMesh)return;if(m.userData.sciana&&!(INT.att&&INT.att.children.includes(m)))W.push(bb(m));else if(m.userData.mebel)F.push(bb(m))});
-        let sc=0,dr=0;const gd=[];F.forEach(f=>{const c=f.clone().expandByScalar(-0.06);if(c.isEmpty())return;if(W.some(w=>w.intersectsBox(c)))sc++;
+        const bb=m=>new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position).applyMatrix4(gi.clone().multiply(m.matrixWorld)),W=[],F=[],WP=[],FP=[],pod=m=>INT.att&&INT.att.children.includes(m);/* WP, FP: ściany i meble poddasza */
+        g.traverse(m=>{if(!m.isMesh)return;if(m.userData.sciana)(pod(m)?WP:W).push(bb(m));else if(m.userData.mebel)(pod(m)?FP:F).push(bb(m))});
+        let sc=0,dr=0;const gd=[];FP.forEach(f=>{const c=f.clone().expandByScalar(-0.03);if(!c.isEmpty()&&WP.some(w=>w.intersectsBox(c)))sc++});F.forEach(f=>{const c=f.clone().expandByScalar(-0.06);if(c.isEmpty())return;if(W.some(w=>w.intersectsBox(c)))sc++;
           if(f.max.y>0.15&&f.min.y<1.9&&(INT.gaps||[]).some(([x,z,wd,n])=>{const h=wd/2-.1,dx=n==='x'?.65:h,dz=n==='x'?h:.65;const hit=c.intersectsBox(new THREE.Box3(new THREE.Vector3(x-dx,.1,z-dz),new THREE.Vector3(x+dx,1.9,z+dz)));if(hit)gd.push('('+x.toFixed(1)+','+(z-B.zn).toFixed(1)+')');return hit}))dr++});
         if(g.userData.usuniete)console.log('USUNIETE '+id+' '+g.userData.usuniete);
         if(sc)t.push(id+': meble wchodzące w ścianę: '+sc);if(dr)t.push(id+': meble zastawiające drzwi: '+dr+' '+[...new Set(gd)].join(' '));

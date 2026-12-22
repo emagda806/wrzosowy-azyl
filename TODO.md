@@ -17,7 +17,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Przy wjazdach ciemne stalowe słupki jak przy budynku 1, we wszystkich domach.
 - Od ogrodzenia: 2,5 m zieleni, 5 m drogi, 0,5 m wrzosów.
 - Bramy i furtki z poziomych profili (wzór: ogrodzenialublin.pl).
-- Budynki 4 i 6 mają bryłę i dach jak 3; w środku nadal układ 116,57 m² bez poddasza (do decyzji inwestora).
+- Budynki 4 i 6 są takie jak 3, także w środku: poddasze i schody. W makiecie zrobiona jest na razie bryła i dach; wnętrze (dalej 116,57 m² bez poddasza), opis i cena czekają na potwierdzenie.
 - Poddasze w 3A i 3B wg rzutu „+1”: pokój 1 (12,22 m²), pokój 2 (15,60 m²), łazienka (4,06 m²), komunikacja (2,57 m²), schody i meble w miejscach z rysunku. Razem 34,45 m², a strona inwestora podaje 33,15 m² poddasza nieużytkowego: do wyjaśnienia. W 4 i 6 poddasza w środku nie ma (czeka na decyzję).
 - Okna dachowe w 3, 4 i 6 wg rzutu poddasza: w każdym lokalu 3 na połaci zewnętrznej (dwa w pokoju, jedno w łazience) i 2 na wewnętrznej; panele na połaci zewnętrznej są przez to krótsze (miejsce paneli do potwierdzenia).
 - Domy 5 i 7 są jednorodzinne: jedna brama i jedna furtka.
