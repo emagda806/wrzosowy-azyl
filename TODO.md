@@ -7,7 +7,6 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - [ ] Czy budynki 4 i 6 mają pod oknami dachowymi takie samo poddasze i schody jak 3 (na rzutach ich nie ma)
 - [ ] Czy budynki 2–7 też mają stalowe słupki bramy jak budynek 1
 - [ ] Odległość ulicy od ogrodzenia: na zdjęciu budynku 1 ok. 3 m, w makiecie 1 m
-- [ ] Czy od ulicy też jest ogrodzenie panelowe (zdjęcie pokazuje bok działki)
 - [ ] Położenie okien i drzwi w każdym typie domu
 - [ ] Antresola i schody w 3A/3B
 - [ ] Treść dopisku „Makieta poglądowa, nie stanowi oferty”
@@ -15,7 +14,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - [ ] Akceptacja architekta lub osoby, która zna projekt
 
 ## Ustalone
-- Ogrodzenie 1,7 m razem z podmurówką.
+- Ogrodzenie panelowe z każdej strony, także od ulicy, 1,7 m razem z podmurówką.
 - Nad wejściami nie ma daszków, we wszystkich domach.
 - Za Domem 7 będzie jeszcze 7 działek z takimi samymi domami. Celowo nie pokazujemy ich na makiecie.
 
