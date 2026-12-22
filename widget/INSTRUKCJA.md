@@ -45,6 +45,8 @@ Dopisuje się je do `<div>`, np. `<div class="wrzosowy-azyl-makieta" data-dom="3
 | `data-godzina` | od `4` do `22`, np. `17.5` to 17:30 | `17.5` |
 | `data-start` | `auto` (wczytuje się sama), `klik` (po kliknięciu) | komputer sam, telefon po stuknięciu |
 | `data-przyciski` | `nie` ukrywa pasek nad makietą | widoczne |
+| `data-slonce` | `nie` wyłącza mapę słońca (pasek z godziną i porą roku zostaje) | włączona |
+| `data-budowa` | `nie` wyłącza oś budowy; na telefonie nie ma jej nigdy | włączona na komputerze |
 | `data-linki` | `tu` otwiera karty domów w tym samym oknie | nowa karta |
 | `data-kolor` | kolor wyróżnienia, np. `#6D4C6A` (ciemny, bo napisy są na nim jasne) | wrzosowy |
 | `data-tlo` | jasne tło pasków, np. `#FFFFFF` | `#F7F7F4` |
