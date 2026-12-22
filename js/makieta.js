@@ -197,31 +197,45 @@ function bryla(st,pw=4,N=28){const pos=[],idx=[],sg=(v,e)=>Math.sign(v)*Math.pow
   for(let k=0;k<st.length-1;k++)for(let i=0;i<N;i++){const a=k*N+i,b=k*N+(i+1)%N;idx.push(a,b,a+N,b,b+N,a+N)}
   [[0,1],[st.length-1,0]].forEach(([k,od])=>{const q=st[k],m=pos.length/3;pos.push(q[0],(q[1]+q[2])/2,0);for(let i=0;i<N;i++){const a=k*N+i,b=k*N+(i+1)%N;od?idx.push(m,b,a):idx.push(m,a,b)}});
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setIndex(idx);G.computeVertexNormals();return G}
+/* wartość z tabeli [x, w] wygładzona między punktami */
+const tab=(T,x)=>{let i=0;while(i<T.length-2&&x>T[i+1][0])i++;const [a,b]=[T[i],T[i+1]],d=(b[1]-a[1])/(b[0]-a[0]),n=j=>j<=0||j>=T.length-1?(j<=0?(T[1][1]-T[0][1])/(T[1][0]-T[0][0]):d):(T[j+1][1]-T[j-1][1])/(T[j+1][0]-T[j-1][0]),h=b[0]-a[0],t=(x-a[0])/h,t2=t*t,t3=t2*t;
+    return (2*t3-3*t2+1)*a[1]+(t3-2*t2+t)*h*n(i)+(3*t2-2*t3)*b[1]+(t3-t2)*h*n(i+1)};
+/* siatka z punktów f(a, b); od = strona, po której widać powierzchnię */
+const lm=(a,b,t)=>a+(b-a)*t,plat=(f,nu,nv,od)=>{const P=[],I=[];for(let a=0;a<=nu;a++)for(let b=0;b<=nv;b++)P.push(...f(a/nu,b/nv));for(let a=0;a<nu;a++)for(let b=0;b<nv;b++){const k=a*(nv+1)+b,l=k+nv+1;od?I.push(k,k+1,l,l,k+1,l+1):I.push(k,l,k+1,l,l+1,k+1)}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setIndex(I);G.computeVertexNormals();return G};
+/* kabina auta jako jedna gładka powierzchnia: KG = wysokość dachu, KW = pół szerokości w pasie (wzdłuż x), poch = pochylenie boków do środka.
+   kp = punkt powierzchni (v od pasa 0 do środka dachu 1, d = wysunięcie), vy = v dla danej wysokości, wsz = od prawej krawędzi przez środek do lewej */
+function kabina(KG,KW,Y0,EX,poch){const kp=(x,v,z,d=0)=>{const t=v*Math.PI/2,c=Math.pow(Math.max(0,Math.cos(t)),EX),q=Math.pow(Math.sin(t),EX),h=tab(KG,x),w=tab(KW,x);return [x,Y0+(h-Y0)*q+d*Math.sin(t),z*(w*(1-poch*q)*c+d*Math.cos(t))]};
+  return {kp,vy:(x,y)=>2/Math.PI*Math.asin(Math.pow(Math.max(0,Math.min(1,(y-Y0)/(tab(KG,x)-Y0))),1/EX)),wsz:(x,v0,b,d)=>{const q=b*2-1;return kp(x,1-Math.abs(q)*(1-v0),q<0?1:-1,d)}}}
+/* kilka siatek w jednej, żeby auto rysowało się szybciej */
+function zlacz(L){const P=[],N=[];L.forEach(G=>{const g=G.index?G.toNonIndexed():G;P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array)});const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));return G}
+/* kabina SUV-a: płynna linia od maski po tylną klapę, szyby wpuszczone, między nimi słupki w kolorze auta */
+function kabinaSuv(){const XS=[-2.17,-2.13,-2.07,-2,-1.92,-1.82,-1.68,-1.45,-1.1,-0.7,-0.35,-0.05,0.15,0.35,0.6,0.85,1.05,1.25],Y0=0.95,
+   {kp,vy,wsz}=kabina([[-2.17,1.02],[-2.07,1.2],[-1.95,1.42],[-1.8,1.58],[-1.5,1.665],[-1,1.705],[-0.5,1.71],[-0.1,1.68],[0.2,1.59],[0.6,1.39],[1,1.155],[1.25,0.99]],[[-2.17,0.76],[-2.07,0.8],[-1.95,0.83],[-1.5,0.865],[-0.5,0.87],[0.2,0.86],[0.6,0.82],[1,0.73],[1.25,0.58]],Y0,0.62,0.2),
+   bok=(x0,x1,z,ty)=>plat((a,b)=>{const x=lm(x0,x1,a),d=vy(x,1.185),k=ty?1-a:0;return kp(x,lm(d,Math.max(d,lm(0.5,d,0.55*k*k)),b),z,0.007)},ty?6:x1>0?14:6,4,z<0),
+   lus=z=>{const G=new THREE.BoxGeometry(0.08,0.035,0.26);G.rotateX(z*-0.25);G.translate(0.66,1.175,z*0.83);return G};
+  return {kab:zlacz([plat((a,b)=>wsz(XS[Math.round(a*17)],0,b,0),17,18,0),lus(1),lus(-1)]),
+   szyby:zlacz([plat((a,b)=>{const q=(b*2-1)**2;return wsz(lm(0.17-0.05*q,1.07-0.1*q,a),0.58,b,0.007)},8,12,0),plat((a,b)=>{const q=(b*2-1)**2;return wsz(lm(-2.06+0.02*q,-1.85,a),0.52,b,0.007)},6,12,0),
+    ...[1,-1].flatMap(z=>[bok(-0.31,0.84,z),bok(-1.24,-0.41,z),bok(-1.84,-1.34,z,1)])])}}
 const AUTO={
   /* SUV: 4,4 m długości, 1,7 m wysokości */
   nad:bryla([[-2.2,0.5,1.02,0.78,0.74],[-2.17,0.43,1.09,0.86,0.81],[-2.07,0.37,1.13,0.91,0.86],[-1.8,0.33,1.14,0.93,0.88],[-0.9,0.31,1.14,0.935,0.89],[0.6,0.31,1.13,0.935,0.89],[1.1,0.31,1.1,0.935,0.89],[1.6,0.33,1.06,0.93,0.87],[1.95,0.37,1.0,0.9,0.83],[2.13,0.44,0.91,0.82,0.76],[2.2,0.54,0.8,0.7,0.65]],6,40),
-  szyby:bryla([[-2.08,0.98,1.12,0.72,0.68],[-1.98,0.96,1.34,0.8,0.71],[-1.8,0.95,1.56,0.83,0.69],[-1.4,0.95,1.65,0.84,0.68],[-0.5,0.95,1.67,0.84,0.68],[0.1,0.95,1.62,0.84,0.68],[0.45,0.95,1.49,0.83,0.69],[0.85,0.95,1.25,0.8,0.71],[1.1,0.94,1.08,0.72,0.66]],6,36),
-  dach:bryla([[-1.94,1.52,1.56,0.66,0.62],[-1.86,1.52,1.615,0.705,0.64],[-1.7,1.55,1.66,0.72,0.635],[-1.4,1.58,1.69,0.72,0.63],[-0.5,1.6,1.725,0.715,0.63],[0,1.57,1.68,0.705,0.62],[0.22,1.54,1.6,0.6,0.55]],4),
-  /* tylny słupek w kolorze auta i wąski pas świateł dookoła tyłu */
-  tyl:bryla([[-1.9,1,1.56,0.835,0.715],[-1.62,1,1.65,0.855,0.7],[-1.5,1,1.65,0.855,0.698]],6,36),
+  ...kabinaSuv(),
+  /* wąski pas świateł dookoła tyłu */
   pas:bryla([[-2.215,0.93,0.985,0.7,0.7],[-2.19,0.925,0.99,0.8,0.8],[-2.13,0.925,0.99,0.868,0.862],[-2.03,0.925,0.99,0.902,0.897],[-1.88,0.935,0.98,0.915,0.91]],10,36),
-  slupy:[-0.36].map(x=>bryla([[x-0.05,1,1.62,0.85,0.7],[x+0.05,1,1.62,0.85,0.7]],6,36)),
   prog:bryla([[-2.1,0.34,0.5,0.86,0.88],[-1.9,0.29,0.5,0.945,0.945],[1.85,0.29,0.5,0.945,0.945],[2.1,0.35,0.5,0.84,0.86]],8),
   nadkole:new THREE.CylinderGeometry(0.45,0.45,0.22,28),kolo:new THREE.CylinderGeometry(0.38,0.38,0.22,28),felga:new THREE.CylinderGeometry(0.26,0.26,0.02,20),
   reflektor:new THREE.SphereGeometry(1,12,8),lusterko:new THREE.SphereGeometry(1,10,8),tablica:new THREE.BoxGeometry(0.03,0.11,0.5),
   mSz:MS(0x23282C),mG:MS(0x1B1D1B),mF:MS(0xAEB2B3),mT:MS(0xA32A22),mTa:MS(0xE9E8E3)};
 function car(col){const g=new THREE.Group(),A=AUTO,m=MS(col),b=(G,M,x=0,y=0,z=0,s)=>{const o=mesh(G,M);o.position.set(x,y,z);if(s)o.scale.set(...s);g.add(o);return o};
-  b(A.nad,m);b(A.prog,A.mG);b(A.szyby,A.mSz);b(A.tyl,m);b(A.pas,A.mT);b(A.tablica,A.mTa,-2.2,0.76);b(A.dach,m);A.slupy.forEach(q=>b(q,m));
+  b(A.nad,m);b(A.prog,A.mG);b(A.szyby,A.mSz);b(A.kab,m);b(A.pas,A.mT);b(A.tablica,A.mTa,-2.2,0.76);
   [-1.36,1.36].forEach(x=>[-1,1].forEach(z=>{b(A.nadkole,A.mG,x,0.41,z*0.84).rotation.x=Math.PI/2;b(A.kolo,A.mG,x,0.38,z*0.85).rotation.x=Math.PI/2;b(A.felga,A.mF,x,0.38,z*0.956).rotation.x=Math.PI/2}));
-  [-1,1].forEach(z=>{b(A.reflektor,LEDM,2.11,0.85,z*0.62,[0.12,0.05,0.2]);b(A.lusterko,m,0.62,1.2,z*0.95,[0.07,0.08,0.11])});return g}
+  [-1,1].forEach(z=>{b(A.reflektor,LEDM,2.11,0.85,z*0.62,[0.12,0.05,0.2]);b(A.lusterko,m,0.66,1.235,z*0.95,[0.07,0.075,0.105])});return g}
 /* czerwone auto sportowe (bez marki): 4,5 m długości, 1,2 m wysokości, szczegółowość jak w pozostałych autach; dwie siatki z kolorami w wierzchołkach */
 function sportowe(){const RED=0xC4121A,CZ=0x15171A,SZ=0x1B2024,V=(x,y,z)=>new THREE.Vector3(x,y,z),
   siatka=(L,M)=>{const P=[],N=[],K=[],c=new THREE.Color(),m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
     L.forEach(([G,k,x=0,y=0,z=0,ro=[0,0,0],s=[1,1,1]])=>{const g=(G.index?G.toNonIndexed():G.clone()).applyMatrix4(m.compose(V(x,y,z),q.setFromEuler(e.set(...ro)),V(...s)));P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);c.setHex(k);for(let i=g.attributes.position.count;i--;)K.push(c.r,c.g,c.b)});
-    const G=new THREE.BufferGeometry();[['position',P],['normal',N],['color',K]].forEach(([n,a])=>G.setAttribute(n,new THREE.Float32BufferAttribute(a,3)));return mesh(G,M)},
-  /* wartość z tabeli [x, w] wygładzona między punktami */
-  tab=(T,x)=>{let i=0;while(i<T.length-2&&x>T[i+1][0])i++;const [a,b]=[T[i],T[i+1]],d=(b[1]-a[1])/(b[0]-a[0]),n=j=>j<=0||j>=T.length-1?(j<=0?(T[1][1]-T[0][1])/(T[1][0]-T[0][0]):d):(T[j+1][1]-T[j-1][1])/(T[j+1][0]-T[j-1][0]),h=b[0]-a[0],t=(x-a[0])/h,t2=t*t,t3=t2*t;
-    return (2*t3-3*t2+1)*a[1]+(t3-2*t2+t)*h*n(i)+(3*t2-2*t3)*b[1]+(t3-t2)*h*n(i+1)};
+    const G=new THREE.BufferGeometry();[['position',P],['normal',N],['color',K]].forEach(([n,a])=>G.setAttribute(n,new THREE.Float32BufferAttribute(a,3)));return mesh(G,M)};
   const W=[[-2.27,0.7],[-2.2,0.8],[-2.05,0.875],[-1.8,0.925],[-1.4,0.95],[-0.6,0.915],[0,0.885],[0.8,0.91],[1.35,0.935],[1.85,0.87],[2.15,0.7],[2.28,0.48]],
     BL=[[-2.27,0.8],[-2.2,0.835],[-2.05,0.865],[-1.8,0.905],[-1.4,0.94],[-0.9,0.88],[-0.3,0.78],[0.3,0.73],[0.9,0.76],[1.35,0.79],[1.8,0.68],[2.1,0.52],[2.28,0.4]],
     SR=[[-2.27,0.81],[-2.2,0.845],[-2.05,0.865],[-1.8,0.885],[-1.3,0.88],[-0.4,0.8],[0.6,0.76],[1.2,0.66],[1.8,0.53],[2.1,0.44],[2.28,0.37]],
@@ -238,13 +252,7 @@ function sportowe(){const RED=0xC4121A,CZ=0x15171A,SZ=0x1B2024,V=(x,y,z)=>new TH
    /* kabina: jedna gładka powierzchnia od maski przez dach po klapę silnika. x wzdłuż auta, v od pasa (0) do środka dachu (1);
       szyby to płaty tej samej powierzchni wysunięte o 6 mm, więc między nimi zostają słupki w kolorze auta */
    KG=[[-1.95,0.8],[-1.7,0.87],[-1.4,0.965],[-1.05,1.08],[-0.7,1.165],[-0.35,1.2],[-0.05,1.185],[0.25,1.105],[0.6,0.955],[0.95,0.785],[1.2,0.655]],
-   KW=[[-1.95,0.5],[-1.7,0.6],[-1.4,0.69],[-1.05,0.75],[-0.7,0.785],[-0.35,0.8],[-0.05,0.8],[0.25,0.785],[0.6,0.74],[0.95,0.64],[1.2,0.5]],Y0=0.64,EX=0.72,
-   kp=(x,v,z,d=0)=>{const t=v*Math.PI/2,c=Math.pow(Math.max(0,Math.cos(t)),EX),q=Math.pow(Math.sin(t),EX),h=tab(KG,x),w=tab(KW,x);return [x,Y0+(h-Y0)*q+d*Math.sin(t),z*(w*(1-0.26*q)*c+d*Math.cos(t))]},
-   plat=(f,nu,nv,od)=>{const P=[],I=[];for(let a=0;a<=nu;a++)for(let b=0;b<=nv;b++)P.push(...f(a/nu,b/nv));for(let a=0;a<nu;a++)for(let b=0;b<nv;b++){const k=a*(nv+1)+b,l=k+nv+1;od?I.push(k,k+1,l,l,k+1,l+1):I.push(k,l,k+1,l,l+1,k+1)}
-     const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setIndex(I);G.computeVertexNormals();return G},
-   lm=(a,b,t)=>a+(b-a)*t,vy=(x,y)=>2/Math.PI*Math.asin(Math.pow(Math.max(0,Math.min(1,(y-Y0)/(tab(KG,x)-Y0))),1/EX)),
-   /* cała szerokość: b 0…1 to prawa krawędź, środek, lewa krawędź */
-   wsz=(x,v0,b,d)=>{const q=b*2-1;return kp(x,1-Math.abs(q)*(1-v0),q<0?1:-1,d)},
+   KW=[[-1.95,0.5],[-1.7,0.6],[-1.4,0.69],[-1.05,0.75],[-0.7,0.785],[-0.35,0.8],[-0.05,0.8],[0.25,0.785],[0.6,0.74],[0.95,0.64],[1.2,0.5]],Y0=0.64,EX=0.72,{kp,vy,wsz}=kabina(KG,KW,Y0,EX,0.26),
    kab=plat((a,b)=>wsz(lm(-1.95,1.2,a),0,b,0),22,20,0),
    przod=plat((a,b)=>{const q=(b*2-1)**2;return wsz(lm(0.13-0.05*q,1.0-0.1*q,a),0.57,b,0.006)},8,12,0),
    tyl=plat((a,b)=>{const q=(b*2-1)**2;return wsz(lm(-1.5+0.1*q,-0.74-0.06*q,a),lm(0.66,0.56,a),b,0.006)},6,10,0),
@@ -284,7 +292,7 @@ function wyjazdStart(sg,off0,parkOff,skrzydla){const o=car(0x2F4A6B);scene.add(o
 /* jak w prawdziwym aucie po łuku idzie tylna oś (os = odległość osi od środka auta), więc tył nie zarzuca na drugi pas;
    podjazd leży ok. 20 cm wyżej niż droga: auto łagodnie zjeżdża za bramą */
 const wyjazdOs=(off,s,kat)=>wyjazdPoza(off-WY.os*Math.sin(kat),s+WY.os*Math.cos(kat),kat);
-function wyjazdPoza(off,s,kat){const w=WYJ,o=w.m.o,h=x=>0.14+0.2*Math.max(0,Math.min(1,(w.off0+1.2-x)/1.2)),c=Math.sin(kat)*1.36,p=h(off-c),t=h(off+c);onRoad(o,s,off);o.position.y=(p+t)/2;o.rotation.y=ROAD.a+kat;o.rotation.z=Math.atan2(p-t,2.72)}
+function wyjazdPoza(off,s,kat){const w=WYJ,o=w.m.o,h=x=>0.14+0.23*Math.max(0,Math.min(1,(w.off0+1.2-x)/1.2)),c=Math.sin(kat)*1.36,p=h(off-c),t=h(off+c);onRoad(o,s,off);o.position.y=(p+t)/2;o.rotation.y=ROAD.a+kat;o.rotation.z=Math.atan2(p-t,2.72)}
 /* czy przez najbliższe sekundy oba pasy przy bramie będą wolne, a drugie auto z pary nadjedzie zaraz po wyjeździe; auta jadą w kółko stałym tempem, więc wystarczy policzyć, kiedy każde tu dotrze */
 function wolnaDroga(sg){const D=(LIMW-LIMZ)/VAUT,Z=3.6,P=2*(D+Z),cel=[(sg-LIMZ)/VAUT,D+Z+(LIMW-sg)/VAUT],st=WY.schodza+WY.skrzydla;
   return MOV.every(m=>{if(m.kind!=='car'||m.dom)return true;const t=m.dir>0?(m.t<0?(m.s-LIMZ)/VAUT:D+m.t*Z):(m.t<0?D+Z+(LIMW-m.s)/VAUT:2*D+Z+m.t*Z),za=c=>((c-t)%P+P)%P,a=za(cel[0]),b=za(cel[1]);if(m===WYJ.inny)return m.dir<0&&m.t<0&&b>st+WY.po&&b<st+WY.po+13;return !(a>st&&a<st+20)&&!(b>st-1&&b<st+11)})}
@@ -378,7 +386,7 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
     kost(0.07,0.035,B.zs+0.9,zS+0.08);kost(0.3,-0.12,zS+0.02,zS+0.08);kost(0.1,-0.2,zS,zS+ROAD.ziel+0.02)}
    /* zaparkowane auta na podjazdach (nie przy każdym domu) */
    (B.twin?[-1,1]:[0]).forEach((sd,j)=>{if((k+j)%3!==0)return;const c=car(CARC[(k*2+j)%CARC.length]);c.rotation.y=Math.PI/2*(j?1:-1);
-     c.position.set(lx+sd*(B.twin?1.55:0),0.03,Math.min(zS-2.6,zF+2.6));c.userData.deco=1;grp.add(c)});
+     c.position.set(lx+sd*(B.twin?1.55:0),0.07,Math.min(zS-2.6,zF+2.6));c.userData.deco=1;grp.add(c)});
    /* chodniki, wejścia, zadaszenia */
    const lm=(w,h,d,col,x,y,z,cast=true)=>{const o=BX(w,h,d,MS(col),cast);o.position.set(x,y,z);grp.add(o);return o},zf=B.d/2,PAV=0xD3D1CB;
    if(B.twin)[-1,1].forEach(sd=>{const x0=B.gw/2,x1=B.w/2;
