@@ -42,7 +42,10 @@ const ROOFTEX=(()=>{const cv=document.createElement('canvas');cv.width=8;cv.heig
 const KOSTKA=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d'),K=['#8b8f92','#6f7478','#a3a19a','#565b60','#b3aea2','#7d8286'];let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;
   g.fillStyle='#4d5155';g.fillRect(0,0,256,256);for(let y=0;y<16;y++)for(let x=-1;x<8;x++){g.fillStyle=K[r()*K.length|0];g.fillRect(x*32+(y%2)*16+1,y*16+1,30,14)}
   const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=8;return tx})();
-const LEDS=[],LEDM=new THREE.MeshBasicMaterial({color:0xFFE2A8});
+const LEDS=[],LEDM=new THREE.MeshBasicMaterial({color:0xFFE2A8}),LEDJ=new THREE.MeshBasicMaterial({color:0xFFF3D2}),POSW=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+/* poświata listwy LED: pas wzdłuż skosu, od linii listwy w dół lub w górę; rz = [odległość, jasność 0-1] */
+function poswiata(p0,p1,z,rz){const pos=[],col=[],idx=[];rz.forEach(([d,j],i)=>{pos.push(p0[0],p0[1]+d,z,p1[0],p1[1]+d,z);for(let n=0;n<2;n++)col.push(j,j*0.74,j*0.4);if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}});
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('color',new THREE.Float32BufferAttribute(col,3));G.setIndex(idx);const m=new THREE.Mesh(G,POSW);m.visible=false;m.renderOrder=5;return m}
 const mats=wall=>({wall:M(wall),roof:M(C.roof,{map:ROOFTEX}),white:M(C.white),wood:M(0xffffff,{map:WOODTEX}),glass:M(C.glass),pv:M(C.pv),door:M(C.door),terr:M(0xffffff,{map:KOSTKA})});
 
 /* bryła dwuspadowa, kalenica wzdłuż osi z (północ–południe). Szczyt: wystająca rama z tynku (rn/rs) i cofnięta ściana z drewna, jak na rzutach.
@@ -60,7 +63,8 @@ function gable({w,d,e,r,m,pv,garage=0,skylights=0,rn=0.4,rs=0.4,ps=0}){
       /* brama segmentowa: poziome łączenia paneli */
       [0.5,0.95,1.4,1.85].forEach(yy=>{const l=BX(garage===2?2.5:4.9,0.025,0.02,m.pv,false);l.position.set(x,yy,zs+0.1);g.add(l)})});
     /* listwa LED pod ramą szczytu */
-    [[-1,xl],[1,xr]].forEach(([q,x])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(x/Math.cos(a),0.05,0.05),LEDM);l.position.set(q*x/2,y(x/2,IN-0.04),sd>0?zs+rec*0.6:zn-rec*0.6);l.rotation.z=-q*a;l.visible=false;g.add(l);LEDS.push(l)})});
+    [[-1,xl],[1,xr]].forEach(([q,x])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(x/Math.cos(a),0.09,0.09),LEDJ);l.position.set(q*x/2,y(x/2,IN-0.04),sd>0?zs+rec*0.6:zn-rec*0.6);l.rotation.z=-q*a;l.visible=false;g.add(l);LEDS.push(l);
+      const p0=[0,top+IN],p1=[q*x,y(x,IN)];[poswiata(p0,p1,sd>0?zs+0.13:zn-0.07,[[0,0.62],[-0.3,0.42],[-0.9,0.2],[-1.8,0.06],[-2.6,0]]),poswiata(p0,p1,sd>0?zs+rec+0.02:-d/2-0.02,[[0,0.4],[0.16,0.16],[0.5,0]])].forEach(m=>{g.add(m);LEDS.push(m)})})});
   /* fotowoltaika: jeden pas przy kalenicy; okna dachowe w osi wg rzutu poddasza */
   if(pv)[1,-1].forEach(sg=>{const L=1.9,c=(0.35+L/2)*Math.cos(a),z0=skylights?zn+5:-d*0.36,z1=d*0.33,p=BX(L,0.06,z1-z0,m.pv);p.position.set(sg*c,y(c,0.18),(z0+z1)/2);p.rotation.z=-sg*a;g.add(p)});
   for(let i=0;i<skylights;i++)[-1,1].forEach(s=>{const sk=BX(1.18,0.08,0.78,m.glass,false);sk.position.set(s*2.37,y(2.37,0.15),zn+1.6+i*1.8);sk.rotation.z=-s*a;g.add(sk)});
@@ -312,7 +316,7 @@ function setSun(){const D=+doy.value,h=+hour.value,off=(D>=87&&D<=303)?2:1,base=
   if(!window.SunCalc)return;
   const p=SunCalc.getPosition(dt,LAT,LON),tm=SunCalc.getTimes(new Date(base+10*36e5),LAT,LON),alt=p.altitude,az=p.azimuth,ea=Math.max(alt,0.03),R=340;
   sun.position.set(-Math.sin(az)*Math.cos(ea)*R,Math.sin(ea)*R,Math.cos(az)*Math.cos(ea)*R+2);
-  LEDS.forEach(m=>m.visible=alt<0.1);const f=Math.max(0,Math.sin(alt));sun.intensity=alt>0?0.28+0.42*Math.min(1,f*1.6):0;hemi.intensity=alt>0?0.66:0.45;sun.color.set(alt<0.18?0xffcf9a:0xfff4e2);
+  LEDS.forEach(m=>m.visible=alt<0.16);const f=Math.max(0,Math.sin(alt));sun.intensity=alt>0?0.28+0.42*Math.min(1,f*1.6):0;hemi.intensity=alt>0?0.66:0.45;sun.color.set(alt<0.18?0xffcf9a:0xfff4e2);
   const dir=['północy','północnym wschodzie','wschodzie','południowym wschodzie','południu','południowym zachodzie','zachodzie','północnym zachodzie'][Math.round(((az*180/Math.PI+180)%360)/45)%8];
   document.getElementById('sunInfo').textContent=`Wschód ${fmt(tm.sunrise)} · zachód ${fmt(tm.sunset)} · `+(alt>0?`słońce na ${dir}, ${Math.round(alt*180/Math.PI)}° nad horyzontem`:'słońce pod horyzontem')}
 doy.oninput=setSun;hour.oninput=setSun;
@@ -507,7 +511,7 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),h=o.h
   /* portal wokół okien bocznych: wystaje 0,5 m, w środku okładzina z drewna */
   if(B.por){const[p0,p1]=B.por,L=(p1-p0)*sz,z0=Z(p0),z1=Z(p1),pm=B.twin?o.m.white:M(C.gr);(B.twin?[o.sd]:[-1,1]).forEach(q=>{const x=q*(w/2+0.25);
     [z0+0.25,z1-0.25].forEach(z=>{const c=add(BX(0.5,3.1,0.5,pm));c.position.set(x,1.55,z);c.userData.occ=1});const c=add(BX(0.5,0.45,L,pm));c.position.set(x,2.88,(z0+z1)/2);c.userData.occ=1;
-    const wd=add(mesh(new THREE.BoxGeometry(0.03,2.65,L-1),o.m.wood,false));wd.position.set(q*(w/2+0.015),1.33,(z0+z1)/2)})}});
+    const wd=add(mesh(new THREE.BoxGeometry(0.03,2.65,L-1),o.m.wood,false));wd.position.set(q*(w/2+0.015),1.33,(z0+z1)/2);})}});
 /* taras boczny (z meblami) przesunięty na wprost największego okna salonu, jak na rzucie zagospodarowania */
 Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),t2=o.terr&&o.terr[1]&&o.terr[1][1];if(!PL||!t2)return;
   /* wymiary z rzutów: bliźniaki – taras 7,9 m kończy się na linii wiatrołapu; dom 175 – 3 × 8,4 m (25 m²) */
@@ -724,7 +728,7 @@ const MRZ=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'],mLabel
 let buildOn=false,buildM=0;const FOUND=[];
 PLOTS.forEach(p=>{p.houses=p.grp.children.filter(c=>c.userData.house);p.houses.forEach(h=>{const bb=h.children[0].geometry.boundingBox||(h.children[0].geometry.computeBoundingBox(),h.children[0].geometry.boundingBox);
   const f=BX(bb.max.x-bb.min.x+0.4,0.35,bb.max.z-bb.min.z+0.4,MS(0xB8B6AE),false);f.position.set(h.position.x,-0.02,h.position.z);f.visible=false;p.grp.add(f);FOUND.push(f);h.userData.found=f})});
-const kindOf=c=>c.material===LEDM?'led':c.userData.occ?(c.material.color&&c.material.color.getHex()===C.roof?'roof':'body'):c.material.map?'wood':c.material.color.getHex()===C.pv?'pv':'other';
+const kindOf=c=>c.material===LEDJ||c.material===POSW?'led':c.userData.occ?(c.material.color&&c.material.color.getHex()===C.roof?'roof':'body'):c.material.map?'wood':c.material.color.getHex()===C.pv?'pv':'other';
 function stageOf(b,m){const[s,r,d]=BUILD[b];if(m<s)return[0,'Przed startem',`start ${mLabel(s)}`];if(m<r)return[1+(m-s)/(r-s),'Budowa w toku',`stan surowy ${mLabel(r)}`];
   if(m<d)return[2,'Stan surowy zamknięty',`odbiór ${mLabel(d)}`];return[3,'Stan deweloperski','gotowe'] }
 function applyBuild(){PLOTS.forEach(p=>{const bn=P.find(x=>x[2]===p.ids)[1],[st]=buildOn?stageOf(bn,buildM):[3];
