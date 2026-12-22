@@ -165,12 +165,12 @@ function pien(L,kol,laty){const P=[],N=[],K=[],I=[],up=new THREE.Vector3(),e1=ne
       P.push(p[0]+(q[0]-p[0])*f+x*r,p[1]+(q[1]-p[1])*f+y*r,p[2]+(q[2]-p[2])*f+z*r);N.push(x,y,z);K.push(kol[0]*c,kol[1]*c,kol[2]*c);if(h<H&&i<S){const a0=k+h*(S+1)+i,b=a0+S+1;I.push(a0,b,a0+1,b,b+1,a0+1)}}});
   return bufor(P,N,K,I)}
 const DRZEWA=[],KRZEWY=[],BR=[0.40,0.33,0.26],
-GAT=[/* lipa */{l:[[150,0.69],[67,1.00],[26,1.40]].map(([n,w])=>korona([[0,4.3,0,1.75,1.05],[1.15,3.6,0.35,1.2,0.9],[-1.05,3.7,0.6,1.25,0.9],[0.1,3.5,-1.2,1.2,0.9],[-0.25,5.35,0.1,1.05,0.95]],n,w,1)),p:pien([[[0,-0.1,0],[0.05,2.3,0],0.24,0.17],[[0.05,2.1,0],[0,4.4,0.1],0.17,0.05],[[0,2,0],[1.1,3.6,0.35],0.1,0.03],[[0,2.1,0],[-1,3.7,0.55],0.1,0.03],[[0,2.2,0],[0.1,3.5,-1.1],0.09,0.03]],BR),k:[0xA6BF86,0x9DB87D,0xB0C68F]},
- /* klon, szeroki */{l:[[150,0.69],[67,1.00],[26,1.40]].map(([n,w])=>korona([[0.2,3.9,0,1.6,0.85],[1.5,3.5,-0.4,1.15,0.85],[-1.45,3.6,-0.3,1.2,0.85],[0.35,3.5,1.3,1.15,0.85],[-0.4,3.7,-1.35,1.1,0.85],[0.1,4.8,0.1,1.2,0.8]],n,w,2)),p:pien([[[0,-0.1,0],[-0.08,1.8,0.05],0.27,0.2],[[-0.08,1.6,0],[0.9,3.6,-0.2],0.15,0.04],[[-0.08,1.6,0],[-1.2,3.6,-0.2],0.15,0.04],[[-0.08,1.7,0],[0.2,4.6,0.2],0.14,0.04],[[0,1.8,0],[0.3,3.5,1.2],0.1,0.03]],BR),k:[0x98B37A,0xA2BB84,0x8FAB72]},
- /* brzoza, smukła */{l:[[120,0.55],[54,0.80],[26,1.12]].map(([n,w])=>korona([[0,5.2,0,0.85,1.35],[0.4,4,0.2,0.95,1.2],[-0.45,3.9,-0.1,0.95,1.2],[0,3.1,0.35,0.95,0.95],[0.15,3.3,-0.55,0.8,1]],n,w,3)),p:pien([[[0,-0.1,0],[0.08,3.2,0],0.15,0.1],[[0.08,3.1,0],[0,5.9,0],0.1,0.03],[[0.05,2.3,0],[0.6,3.9,0.2],0.05,0.02],[[0.05,2.5,0],[-0.6,4,-0.1],0.05,0.02]],[0.86,0.85,0.8],true),k:[0xB6CA91,0xAEC489,0xBFD09B]}],
+GAT=[/* lipa */{l:[[150,0.69],[67,1.00],[15,1.73]].map(([n,w])=>korona([[0,4.3,0,1.75,1.05],[1.15,3.6,0.35,1.2,0.9],[-1.05,3.7,0.6,1.25,0.9],[0.1,3.5,-1.2,1.2,0.9],[-0.25,5.35,0.1,1.05,0.95]],n,w,1)),p:pien([[[0,-0.1,0],[0.05,2.3,0],0.24,0.17],[[0.05,2.1,0],[0,4.4,0.1],0.17,0.05],[[0,2,0],[1.1,3.6,0.35],0.1,0.03],[[0,2.1,0],[-1,3.7,0.55],0.1,0.03],[[0,2.2,0],[0.1,3.5,-1.1],0.09,0.03]],BR),k:[0xA6BF86,0x9DB87D,0xB0C68F]},
+ /* klon, szeroki */{l:[[150,0.69],[67,1.00],[15,1.73]].map(([n,w])=>korona([[0.2,3.9,0,1.6,0.85],[1.5,3.5,-0.4,1.15,0.85],[-1.45,3.6,-0.3,1.2,0.85],[0.35,3.5,1.3,1.15,0.85],[-0.4,3.7,-1.35,1.1,0.85],[0.1,4.8,0.1,1.2,0.8]],n,w,2)),p:pien([[[0,-0.1,0],[-0.08,1.8,0.05],0.27,0.2],[[-0.08,1.6,0],[0.9,3.6,-0.2],0.15,0.04],[[-0.08,1.6,0],[-1.2,3.6,-0.2],0.15,0.04],[[-0.08,1.7,0],[0.2,4.6,0.2],0.14,0.04],[[0,1.8,0],[0.3,3.5,1.2],0.1,0.03]],BR),k:[0x98B37A,0xA2BB84,0x8FAB72]},
+ /* brzoza, smukła */{l:[[120,0.55],[54,0.80],[15,1.38]].map(([n,w])=>korona([[0,5.2,0,0.85,1.35],[0.4,4,0.2,0.95,1.2],[-0.45,3.9,-0.1,0.95,1.2],[0,3.1,0.35,0.95,0.95],[0.15,3.3,-0.55,0.8,1]],n,w,3)),p:pien([[[0,-0.1,0],[0.08,3.2,0],0.15,0.1],[[0.08,3.1,0],[0,5.9,0],0.1,0.03],[[0.05,2.3,0],[0.6,3.9,0.2],0.05,0.02],[[0.05,2.5,0],[-0.6,4,-0.1],0.05,0.02]],[0.86,0.85,0.8],true),k:[0xB6CA91,0xAEC489,0xBFD09B]}],
 IGL=[/* sosna: wysoki rudy pień, nieregularna korona u góry */{l:korona([[0.2,9.6,0,1.5,0.8],[-0.9,8.3,0.5,1.5,0.6],[1.1,7.9,-0.3,1.45,0.6],[-0.4,6.9,-1,1.5,0.55],[0.7,6.3,0.9,1.35,0.55],[-1.2,5.6,0.1,1.15,0.55],[0.9,4.9,-0.7,1,0.55]],165,0.58,5,1),p:pien([[[0,-0.1,0],[0.1,4.5,0],0.24,0.18],[[0.1,4.4,0],[0.15,9.6,0],0.18,0.05],[[0.1,6,0],[-1,8.2,0.5],0.07,0.03],[[0.1,5.6,0],[1.1,7.8,-0.3],0.07,0.03],[[0.1,4.4,0],[0.9,4.9,-0.7],0.06,0.02],[[0.1,4.8,0],[-1.1,5.6,0.1],0.06,0.02]],[0.47,0.35,0.27]),k:[0x7F9A72,0x76916A,0x88A27B]},
  /* świerk: stożek od ziemi */{l:korona([[0,1.5,0,2.1,0.34],[0,2.7,0,1.85,0.36],[0,3.9,0,1.6,0.4],[0,5.1,0,1.33,0.46],[0,6.3,0,1.06,0.56],[0,7.5,0,0.78,0.75],[0,8.7,0,0.5,1.2],[0,10,0,0.2,3]],185,0.6,6,1),p:pien([[[0,-0.1,0],[0,9.6,0],0.2,0.03]],BR),k:[0x6A8870,0x62806A,0x739078]}],
-IGLASTE=[],KRZAK=korona([[0,0.1,0,0.85,0.8],[0.5,-0.05,0.25,0.6,0.8],[-0.45,0,-0.25,0.62,0.85],[0.05,-0.05,-0.5,0.55,0.8]],44,0.46,4),KRZAK3=korona([[0,0.1,0,0.9,0.8],[0.5,-0.05,0.2,0.6,0.8],[-0.45,0,-0.25,0.62,0.85]],14,0.82,7),DALEKIE=[],DALEKIEK=[];
+IGLASTE=[],KRZAK=korona([[0,0.1,0,0.85,0.8],[0.5,-0.05,0.25,0.6,0.8],[-0.45,0,-0.25,0.62,0.85],[0.05,-0.05,-0.5,0.55,0.8]],44,0.46,4),KRZAK3=korona([[0,0.1,0,0.9,0.8],[0.5,-0.05,0.2,0.6,0.8],[-0.45,0,-0.25,0.62,0.85]],11,0.9,7),DALEKIE=[],DALEKIEK=[];
 const LISP=LISM.clone();LISP.color.setHex(0x92AA78);LISP.onBeforeCompile=IGLM.onBeforeCompile=LISM.onBeforeCompile;
 /* odległość lewej granicy działki od osi budynku */
 const W0=({q,grp})=>-Math.min(...[q[0],q[1]].map(k=>grp.worldToLocal(new THREE.Vector3(k[0],0.3,-k[1])).x));
@@ -251,18 +251,50 @@ function sportowe(){const RED=0xC4121A,CZ=0x15171A,V=(x,y,z)=>new THREE.Vector3(
   const g=new THREE.Group(),lak=new THREE.MeshPhongMaterial({vertexColors:true,specular:0x5A5A5A,shininess:60}),mat=new THREE.MeshLambertMaterial({vertexColors:true});g.add(siatka(L,lak),siatka(K,mat));
   [-1,1].forEach(z=>{const o=mesh(KU,LEDM);o.position.set(1.84,0.655,z*0.64);o.scale.set(0.2,0.03,0.05);o.rotation.set(0,z*0.35,-0.42);g.add(o)});return g}
 /* ruch: auta na drodze i spacerowicze wzdłuż drogi; pozycja liczona wzdłuż osi drogi */
-const MOV=[];
+const MOV=[],VAUT=4.2;
 function onRoad(o,s,off){const{a,mx,mn}=ROAD;o.position.x=mx+Math.sin(a)*off+s*Math.cos(a);o.position.z=-(mn-Math.cos(a)*off)-s*Math.sin(a)}
 /* auta jeżdżą drogą wewnętrzną z kostki (5 m, jak na planie osiedla na stronie), piesi idą poboczem */
 /* przy 1A droga się kończy i auta zawracają; z drugiej strony przyjeżdżają drogą zza Domu 7. Ruch prawostronny, równe odstępy, piesi zostają przy osiedlu */
 const ZAW=1.1,LIMZ=-(ROAD.L/2-ROAD.pocz-3.6),LIMW=ROAD.L/2+ROAD.dalej-0.6,LIMP=ROAD.L/2-6.5;/* piesi zawracają przed stacją */
-[0,1,3,-1].forEach((c,i)=>{const D=LIMW-LIMZ,f=(i/4+0.09)*2*D,dir=f<D?1:-1,o=c<0?sportowe():car(CARC[c]);o.userData.sport=c<0;scene.add(o);MOV.push({o,s:dir>0?LIMZ+f:LIMW-(f-D),off:ROAD.os+dir*ZAW,dir,v:4.2,t:-1,kind:'car'})});
+[0,1,3,-1].forEach((c,i)=>{const D=LIMW-LIMZ,f=(i/4+0.09)*2*D,dir=f<D?1:-1,o=c<0?sportowe():car(CARC[c]);o.userData.sport=c<0;scene.add(o);MOV.push({o,s:dir>0?LIMZ+f:LIMW-(f-D),off:ROAD.os+dir*ZAW,dir,v:VAUT,t:-1,kind:'car'})});
 [[-40,0.3,1,1.25,0xC4553F,1.66],[-38.9,0.75,1,1.25,0x2F4A6B,1.8],[25,0.5,-1,1.35,0xD9B44A,1.72],[80,0.3,-1,1.1,0x4F7F6A,1.15],[81,0.75,-1,1.1,0xB86B8A,1.68],[-90,0.5,1,1.3,0x6B8CA6,1.74],[70,0.4,-1,1.2,0xE9E8E3,1.7],[-75,0.6,1,1.4,0x8E2F2A,1.62]].forEach(([s,off,dir,v,c,h])=>{const o=person(h,c);scene.add(o);MOV.push({o,s,off:off+ROAD.ziel-1.1,dir,v,kind:'walk',ph:s})});
-function animStep(dt){for(const m of MOV){
+/* brama 3A: domownik co jakiś czas wyjeżdża tyłem na drogę, jedzie do wylotu osiedla, wraca i parkuje.
+   Kolejność: czeka na lukę w ruchu, piesi zatrzymują się przed bramą, skrzydła otwierają się na zewnątrz (105°), auto wyjeżdża, brama się zamyka.
+   Miejsca w układzie drogi: s wzdłuż, off = odległość od ogrodzenia w stronę drogi */
+let WYJ=null;
+const WY={os:1,R1:4.5,R2:3.6,strefa:3.6,schodza:7,skrzydla:3.5,wyjazd:7.5,wjazd:6.8,przerwa:25};
+function wyjazdStart(sg,off0,parkOff,skrzydla){const o=car(0x2F4A6B);scene.add(o);const m={o,s:sg,off:parkOff,dir:1,v:0,t:-1,kind:'car',dom:true};MOV.push(m);WYJ={m,sg,off0,parkOff,skrzydla,st:'dom',t:WY.przerwa-10,stop:false};wyjazdPoza(parkOff,sg,Math.PI/2)}
+/* jak w prawdziwym aucie po łuku idzie tylna oś (os = odległość osi od środka auta), więc tył nie zarzuca na drugi pas;
+   podjazd leży ok. 20 cm wyżej niż droga: auto łagodnie zjeżdża za bramą */
+const wyjazdOs=(off,s,kat)=>wyjazdPoza(off-WY.os*Math.sin(kat),s+WY.os*Math.cos(kat),kat);
+function wyjazdPoza(off,s,kat){const w=WYJ,o=w.m.o,h=x=>0.14+0.2*Math.max(0,Math.min(1,(w.off0+1.2-x)/1.2)),c=Math.sin(kat)*1.36,p=h(off-c),t=h(off+c);onRoad(o,s,off);o.position.y=(p+t)/2;o.rotation.y=ROAD.a+kat;o.rotation.z=Math.atan2(p-t,2.72)}
+/* czy przez najbliższe sekundy oba pasy przy bramie będą wolne; auta jadą w kółko stałym tempem, więc wystarczy policzyć, kiedy każde tu dotrze */
+function wolnaDroga(sg){const D=(LIMW-LIMZ)/VAUT,Z=3.6,P=2*(D+Z),cel=[(sg-LIMZ)/VAUT,D+Z+(LIMW-sg)/VAUT],st=WY.schodza+WY.skrzydla;
+  return MOV.every(m=>{if(m.kind!=='car'||m.dom)return true;const t=m.dir>0?(m.t<0?(m.s-LIMZ)/VAUT:D+m.t*Z):(m.t<0?D+Z+(LIMW-m.s)/VAUT:2*D+Z+m.t*Z),za=c=>((c-t)%P+P)%P,a=za(cel[0]),b=za(cel[1]);return !(a>st&&a<st+20)&&!(b>st-1&&b<st+11)})}
+function wyjazdKrok(dt){const w=WYJ;if(!w)return;const m=w.m,{R1,R2}=WY,os1=ROAD.os+ZAW,os2=ROAD.os-ZAW,gl=x=>x*x*(3-2*x),ustaw=k=>w.skrzydla.forEach(([g,q])=>g.rotation.y=-q*k*1.83),
+   dalej=st=>{w.st=st;w.t=0},pusto=()=>!MOV.some(p=>p.kind==='walk'&&Math.abs(p.s-w.sg)<WY.strefa);
+  m.o.visible=!(buildOn&&w.st==='dom');if(buildOn&&w.st==='dom')return;
+  w.t+=dt;const x=T=>Math.min(1,w.t/T);
+  if(w.st==='dom'){if(w.t>WY.przerwa&&wolnaDroga(w.sg)){w.stop=true;dalej('piesi')}}
+  else if(w.st==='piesi'){if(w.t>=WY.schodza&&pusto())dalej('otwiera')}
+  else if(w.st==='otwiera'){ustaw(gl(x(WY.skrzydla)));if(w.t>=WY.skrzydla)dalej('wyjazd')}
+  else if(w.st==='wyjazd'){const pr=os1-R1-w.parkOff-WY.os,d=(pr+R1*Math.PI/2)*gl(x(WY.wyjazd)),f=Math.max(0,d-pr)/R1;
+    wyjazdOs(d<pr?w.parkOff+WY.os+d:os1-R1+R1*Math.sin(f),w.sg-R1+R1*Math.cos(f),Math.PI/2-f);
+    if(w.t>=WY.wyjazd){m.o.rotation.z=0;m.s=w.sg-R1+WY.os;m.off=os1;m.dir=1;m.t=-1;m.v=0;m.dom=false;dalej('zamyka')}}
+  else if(w.st==='zamyka'){ustaw(1-gl(x(WY.skrzydla)));if(w.t>=WY.skrzydla){w.stop=false;dalej(m.dom?'dom':'trasa')}}
+  else if(w.st==='trasa'){if(m.dir<0&&m.t<0){const d=m.s-w.sg-R2+WY.os;if(d<75)w.stop=true;if(d<26&&pusto())dalej('wpuszcza')}}
+  else if(w.st==='wpuszcza')ustaw(gl(x(WY.skrzydla)));
+  else if(w.st==='wjazd'){const pr=os2-R2-w.parkOff-WY.os,d=(pr+R2*Math.PI/2)*(1-Math.pow(1-x(WY.wjazd),1.6)),f=Math.min(Math.PI/2,d/R2);
+    wyjazdOs(os2-R2+R2*Math.cos(f)-Math.max(0,d-R2*Math.PI/2),w.sg+R2-R2*Math.sin(f),Math.PI-f);if(w.t>=WY.wjazd)dalej('zamyka')}
+  /* na drodze: rusza spokojnie, a przed własną bramą zwalnia */
+  if(!m.dom){m.v=Math.min(VAUT,m.v+1.1*dt);if(w.st==='wpuszcza'||w.st==='trasa'&&w.stop){const d=m.s-w.sg-R2+WY.os;m.v=Math.min(m.v,Math.sqrt(4+1.8*Math.max(0,d)));if(d<=m.v*dt){m.dom=true;dalej('wjazd')}}}}
+function animStep(dt){wyjazdKrok(dt);for(const m of MOV){
+  if(m.dom)continue;
   if(m.kind==='car'){let kat=m.dir>0?0:Math.PI,s=m.s;const lim=m.dir>0?LIMW:-LIMZ;
     if(m.t<0){s=m.s+=m.dir*m.v*dt;if(m.s*m.dir>=lim){s=m.s=m.dir*lim;m.t=0}}
     else{m.t=Math.min(1,m.t+dt/3.6);const f=m.t*Math.PI;s=m.dir*(lim+ZAW*Math.sin(f));m.off=ROAD.os+m.dir*ZAW*Math.cos(f);kat+=f;if(m.t>=1){m.dir=-m.dir;m.t=-1}}
     m.o.rotation.y=ROAD.a+kat;onRoad(m.o,s,m.off);m.o.position.y=0.14;continue}
+  if(WYJ&&WYJ.stop){const a=Math.abs(m.s-WYJ.sg),b=Math.abs(m.s+m.dir*m.v*dt-WYJ.sg);if(b<a&&a>=WY.strefa&&b<WY.strefa){m.o.position.y=0.1;continue}} /* pieszy czeka, aż brama się zamknie */
   m.s+=m.dir*m.v*dt;if(Math.abs(m.s)>LIMP){m.s=Math.sign(m.s)*LIMP;m.dir=-Math.sign(m.s)}onRoad(m.o,m.s,m.off);
   m.ph+=dt*7;m.o.position.y=0.1+Math.abs(Math.sin(m.ph))*0.04}}
 /* ---------- MEBLE TARASOWE I SYLWETKI LUDZI (styl wizualizacji: drewno + białe poduszki) ---------- */
@@ -305,6 +337,12 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
    (B.twin?[[-5.25,0.15],[-4.2,0.15],[0,0.34],[4.2,0.15],[5.25,0.15]]:[[-gh,0.15],[gh-1.05,0.15],[gh,0.15]]).forEach(([dx,w])=>{const x=gx+dx,p=BX(w,1.63,0.15,MS(0x262C36));p.position.set(x,0.3+0.815,-nS(x));scene.add(p)});
    /* bramy i furtki z poziomych profili (zamknięte), między słupkami */
    (B.twin?[[-5.175,-4.275,-1],[-4.125,-0.17,0],[0.17,4.125,0],[4.275,5.175,1]]:[[-gh+0.075,gh-1.125,0],[gh-0.975,gh-0.075,1]]).forEach(([a,b,f])=>{const x0=gx+a+0.03,x1=gx+b-0.03,xs=(x0+x1)/2,z0=-nS(x0),z1=-nS(x1),W=Math.hypot(x1-x0,z1-z0),g=new THREE.Group();
+     /* brama 3A jest dwuskrzydłowa i otwiera się na zewnątrz */
+     if(ids[0]==='3A'&&a<-1&&!f){const kr=Math.atan2(z1-z0,x1-x0),w=W/2-0.01,H=PROF.n*(PROF.h+PROF.s)-PROF.s,sk=[[x0,z0,1],[x1,z1,-1]].map(([x,z,q])=>{const o=new THREE.Group(),s=new THREE.Group();o.position.set(x,0.3,z);o.rotation.y=-kr;o.add(s);
+        for(let i=0;i<PROF.n;i++){const t=BX(w,PROF.h,0.03,PROF.m);t.position.set(q*w/2,0.07+PROF.h/2+i*(PROF.h+PROF.s),0);s.add(t)}
+        [0.035,w-0.035].forEach(k=>{const t=BX(0.07,H,0.05,PROF.m);t.position.set(q*k,0.07+H/2,0);s.add(t)});scene.add(o);return [s,q]});
+       const {a:A,mx,mn}=ROAD,xs=(x0+x1)/2,n=-(z0+z1)/2,z=B.d/2+B.gp+0.4,zS=c[1]-nS(gx),of=(xs-mx)*Math.sin(A)-(n-mn)*Math.cos(A);
+       wyjazdStart(0.15+(xs-mx)*Math.cos(A)+(n-mn)*Math.sin(A),of,of-(zS-Math.min(zS-2.6,z+2.6)),sk);return}
      g.position.set(xs,0.3,(z0+z1)/2);g.rotation.y=-Math.atan2(z1-z0,x1-x0);
      for(let i=0;i<PROF.n;i++){const t=BX(W,PROF.h,0.03,PROF.m);t.position.y=0.07+PROF.h/2+i*(PROF.h+PROF.s);g.add(t)}
      const H=PROF.n*(PROF.h+PROF.s)-PROF.s;(f?[-1,1]:[-1,0,1]).forEach(k=>{const t=BX(0.07,H,0.05,PROF.m);t.position.set(k*(W/2-0.035),0.07+H/2,0);g.add(t)});
