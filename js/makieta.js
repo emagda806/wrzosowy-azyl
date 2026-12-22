@@ -112,6 +112,8 @@ let ROAD;
   /* za Domem 7 droga idzie dalej (kolejnych 7 działek, celowo niepokazanych na makiecie) */
   ROAD.dalej=210;{const D=ROAD.dalej,g=new THREE.Group(),r2=BX(D,0.14,JEZD,MS(0xCFCCC4),false),v2=BX(D,0.1,ZIEL,TRAWA,false);r2.position.set(L/2+3+D/2,0.07,0);v2.position.set(L/2+D/2,0.05,ZIEL/2-OS);g.add(r2,v2);put(g,OS)}
   const verge=BX(L,0.1,ZIEL,TRAWA,false);verge.position.y=0.05;put(verge,ZIEL/2);
+  /* jasny krawężnik między zielenią a drogą, jak na zdjęciu z budowy */
+  {const D=L+3+ROAD.dalej,g=new THREE.Group(),k=BX(D,0.155,0.12,MS(0xDEDAD0),false);k.position.set((3+ROAD.dalej)/2,0.0775,0);g.add(k);put(g,ZIEL-0.06)}
   const lav=BX(L,0.12,WRZ,MS(0x7E8A72),false);lav.position.y=0.06;put(lav,ZIEL+JEZD+WRZ/2);
   /* za lawendą samo pole: bez drugiej drogi i bez latarni */
 [[-60,0.8,0x2A2C29,1.78],[-58.8,1.2,0x6D4C6A,1.66],[-10,-1.2,0x62655F,1.72],[34,0.9,0x8B978A,1.7],[35,1.3,0xB9A27E,1.12],[70,-1,0x4E5A66,1.8]].forEach(([s,o,c,h])=>{const g=new THREE.Group(),pp=person(h,c);pp.position.x=s;g.add(pp);g.position.y=0.1;put(g,ZIEL-0.75+o*0.3)});
