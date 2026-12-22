@@ -4,7 +4,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 
 ## Do potwierdzenia
 - [ ] Wysokość budynków 3–7 (odczytana z wizualizacji). Potrzebne zdjęcie od frontu, przekrój albo elewacja
-- [ ] Czy budynki 4 i 6 mają pod oknami dachowymi takie samo poddasze i schody jak 3 (na rzutach ich nie ma)
+- [ ] Budynki 4 i 6: opis na stronie nadal mówi „parterowy 116 m²”, 2 łazienki i cena 1 129 000 zł. Potrzebne aktualne metraże, liczba łazienek i cena
 - [ ] Położenie okien i drzwi w każdym typie domu
 - [ ] Antresola i schody w 3A/3B
 - [ ] Treść dopisku „Makieta poglądowa, nie stanowi oferty”
@@ -15,6 +15,8 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Ogrodzenie panelowe z każdej strony, także od ulicy, 1,7 m razem z podmurówką.
 - Przy wjazdach ciemne stalowe słupki jak przy budynku 1, we wszystkich domach.
 - Odległość ogrodzenia od drogi zostaje taka jak w makiecie (1 m).
+- Budynki 4 i 6 są takie jak 3, także w środku: poddasze i schody.
+- Domy 5 i 7 są jednorodzinne: jedna brama i jedna furtka.
 - Nad wejściami nie ma daszków, we wszystkich domach.
 - Za Domem 7 będzie jeszcze 7 działek z takimi samymi domami. Celowo nie pokazujemy ich na makiecie, jest tylko dłuższa droga i ogrodzenie z tyłu i między działkami, bez frontu (szerokości działek przyjęte jak w pierwszych siedmiu).
 
