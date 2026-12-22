@@ -199,7 +199,9 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
    /* kostka: bliźniak od okienka do okienka, dom pojedynczy od garażu do okienka przy wejściu (krawędzie okien z rzutów); wjazd w ogrodzeniu tej samej szerokości */
    const kL=B.twin?-6.5:-B.w/2,kR=B.twin?6.5:4.36,kx=(kL+kR)/2,gx=c[0]+kx*Math.cos(ang)+Math.sin(ang)*(c[1]-nS(c[0])),gh=B.twin?5.25:(kR-kL)/2+0.1;
    seg(SWp,NW);seg(NW,NE);seg(SWp,SEp,x=>Math.abs(x-gx)<gh+0.3);if(k===PLOTS.length-1)seg(SEp,NE);
-   if(B.twin)seg([cx,c[1]+B.d/2+3.4],[cx,nN]);
+   /* bliźniak: ogrodzenie między lokalami, z tyłu od ściany do granicy działki, z przodu od garażu do środkowego słupka bramy */
+   if(B.twin){const os=z=>[c[0]+Math.sin(ang)*z,c[1]-Math.cos(ang)*z],a=os(-B.d/2),b=os(-B.d/2-1),m=(NE[1]-NW[1])/(NE[0]-NW[0]),t=(NW[1]+m*(a[0]-NW[0])-a[1])/((b[1]-a[1])-m*(b[0]-a[0]));
+     seg(a,[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);seg(os(B.d/2+B.gp+0.05),[gx,nS(gx)])}
    /* stalowe słupki wg zdjęcia budynku 1. Bliźniak: furtka ok. 1 m, brama, szeroki słupek w osi, brama, furtka. Dom pojedynczy: brama i furtka od strony wejścia */
    (B.twin?[[-5.25,0.15],[-4.2,0.15],[0,0.34],[4.2,0.15],[5.25,0.15]]:[[-gh,0.15],[gh-1.05,0.15],[gh,0.15]]).forEach(([dx,w])=>{const x=gx+dx,p=BX(w,1.63,0.15,MS(0x262C36));p.position.set(x,0.3+0.815,-nS(x));scene.add(p)});
    /* bramy i furtki z poziomych profili (zamknięte), między słupkami */
