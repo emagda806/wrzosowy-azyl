@@ -166,21 +166,18 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
  /* ogrodzenie panelowe wg zdjęcia z budowy: 1,7 m razem z podmurówką, panele z siatki ok. 2,5 m, cienkie grafitowe słupki */
  const OGR={h:1.7,pod:0.2,p:2.5},FL=[],seg=(a,b,skip)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/0.05),P=t=>[a[0]+(b[0]-a[0])*t,-(a[1]+(b[1]-a[1])*t)];let st=null;
    for(let i=0;i<=n;i++){const wol=skip&&skip(P(i/n)[0]);if(!wol&&st===null)st=i;if(st!==null&&(wol||i===n)){const e=wol?i-1:i;if((e-st)*L/n>0.2)FL.push([P(st/n),P(e/n)]);st=null}}};
- const postM=MS(0xD9D8D2),plateM=n=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');g.fillStyle='#D9D8D2';g.fillRect(0,0,64,64);
+ const plateM=n=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');g.fillStyle='#D9D8D2';g.fillRect(0,0,64,64);
    g.fillStyle='#1B1D1B';g.font='500 30px "IBM Plex Mono", monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(n,32,34);return new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(cv)})};
- const post=(x,n,num)=>{const p=BX(0.5,1.75,0.5,postM);p.position.set(x,0.3+0.875,-n);scene.add(p);
-   if(num){const pl=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.4),plateM(num));pl.position.set(x,1.55,-n+0.26);scene.add(pl)}};
  const order=['1A','1B','2A','2B','3A','3B','4A','4B','Dom 5','6A','6B','Dom 7'],num=id=>String(order.indexOf(id)+1).padStart(2,'0');
  PLOTS.forEach(({q,grp,B,ids,ang,c,cx,nN},k)=>{const[NW,SWp,SEp,NE]=q,nS=x=>SWp[1]+(SEp[1]-SWp[1])*(x-SWp[0])/(SEp[0]-SWp[0]);
    const lx=B.twin?0:-B.w/2+B.gw/2;
    /* kostka: bliźniak od okienka do okienka, dom pojedynczy od garażu do okienka przy wejściu (krawędzie okien z rzutów); wjazd w ogrodzeniu tej samej szerokości */
-   const kL=B.twin?-6.5:-B.w/2,kR=B.twin?6.5:4.36,kx=(kL+kR)/2,gx=c[0]+kx*Math.cos(ang)+Math.sin(ang)*(c[1]-nS(c[0])),gh=B.stal?5.25:(kR-kL)/2+0.25;
+   const kL=B.twin?-6.5:-B.w/2,kR=B.twin?6.5:4.36,kx=(kL+kR)/2,gx=c[0]+kx*Math.cos(ang)+Math.sin(ang)*(c[1]-nS(c[0])),gh=B.twin?5.25:(kR-kL)/2+0.1;
    seg(SWp,NW);seg(NW,NE);seg(SWp,SEp,x=>Math.abs(x-gx)<gh+0.3);if(k===PLOTS.length-1)seg(SEp,NE);
    if(B.twin)seg([cx,c[1]+B.d/2+3.4],[cx,nN]);
-   if(B.stal){/* stalowe słupki: furtka ok. 1 m, brama, szeroki słupek w osi, brama, furtka */
-     [[-5.25,0.15],[-4.2,0.15],[0,0.34],[4.2,0.15],[5.25,0.15]].forEach(([dx,w])=>{const x=gx+dx,p=BX(w,1.63,0.15,MS(0x262C36));p.position.set(x,0.3+0.815,-nS(x));scene.add(p)});
-     [[-1,ids[0]],[1,ids[1]]].forEach(([sd,id])=>{const x=gx+sd*(gh+0.5),pl=new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.3),plateM(num(id)));pl.position.set(x,1.27,-nS(x)+0.34);scene.add(pl)})}
-   else{post(gx-gh,nS(gx-gh),B.twin?num(ids[0]):null);post(gx+gh,nS(gx+gh),B.twin?num(ids[1]):num(ids[0]))}
+   /* stalowe słupki wg zdjęcia budynku 1. Bliźniak: furtka ok. 1 m, brama, szeroki słupek w osi, brama, furtka. Dom pojedynczy: brama i furtka od strony wejścia */
+   (B.twin?[[-5.25,0.15],[-4.2,0.15],[0,0.34],[4.2,0.15],[5.25,0.15]]:[[-gh,0.15],[gh-1.05,0.15],[gh,0.15]]).forEach(([dx,w])=>{const x=gx+dx,p=BX(w,1.63,0.15,MS(0x262C36));p.position.set(x,0.3+0.815,-nS(x));scene.add(p)});
+   (B.twin?[[-1,ids[0]],[1,ids[1]]]:[[1,ids[0]]]).forEach(([sd,id])=>{const x=gx+sd*(gh+0.5),pl=new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.3),plateM(num(id)));pl.position.set(x,1.27,-nS(x)+0.34);scene.add(pl)});
    [[gx-gh-0.5,B.twin],[gx+gh+0.5,true]].forEach(([x,on])=>{if(!on)return;const mb=BX(0.42,0.5,0.26,MS(0x2A2C29));mb.position.set(x,1.25,-nS(x)+0.2);scene.add(mb)});
    {const x=gx+gh+2.2,bs=BX(2.2,1.25,0.95,MS(0x4E5053));bs.position.set(x,0.3+0.62,-nS(x)-0.75);scene.add(bs);
     const lid=BX(2.3,0.08,1.05,MS(0x3a3b3e));lid.position.set(x,0.3+1.29,-nS(x)-0.75);scene.add(lid)}
