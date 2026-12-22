@@ -28,7 +28,9 @@ function clip(poly,c,e,keep){const out=[],f=p=>((p[0]-c[0])*e[0]+(p[1]-c[1])*e[1
 
 scene.fog=new THREE.Fog(0xEDEEEA,230,560);
 /* teren wokół: ortofotomapa Geoportalu (wiosna), odbarwiona i rozjaśniona do koloru tła planu */
-const groundM=MS(0xEEF1E9);const ground=BX(1200,0.4,900,groundM,false);ground.position.y=-0.2;scene.add(ground);
+/* poziomy: działki i zieleń przy drodze 0,30 m, kostka i droga równo z podjazdami 0,37 m, pole 0,22 m. Bez schodka w bramach (inwestor) */
+const POZ={pole:0.22,dzialka:0.3,droga:0.37};
+const groundM=MS(0xEEF1E9);const ground=BX(1200,0.4,900,groundM,false);ground.position.y=POZ.pole-0.2;scene.add(ground);
 new THREE.TextureLoader().load('img/teren.webp'+WERSJA,tx=>{tx.anisotropy=ren.capabilities.getMaxAnisotropy();groundM.map=tx;groundM.color.set(0xffffff);groundM.needsUpdate=true});
 
 
@@ -118,13 +120,13 @@ let ROAD;
   /* droga kończy się równo z działką 1A; POCZ = odcinek przy stacji transformatorowej, na który nie wjeżdżają auta */
   const POCZ=5.2;ROAD={a,L,mx,mn,os:OS,ziel:ZIEL,pocz:POCZ};const put=(o,off)=>{o.position.set(mx+Math.sin(a)*off,o.position.y,-(mn-Math.cos(a)*off));o.rotation.y=a;scene.add(o)};
   /* dz. 206/4 – droga wewnętrzna z kostki, pas 8,8 m (ULDK) */
-  {const g=new THREE.Group(),road=BX(L+3,0.14,JEZD,MS(0xCFCCC4),false);road.position.set(1.5,0.07,0);g.add(road);put(g,OS)}
+  {const g=new THREE.Group(),road=BX(L+3,0.2,JEZD,MS(0xCFCCC4),false);road.position.set(1.5,POZ.droga-0.105,0);g.add(road);put(g,OS)}
   /* za Domem 7 droga idzie dalej (kolejnych 7 działek, celowo niepokazanych na makiecie) */
-  ROAD.dalej=210;{const D=ROAD.dalej,g=new THREE.Group(),r2=BX(D,0.14,JEZD,MS(0xCFCCC4),false),v2=BX(D,0.1,ZIEL,TRAWA,false);r2.position.set(L/2+3+D/2,0.07,0);v2.position.set(L/2+D/2,0.05,ZIEL/2-OS);g.add(r2,v2);put(g,OS)}
-  const verge=BX(L,0.1,ZIEL,TRAWA,false);verge.position.y=0.05;put(verge,ZIEL/2);
+  ROAD.dalej=210;{const D=ROAD.dalej,g=new THREE.Group(),r2=BX(D,0.2,JEZD,MS(0xCFCCC4),false),v2=BX(D,0.1,ZIEL,TRAWA,false);r2.position.set(L/2+3+D/2,POZ.droga-0.105,0);v2.position.set(L/2+D/2,POZ.dzialka-0.05,ZIEL/2-OS);g.add(r2,v2);put(g,OS)}
+  const verge=BX(L,0.1,ZIEL,TRAWA,false);verge.position.y=POZ.dzialka-0.05;put(verge,ZIEL/2);
   /* jasny krawężnik między zielenią a drogą, jak na zdjęciu z budowy */
-  {const D=L+3+ROAD.dalej,g=new THREE.Group(),k=BX(D,0.155,0.12,MS(0xDEDAD0),false);k.position.set((3+ROAD.dalej)/2,0.0775,0);g.add(k);put(g,ZIEL-0.06)}
-  {const g=new THREE.Group(),lav=BX(L,0.12,WRZ,MS(0x7E8A72),false);lav.position.set(0,0.06,0);g.add(lav);put(g,ZIEL+JEZD+WRZ/2)}
+  {const D=L+3+ROAD.dalej,g=new THREE.Group(),k=BX(D,0.155,0.12,MS(0xDEDAD0),false);k.position.set((3+ROAD.dalej)/2,POZ.droga+0.008-0.0775,0);g.add(k);put(g,ZIEL-0.06)}
+  {const g=new THREE.Group(),lav=BX(L,0.12,WRZ,MS(0x7E8A72),false);lav.position.set(0,POZ.pole+0.06,0);g.add(lav);put(g,ZIEL+JEZD+WRZ/2)}
   /* stacja transformatorowa przy rogu działki 1A: stoi na pasie zieleni i ok. 0,6 m na drodze, dłuższym bokiem wzdłuż drogi, drzwiami do pola (inwestor);
      3,66 × 2,66 m, 1 m od granicy sąsiada (projekt dz. 207/7), jasne ściany i płaski ciemny dach (zdjęcie). z = odległość od ogrodzenia */
   {const g=new THREE.Group(),t=new THREE.Group(),W=3.66,D=2.66,cx=1+W/2,cz=0.45+D/2,b=(w,h,d,c,x,y,z,cast=true)=>{const o=BX(w,h,d,MS(c),cast);o.position.set(x,y,z);t.add(o);return o};
@@ -132,15 +134,15 @@ let ROAD;
    b(W+0.02,0.2,D+0.02,0x9A9B98,cx,0.26,cz);b(W,2.25,D,0xEDEBE5,cx,1.47,cz);b(W+0.24,0.16,D+0.24,0x3F4347,cx,2.68,cz);b(W+0.1,0.05,D+0.1,0x54585C,cx,2.78,cz);
    const f=cz+D/2;[[-0.87,1.15],[0.75,1.5]].forEach(([x,w])=>{b(w,2.02,0.04,0x6A6E71,cx+x,1.38,f+0.01);b(0.02,2.02,0.02,0x3F4347,cx+x,1.38,f+0.035);for(let i=0;i<7;i++)b(w-0.24,0.03,0.03,0x4A4E51,cx+x,0.56+i*0.07,f+0.035,false);b(0.05,0.2,0.05,0x24272A,cx+x+0.1,1.42,f+0.05,false)});
    const sh=new THREE.Shape();sh.moveTo(-0.16,-0.1);sh.lineTo(0.16,-0.1);sh.lineTo(0,0.19);const zn=new THREE.Mesh(new THREE.ShapeGeometry(sh),MS(0xF2C200));zn.position.set(cx-1.15,1.98,f+0.04);t.add(zn);
-   t.position.x=-L/2;g.add(t);put(g,0);ROAD.trafo=t}
+   t.position.set(-L/2,POZ.pole,0);g.add(t);put(g,0);ROAD.trafo=t}
   /* za lawendą samo pole: bez drugiej drogi i bez latarni */
-[[-70,0.8,0x2A2C29,1.78],[-69.1,1.2,0x6D4C6A,1.66],[-10,-1.2,0x62655F,1.72],[39,0.9,0x8B978A,1.7],[39.8,1.3,0xB9A27E,1.12],[70,-1,0x4E5A66,1.8]].forEach(([s,,c,h])=>{const g=new THREE.Group(),pp=person(h,c);pp.position.x=s;pp.userData.stoi=1;g.add(pp);g.position.y=0.1;put(g,0.27)});/* stoją przy ogrodzeniu, poza ścieżkami pieszych i nie przed bramami */
+[[-70,0.8,0x2A2C29,1.78],[-69.1,1.2,0x6D4C6A,1.66],[-10,-1.2,0x62655F,1.72],[39,0.9,0x8B978A,1.7],[39.8,1.3,0xB9A27E,1.12],[70,-1,0x4E5A66,1.8]].forEach(([s,,c,h])=>{const g=new THREE.Group(),pp=person(h,c);pp.position.x=s;pp.userData.stoi=1;g.add(pp);g.position.y=POZ.dzialka;put(g,0.27)});/* stoją przy ogrodzeniu, poza ścieżkami pieszych i nie przed bramami */
   /* pas wrzosów: drobne kępki w 2 rzędach, z rozrzutem i kilkoma odcieniami (fiolet, róż, zieleń liści) */
   const lg=new THREE.Group(),step=0.19,rows=2,cnt=Math.floor(L/step)*rows,lm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshLambertMaterial({flatShading:true}),cnt),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),col=new THREE.Color();
   let sd=12345;const rn=()=>(sd=sd*16807%2147483647)/2147483647,HC=[0x9C7FB0,0xB58DB8,0x8A6E9E,0xC39BC0,0xA486B4,0x7F8C6E];
   for(let i=0;i<cnt;i++){const r=i%rows,k=(i/rows)|0,rad=0.1+rn()*0.05;v3.set(-L/2+k*step+(r%2)*step/2+(rn()-.5)*0.12,0.12+rad*0.55,-0.11+r*0.22+(rn()-.5)*0.06);
     s3.set(rad*(1+rn()*0.4),rad*0.75,rad*(1+rn()*0.4));q4.setFromAxisAngle(new THREE.Vector3(0,1,0),rn()*6.28);m4.compose(v3,q4,s3);lm.setMatrixAt(i,m4);lm.setColorAt(i,col.setHex(HC[(rn()*HC.length)|0]))}
-  lm.instanceColor.needsUpdate=true;lm.castShadow=true;lg.add(lm);put(lg,ZIEL+JEZD+WRZ/2)}
+  lm.instanceColor.needsUpdate=true;lm.castShadow=true;lg.add(lm);lg.position.y=POZ.pole;put(lg,ZIEL+JEZD+WRZ/2)}
 /* drzewa i krzewy: pień z gałęziami i korona z kępek liści; wszystkie rysowane naraz (instancje), żeby telefon nadążał */
 const kepka=igly=>{const n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');let q=11;const R=()=>(q=q*16807%2147483647)/2147483647;
   x.lineCap='round';if(igly)for(let i=0;i<11;i++){const a=i*2.4+R()*0.6,d=8+Math.sqrt(i/11)*34,cx=64+Math.cos(a)*d,cy=64+Math.sin(a)*d;for(let k=0;k<26;k++){const f=R()*6.283,l=9+R()*12,v=150+R()*95;x.strokeStyle=`rgb(${v*0.9|0},${v|0},${v*0.88|0})`;x.lineWidth=1.8;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(f)*l,cy+Math.sin(f)*l);x.stroke()}}
@@ -293,6 +295,8 @@ function pieszy(m){const A=2*LIMP,d=m.u<A+PI_Z?1:-1,q=d>0?m.u:m.u-A-PI_Z,f=Math.
    w.m = auto, które teraz stoi albo manewruje przy bramie, w.inny = drugie z pary.
    Kolejność: czeka na lukę w ruchu, piesi zatrzymują się przed bramą, skrzydła otwierają się na zewnątrz (105°), auto wyjeżdża, drugie wjeżdża, brama się zamyka.
    Miejsca w układzie drogi: s wzdłuż, off = odległość od ogrodzenia w stronę drogi */
+/* podjazdy [miejsce wzdłuż drogi, pół szerokości]: kostka jest 7 cm nad trawą, więc pieszy lekko na nią wchodzi */
+const PODJ=[],ziemia=s=>{let k=0;PODJ.forEach(([c,w])=>{k=Math.max(k,Math.min(1,(w+0.35-Math.abs(s-c))/0.3))});return POZ.dzialka+(POZ.droga-POZ.dzialka)*k};
 let WYJ=null,WYJ7=null;const BRAMY=[];
 /* brama domu 7: jedno skrzydło przesuwa się w lewo (patrząc od ulicy). Auto domownika wyjeżdża tyłem, zawraca za osiedlem, wraca i parkuje; i tak w kółko */
 const WY={os:1,R1:4.5,R2:3.6,strefa:3.6,po:12,zawraca:ROAD.L/2+40,schodza:7,skrzydla:3.5,wyjazd:7.5,wjazd:6.8,przerwa:18};
@@ -301,10 +305,9 @@ function wyjazdStart7(sg,off0,parkOff,przesun){WYJ7=Object.assign(bramaRuch(sg,o
 function wyjazdStart(sg,off0,parkOff,skrzydla){WYJ=Object.assign(bramaRuch(sg,off0,parkOff,0x2F4A6B),{inny:MOV.find(q=>q.kind==='car'&&q.o.userData.sport),skrzydla,ustaw:k=>skrzydla.forEach(([g,q])=>g.rotation.y=-q*k*1.83),t:WY.przerwa-4});
   /* start: sportowe nadjeżdża ok. 28 s po uruchomieniu, tuż po wyjeździe domowego; dwa pozostałe auta co ćwierć okrążenia */
   const D=LIMW-LIMZ,f0=(D+LIMW-sg-28.5*VAUT)/(2*D);let i=0;MOV.forEach(q=>{if(q.kind!=='car'||q.dom)return;const f=((f0+(q===WYJ.inny?0:0.25*++i))%1)*2*D;q.dir=f<D?1:-1;q.s=q.dir>0?LIMZ+f:LIMW-(f-D);q.off=ROAD.os+q.dir*ZAW})}
-/* jak w prawdziwym aucie po łuku idzie tylna oś (os = odległość osi od środka auta), więc tył nie zarzuca na drugi pas;
-   podjazd leży ok. 20 cm wyżej niż droga: auto łagodnie zjeżdża za bramą */
+/* jak w prawdziwym aucie po łuku idzie tylna oś (os = odległość osi od środka auta), więc tył nie zarzuca na drugi pas; podjazd i droga są na jednym poziomie */
 const wyjazdOs=(w,off,s,kat)=>wyjazdPoza(w,off-WY.os*Math.sin(kat),s+WY.os*Math.cos(kat),kat);
-function wyjazdPoza(w,off,s,kat){const o=w.m.o,h=x=>0.14+0.23*Math.max(0,Math.min(1,(w.off0+1.2-x)/1.2)),c=Math.sin(kat)*1.36,p=h(off-c),t=h(off+c);onRoad(o,s,off);o.position.y=(p+t)/2;o.rotation.y=ROAD.a+kat;o.rotation.z=Math.atan2(p-t,2.72)}
+function wyjazdPoza(w,off,s,kat){const o=w.m.o;onRoad(o,s,off);o.position.y=POZ.droga;o.rotation.y=ROAD.a+kat}
 /* czy przez najbliższe sekundy oba pasy przy bramie będą wolne, a drugie auto z pary nadjedzie zaraz po wyjeździe; auta jadą w kółko stałym tempem, więc wystarczy policzyć, kiedy każde tu dotrze */
 function wolnaDroga(sg){const D=(LIMW-LIMZ)/VAUT,Z=3.6,P=2*(D+Z),cel=[(sg-LIMZ)/VAUT,D+Z+(LIMW-sg)/VAUT],st=WY.schodza+WY.skrzydla;
   return MOV.every(m=>{if(m.kind!=='car'||m.dom||WYJ7&&m===WYJ7.m)return true;const t=m.dir>0?(m.t<0?(m.s-LIMZ)/VAUT:D+m.t*Z):(m.t<0?D+Z+(LIMW-m.s)/VAUT:2*D+Z+m.t*Z),za=c=>((c-t)%P+P)%P,a=za(cel[0]),b=za(cel[1]);if(m===WYJ.inny)return m.dir<0&&m.t<0&&b>st+WY.po&&b<st+WY.po+13;return !(a>st&&a<st+20)&&!(b>st-1&&b<st+11)})}
@@ -327,7 +330,7 @@ function wyjazdKrok(dt,w){const m=w.m,{R1,R2}=WY,os1=ROAD.os+ZAW,os2=ROAD.os-ZAW
   else if(w.st==='otwiera'){ustaw(gl(x(w.czas)));if(w.t>=w.czas)dalej('wyjazd')}
   else if(w.st==='wyjazd'){const pr=os1-R1-w.parkOff-WY.os,d=(pr+R1*Math.PI/2)*gl(x(WY.wyjazd)),f=Math.max(0,d-pr)/R1;
     wyjazdOs(w,d<pr?w.parkOff+WY.os+d:os1-R1+R1*Math.sin(f),w.sg-R1+R1*Math.cos(f),Math.PI/2-f);
-    if(w.t>=WY.wyjazd){m.o.rotation.z=0;m.s=w.sg-R1+WY.os;m.off=os1;m.dir=1;m.t=-1;m.v=0;m.dom=false;if(!d2)return dalej('zamyka');w.m=d2;w.inny=m;/* drugie auto jest już blisko: brama czeka otwarta */const d=(d2.s-w.sg-R2+WY.os)*(d2.dir<0&&d2.t<0?1:-1);w.otwarta=d>0&&d<75;dalej(w.otwarta?'wpuszcza':'zamyka');return}}
+    if(w.t>=WY.wyjazd){m.s=w.sg-R1+WY.os;m.off=os1;m.dir=1;m.t=-1;m.v=0;m.dom=false;if(!d2)return dalej('zamyka');w.m=d2;w.inny=m;/* drugie auto jest już blisko: brama czeka otwarta */const d=(d2.s-w.sg-R2+WY.os)*(d2.dir<0&&d2.t<0?1:-1);w.otwarta=d>0&&d<75;dalej(w.otwarta?'wpuszcza':'zamyka');return}}
   else if(w.st==='zamyka'){ustaw(1-gl(x(w.czas)));if(w.t>=w.czas){w.stop=false;dalej(m.dom?'dom':'trasa')}}
   else if(w.st==='trasa'){if(m.dir<0&&m.t<0){const d=m.s-w.sg-R2+WY.os;if(d<75)w.stop=true;if(d<w.otw&&pusto())dalej('wpuszcza')}}
   else if(w.st==='wpuszcza'&&!w.otwarta)ustaw(gl(x(w.czas)));
@@ -343,11 +346,11 @@ function animStep(dt){BRAMY.forEach(w=>wyjazdKrok(dt,w));for(const m of MOV){
     if((WYJ&&m===WYJ.inny||WYJ7&&m===WYJ7.m)&&m.dir>0&&m.t<0&&m.s>WY.zawraca&&!MOV.some(q=>q.kind==='car'&&!q.dom&&q!==m&&(q.dir<0||q.t>=0)&&q.s>m.s-14&&q.s<m.s+55))lim=m.lim=m.s;
     if(m.t<0){m.v=Math.min(VAUT,m.v+1.1*dt,m.cap===undefined?99:m.cap,Math.sqrt(3*Math.max(0,przedNim(m)-6.8)));s=m.s+=m.dir*m.v*dt;if(m.s*m.dir>=lim){s=m.s=m.dir*lim;m.t=0}}
     else{m.t=Math.min(1,m.t+dt/3.6);const f=m.t*Math.PI;s=m.dir*(lim+ZAW*Math.sin(f));m.off=ROAD.os+m.dir*ZAW*Math.cos(f);kat+=f;if(m.t>=1){m.lim=0;m.dir=-m.dir;m.t=-1}}
-    m.o.rotation.y=ROAD.a+kat;onRoad(m.o,s,m.off);m.o.position.y=0.14;continue}
-  if(BRAMY.some(w=>{if(!w.stop)return false;const a=Math.abs(m.s-w.sg),b=Math.abs(m.s+m.dir*m.v*dt-w.sg);return b<a&&a>=WY.strefa&&b<WY.strefa})){m.o.position.y=0.1;continue} /* pieszy czeka, aż brama się zamknie */
-  if(MOV.some(q=>{if(q===m||q.kind!=='walk')return false;const d=(q.u-m.u+PI_P)%PI_P;return d>0.3&&d<1.7})){m.o.position.y=0.1;continue} /* ktoś stoi tuż przed nim: czeka */
+    m.o.rotation.y=ROAD.a+kat;onRoad(m.o,s,m.off);m.o.position.y=POZ.droga;continue}
+  if(BRAMY.some(w=>{if(!w.stop)return false;const a=Math.abs(m.s-w.sg),b=Math.abs(m.s+m.dir*m.v*dt-w.sg);return b<a&&a>=WY.strefa&&b<WY.strefa})){m.o.position.y=ziemia(m.s);continue} /* pieszy czeka, aż brama się zamknie */
+  if(MOV.some(q=>{if(q===m||q.kind!=='walk')return false;const d=(q.u-m.u+PI_P)%PI_P;return d>0.3&&d<1.7})){m.o.position.y=ziemia(m.s);continue} /* ktoś stoi tuż przed nim: czeka */
   m.u=(m.u+m.v*dt)%PI_P;pieszy(m);onRoad(m.o,m.s,m.off);
-  m.ph+=dt*7;m.o.position.y=0.1+Math.abs(Math.sin(m.ph))*0.04}}
+  m.ph+=dt*7;m.o.position.y=ziemia(m.s)+Math.abs(Math.sin(m.ph))*0.04}}
 /* ---------- MEBLE TARASOWE I SYLWETKI LUDZI (styl wizualizacji: drewno + białe poduszki) ---------- */
 const WOOD=0xB08A60,CUSH=0xEDEBE4,CONC=0xCFCDC6;
 function furniture(kind){const g=new THREE.Group(),b=(w,h,d,c,x,y,z)=>{const o=BX(w,h,d,MS(c));o.position.set(x,y,z);g.add(o)};
@@ -389,16 +392,16 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
    /* bramy i furtki z poziomych profili (zamknięte), między słupkami */
    (B.twin?[[-5.175,-4.275,-1],[-4.125,-0.17,0],[0.17,4.125,0],[4.275,5.175,1]]:[[-gh+0.075,gh-1.125,0],[gh-0.975,gh-0.075,1]]).forEach(([a,b,f])=>{const x0=gx+a+0.03,x1=gx+b-0.03,xs=(x0+x1)/2,z0=-nS(x0),z1=-nS(x1),W=Math.hypot(x1-x0,z1-z0),g=new THREE.Group();
      /* brama 3A jest dwuskrzydłowa i otwiera się na zewnątrz */
-     if(ids[0]==='3A'&&a<-1&&!f){const kr=Math.atan2(z1-z0,x1-x0),w=W/2-0.01,H=PROF.n*(PROF.h+PROF.s)-PROF.s,sk=[[x0,z0,1],[x1,z1,-1]].map(([x,z,q])=>{const o=new THREE.Group(),s=new THREE.Group();o.position.set(x,0.3,z);o.rotation.y=-kr;o.add(s);
+     if(ids[0]==='3A'&&a<-1&&!f){const kr=Math.atan2(z1-z0,x1-x0),w=W/2-0.01,H=PROF.n*(PROF.h+PROF.s)-PROF.s,sk=[[x0,z0,1],[x1,z1,-1]].map(([x,z,q])=>{const o=new THREE.Group(),s=new THREE.Group();o.position.set(x,0.34,z);o.rotation.y=-kr;o.add(s);
         for(let i=0;i<PROF.n;i++){const t=BX(w,PROF.h,0.03,PROF.m);t.position.set(q*w/2,0.07+PROF.h/2+i*(PROF.h+PROF.s),0);s.add(t)}
         [0.035,w-0.035].forEach(k=>{const t=BX(0.07,H,0.05,PROF.m);t.position.set(q*k,0.07+H/2,0);s.add(t)});scene.add(o);return [s,q]});
        const {a:A,mx,mn}=ROAD,xs=(x0+x1)/2,n=-(z0+z1)/2,z=B.d/2+B.gp+0.4,zS=c[1]-nS(gx),of=(xs-mx)*Math.sin(A)-(n-mn)*Math.cos(A);
        wyjazdStart(0.15+(xs-mx)*Math.cos(A)+(n-mn)*Math.sin(A),of,of-(zS-Math.min(zS-2.6,z+2.6)),sk);return}
      /* domy 5 i 7: brama przesuwna, jedno skrzydło; jedzie tuż za słupkami ogrodzenia, po szynie dolnej */
-     const prz=!B.twin&&!f;if(prz){const zp=1/W,kx1=(x1-x0)*zp,kz1=(z1-z0)*zp,bz=(z0+z1)/2-0.15,sz=BX(W+0.1,0.12,0.07,PROF.m);sz.position.y=0.05;g.add(sz);g.userData.przesuwna=[W,Math.hypot(x0-SWp[0],z0+SWp[1])];const przesun=k=>g.position.set(xs-kx1*(W-0.1)*k,0.3,bz-kz1*(W-0.1)*k);
+     const prz=!B.twin&&!f;if(prz){const zp=1/W,kx1=(x1-x0)*zp,kz1=(z1-z0)*zp,bz=(z0+z1)/2-0.15,sz=BX(W+0.1,0.12,0.07,PROF.m);sz.position.y=0.05;g.add(sz);g.userData.przesuwna=[W,Math.hypot(x0-SWp[0],z0+SWp[1])];const przesun=k=>g.position.set(xs-kx1*(W-0.1)*k,0.34,bz-kz1*(W-0.1)*k);
        if(ids[0]==='Dom 7'){const {a:A,mx,mn}=ROAD,xa=gx+(lx-kx)*Math.cos(ang),n=nS(xa),z=B.d/2+B.gp+0.4,zS=c[1]-nS(gx),of=(xa-mx)*Math.sin(A)-(n-mn)*Math.cos(A);
          wyjazdStart7((xa-mx)*Math.cos(A)+(n-mn)*Math.sin(A),of,of-(zS-Math.min(zS-2.6,z+2.6)),przesun)}}
-     g.position.set(xs,0.3,(z0+z1)/2-(prz?0.15:0));g.rotation.y=-Math.atan2(z1-z0,x1-x0);
+     g.position.set(xs,0.34,(z0+z1)/2-(prz?0.15:0));g.rotation.y=-Math.atan2(z1-z0,x1-x0);
      for(let i=0;i<PROF.n;i++){const t=BX(W,PROF.h,0.03,PROF.m);t.position.y=0.07+PROF.h/2+i*(PROF.h+PROF.s);g.add(t)}
      const H=PROF.n*(PROF.h+PROF.s)-PROF.s;(f||prz?[-1,1]:[-1,0,1]).forEach(k=>{const t=BX(0.07,H,0.05,PROF.m);t.position.set(k*(W/2-0.035),0.07+H/2,0);g.add(t)});
      if(f){const t=BX(0.04,0.22,0.05,MS(0xAEB2B3));t.position.set(-f*(W/2-0.07),0.95,0.03);g.add(t)}scene.add(g)});
@@ -409,7 +412,7 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
    const zF=B.d/2+B.gp+0.4,zS=c[1]-nS(gx);
    {const W=kR-kL,kost=(h,y,za,zb)=>{const L=zb-za,tx=KOSTKA.clone();tx.needsUpdate=true;tx.repeat.set(W/2.4,L/2.4);
       const k=BX(W,h,L,new THREE.MeshLambertMaterial({map:tx}),false);k.position.set(kx,y,(za+zb)/2);k.userData.deco=1;grp.add(k)};
-    kost(0.07,0.035,B.zs+0.9,zS+0.08);kost(0.3,-0.12,zS+0.02,zS+0.08);kost(0.1,-0.2,zS,zS+ROAD.ziel+0.02)}
+    kost(0.07,0.035,B.zs+0.9,zS+ROAD.ziel-0.06);PODJ.push([(gx-ROAD.mx)*Math.cos(ROAD.a)+(nS(gx)-ROAD.mn)*Math.sin(ROAD.a),W/2])}/* jedna równa płaszczyzna od garażu do drogi */
    /* zaparkowane auta na podjazdach (nie przy każdym domu) */
    (B.twin?[-1,1]:[0]).forEach((sd,j)=>{if((k+j)%3!==0||ids[0]==='Dom 7')return;const c=car(CARC[(k*2+j)%CARC.length]);c.rotation.y=Math.PI/2*(j?1:-1);
      c.position.set(lx+sd*(B.twin?1.55:0),0.07,Math.min(zS-2.6,zF+2.6));c.userData.deco=1;grp.add(c)});
@@ -470,7 +473,7 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
   siej(-141,-300,10.5,(x,z)=>DALEKIE.push([x,z,1+R()*0.7,Math.floor(R()*3)]));siej(-140,-300,8.6,(x,z)=>DALEKIEK.push([x,z,1.1+R()*1.2,ZK[Math.floor(R()*4)]]));
   siej(-304,-418,9.2,(x,z)=>{if(x>-426+(z+7)*0.48)DALEKIE.push([x,z,1.8+R()*0.7,Math.floor(R()*2.3)])});
   /* zielone podłoże pod zaroślami, przez które widać zdjęcie lotnicze */
-  const sh=new THREE.Shape([[-104.2,15],[-300,11],[-302,22],[-428,20],[-404,-40],[-300,-33],[-103,-28]].map(([x,y])=>new THREE.Vector2(x,y))),po=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshLambertMaterial({color:0x8FA470,transparent:true,opacity:0.5,depthWrite:false}));po.rotation.x=-Math.PI/2;po.position.y=0.03;po.receiveShadow=true;scene.add(po)}
+  const sh=new THREE.Shape([[-104.2,15],[-300,11],[-302,22],[-428,20],[-404,-40],[-300,-33],[-103,-28]].map(([x,y])=>new THREE.Vector2(x,y))),po=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshLambertMaterial({color:0x8FA470,transparent:true,opacity:0.5,depthWrite:false}));po.rotation.x=-Math.PI/2;po.position.y=POZ.pole+0.03;po.receiveShadow=true;scene.add(po)}
  posadz();}
 
 /* ---------- KOLOROWANIE, FILTRY, INFO ---------- */
@@ -1043,7 +1046,7 @@ let animOn=true,walking=false,yaw=0,pitch=0,keys={},lastT=0,saved=null;
 function walk(on){walking=on;syncTouch();document.getElementById('walkHint').style.display=on?'':'none';document.getElementById('orbitHint').style.display=on?'none':'';document.querySelectorAll('[data-walk]').forEach(b=>b.classList.toggle('on',on));
   if(on){if(intOn)setInterior(false);saved=[cam.position.clone(),ctl.target.clone()];ctl.enabled=false;cancelAnimationFrame(camAnim);
     const o=units[sel],gp=o.house.parent,B=BUD[o.b],lx=B.twin?o.sd*B.w/4:0,p=gp.localToWorld(new THREE.Vector3(lx,0,-B.d/2-7.8));cam.fov=62;cam.updateProjectionMatrix();
-    cam.position.set(p.x,1.65,p.z);const t=gp.localToWorld(new THREE.Vector3(lx,2,0));yaw=Math.atan2(-(t.x-p.x),-(t.z-p.z));pitch=0.05;cam.rotation.set(pitch,yaw,0,'YXZ')}
+    cam.position.set(p.x,POZ.dzialka+1.65,p.z);const t=gp.localToWorld(new THREE.Vector3(lx,2,0));yaw=Math.atan2(-(t.x-p.x),-(t.z-p.z));pitch=0.05;cam.rotation.set(pitch,yaw,0,'YXZ')}
   else{ctl.enabled=true;keys={};cam.fov=32;cam.updateProjectionMatrix();if(saved){cam.position.copy(saved[0]);ctl.target.copy(saved[1])}}}
 document.querySelectorAll('[data-walk]').forEach(b=>b.onclick=()=>walk(!walking));
 addEventListener('keydown',e=>{if(!walking)return;if(e.key==='Escape')return walk(false);const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){keys[k]=1;e.preventDefault()}});
@@ -1053,13 +1056,13 @@ addEventListener('pointerup',()=>drag=null);
 ren.domElement.addEventListener('pointermove',e=>{if(!walking||!drag)return;yaw+=(e.clientX-drag[0])*0.004;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-drag[1])*0.004));drag=[e.clientX,e.clientY]});
 function walkStep(t){const dt=Math.min(0.05,(t-lastT)/1000||0);lastT=t;if(animOn)animStep(dt);if(!walking)return;cam.rotation.set(pitch,yaw,0,'YXZ');
   const sp=(keys.shift?7:2.8)*dt,f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=(keys.d?1:0)-(keys.a?1:0),tr=(keys.arrowright?1:0)-(keys.arrowleft?1:0);
-  yaw-=tr*1.6*dt;cam.position.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp;cam.position.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp;cam.position.y=1.65}
+  yaw-=tr*1.6*dt;cam.position.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp;cam.position.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp;cam.position.y=POZ.dzialka+1.65}
 
 /* ================= ETAP II: działka 1445/2 (ULDK) ================= */
 const E2=[[22.4433764,51.2374384],[22.4448746,51.2374916],[22.4453847,51.2375028],[22.4453594,51.2378628],[22.4448366,51.2378482],[22.4448549,51.2376123],[22.4417756,51.2375349],[22.4417654,51.2377699],[22.4414076,51.2377580],[22.4414374,51.2374064],[22.4417864,51.2374159]].map(toXN);
 const e2g=new THREE.Group();{const fill=flat(E2,0.12,new THREE.MeshLambertMaterial({color:0xE7DEE5,transparent:true,opacity:0.85}));fill.position.y=0.02;e2g.add(fill);
   const pts=E2.concat([E2[0]]).map(([x,n])=>new THREE.Vector3(x,0.32,-n)),ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0x6D4C6A,dashSize:1.2,gapSize:0.8}));ln.computeLineDistances();e2g.add(ln)}
-e2g.visible=false;scene.add(e2g);
+e2g.position.y=POZ.pole;e2g.visible=false;scene.add(e2g);
 const e2el=document.createElement('div');e2el.className='lbl lbl--e2';e2el.innerHTML='Etap II · dz. 1445/2';e2el.style.display='none';labels.appendChild(e2el);
 const e2p=new THREE.Vector3(...(()=>{const c=E2.reduce((a,p)=>[a[0]+p[0]/E2.length,a[1]+p[1]/E2.length],[0,0]);return[c[0],3,-c[1]]})());
 document.getElementById('animBtn').onclick=function(){animOn=!animOn;this.classList.toggle('on',animOn)};
