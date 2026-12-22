@@ -182,14 +182,17 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
    {const x=gx+gh+2.2,bs=BX(2.2,1.25,0.95,MS(0x4E5053));bs.position.set(x,0.3+0.62,-nS(x)-0.75);scene.add(bs);
     const lid=BX(2.3,0.08,1.05,MS(0x3a3b3e));lid.position.set(x,0.3+1.29,-nS(x)-0.75);scene.add(lid)}
    const zF=B.d/2+B.gp+0.4,zS=c[1]-nS(gx),dw=BX(B.gw+0.6,0.06,Math.max(0.5,zS-zF),MS(0xD3D1CB),false);dw.position.set(lx,0.03,(zF+zS)/2);
-   if(B.stal){const z0=B.zs+1.5,L=zS-z0,tx=KOSTKA.clone();tx.needsUpdate=true;tx.repeat.set(10.9/2.4,L/2.4);const k=BX(10.9,0.07,L,new THREE.MeshLambertMaterial({map:tx}),false);k.position.set(0,0.035,(z0+zS)/2);k.userData.deco=1;grp.add(k)}else grp.add(dw);
+   /* kostka na szerokość do okienek przy wejściach (zewnętrzna krawędź 6,45 m od osi) i aż do ulicy */
+   if(B.stal){const W=13,z0=B.zs+0.9,kost=(h,y,za,zb)=>{const L=zb-za,tx=KOSTKA.clone();tx.needsUpdate=true;tx.repeat.set(W/2.4,L/2.4);
+       const k=BX(W,h,L,new THREE.MeshLambertMaterial({map:tx}),false);k.position.set(0,y,(za+zb)/2);k.userData.deco=1;grp.add(k)};
+     kost(0.07,0.035,z0,zS);kost(0.1,-0.2,zS,zS+1.02)}else grp.add(dw);
    /* zaparkowane auta na podjazdach (nie przy każdym domu) */
    (B.twin?[-1,1]:[0]).forEach((sd,j)=>{if((k+j)%3!==0)return;const c=car(CARC[(k*2+j)%CARC.length]);c.rotation.y=Math.PI/2*(j?1:-1);
      c.position.set(lx+sd*(B.twin?1.55:0),0.03,Math.min(zS-2.6,zF+2.6));c.userData.deco=1;grp.add(c)});
    /* chodniki, wejścia, zadaszenia */
    const lm=(w,h,d,col,x,y,z,cast=true)=>{const o=BX(w,h,d,MS(col),cast);o.position.set(x,y,z);grp.add(o);return o},zf=B.d/2,PAV=0xD3D1CB;
    if(B.twin)[-1,1].forEach(sd=>{const x0=B.gw/2,x1=B.w/2;
-     lm(x1-x0,0.06,1.5,PAV,sd*(x0+x1)/2,0.03,B.zs+0.75,false)});
+     const gl=B.stal?0.9:1.5;lm(x1-x0,0.06,gl,PAV,sd*(x0+x1)/2,0.03,B.zs+gl/2,false)});
    else{const x0=lx+B.gw/2,x1=B.w/2;lm(x1-x0,0.06,1.5,PAV,(x0+x1)/2,0.03,B.zs+0.75,false)}
    /* krzewy i trawy ozdobne przy ogrodzeniu */
    const zN=-(nN-c[1])+1.1,half=B.twin?13.5:13.5,SH=[0x8FA673,0x9DB37F,0x7F9866,0xA9B98C];
