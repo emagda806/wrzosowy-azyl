@@ -3,7 +3,7 @@
 Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 
 ## Do potwierdzenia
-- [ ] Stacja trafo: dokładne miejsce, wymiary i wygląd (teraz poglądowo na końcu działki 1A, 3 × 2,2 m)
+- [ ] Stacja trafo: czekamy na zdjęcie i miejsce. Wersja poglądowa (koniec działki 1A, 3 × 2,2 m) jest w zapisie `171bf9d`
 - [ ] Wysokość budynków 3–7 (odczytana z wizualizacji). Potrzebne zdjęcie od frontu, przekrój albo elewacja
 - [ ] Budynki 4 i 6: opis na stronie nadal mówi „parterowy 116 m²”, 2 łazienki i cena 1 129 000 zł. Potrzebne aktualne metraże, liczba łazienek i cena. Gotowe wnętrza jak w 3 razem z opisem i ceną jak w 3 są w zapisie `833371d`, odłożone na prośbę inwestora
 - [ ] Położenie okien i drzwi w każdym typie domu

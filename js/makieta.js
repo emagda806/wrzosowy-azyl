@@ -114,13 +114,6 @@ let ROAD;
   const verge=BX(L,0.1,ZIEL,TRAWA,false);verge.position.y=0.05;put(verge,ZIEL/2);
   /* jasny krawężnik między zielenią a drogą, jak na zdjęciu z budowy */
   {const D=L+3+ROAD.dalej,g=new THREE.Group(),k=BX(D,0.155,0.12,MS(0xDEDAD0),false);k.position.set((3+ROAD.dalej)/2,0.0775,0);g.add(k);put(g,ZIEL-0.06)}
-  /* mała kontenerowa stacja transformatorowa na końcu działki 1A, przy końcu drogi. Wygląd i miejsce poglądowe: brak zdjęcia i mapy */
-  {const g=new THREE.Group(),t=new THREE.Group(),W=3,D=2.2,b=(w,h,d,c,x,y,z)=>{const o=BX(w,h,d,MS(c));o.position.set(x,y,z);t.add(o)};
-   b(W+0.7,0.1,D+0.9,0xB4B4AE,0,0.05,0.1);b(W+0.04,0.3,D+0.04,0x8E8F8B,0,0.25,0);b(W,1.95,D,0xDCD8CC,0,1.37,0);b(W+0.24,0.14,D+0.24,0x4E5053,0,2.41,0);b(W-0.3,0.08,D-0.3,0x5A5C5F,0,2.52,0);
-   [[-0.72,1.1],[0.62,1.3]].forEach(([x,w])=>{b(w,1.7,0.05,0x5E6A62,x,1.28,D/2+0.01);for(let i=0;i<5;i++)b(w-0.24,0.035,0.03,0x465048,x,0.68+i*0.09,D/2+0.045);b(0.05,0.18,0.05,0x2A2C29,x+w/2-0.12,1.35,D/2+0.05)});
-   [-1,1].forEach(k=>{for(let i=0;i<6;i++)b(0.03,0.04,1.1,0x9A978D,k*(W/2+0.01),1.75+i*0.08,0)});
-   const sh=new THREE.Shape();sh.moveTo(-0.17,-0.1);sh.lineTo(0.17,-0.1);sh.lineTo(0,0.2);const zn=new THREE.Mesh(new THREE.ShapeGeometry(sh),MS(0xF2C200));zn.position.set(-0.72,1.62,D/2+0.045);t.add(zn);b(0.03,0.13,0.01,0x1B1D1B,-0.72,1.64,D/2+0.047);
-   t.position.x=-L/2-2.4;g.add(t);put(g,0.55);ROAD.trafo=t}
   const lav=BX(L,0.12,WRZ,MS(0x7E8A72),false);lav.position.y=0.06;put(lav,ZIEL+JEZD+WRZ/2);
   /* za lawendą samo pole: bez drugiej drogi i bez latarni */
 [[-60,0.8,0x2A2C29,1.78],[-58.8,1.2,0x6D4C6A,1.66],[-10,-1.2,0x62655F,1.72],[34,0.9,0x8B978A,1.7],[35,1.3,0xB9A27E,1.12],[70,-1,0x4E5A66,1.8]].forEach(([s,o,c,h])=>{const g=new THREE.Group(),pp=person(h,c);pp.position.x=s;g.add(pp);g.position.y=0.1;put(g,ZIEL-0.75+o*0.3)});
