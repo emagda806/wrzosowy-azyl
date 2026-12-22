@@ -68,7 +68,7 @@ function gable({w,d,e,r,m,pv,garage=0,skylights=0,rn=0.4,rs=0.4,ps=0}){
   /* fotowoltaika: jeden pas przy kalenicy; okna dachowe w osi wg rzutu poddasza */
   if(pv)[1,-1].forEach(sg=>{const L=1.9,c=(0.35+L/2)*Math.cos(a),z0=skylights?zn+(sg===ps?5:7.1):-d*0.36,z1=d*0.33,p=BX(L,0.06,z1-z0,m.pv);p.position.set(sg*c,y(c,0.18),(z0+z1)/2);p.rotation.z=-sg*a;g.add(p)});
   /* połać zewnętrzna: 3 okna (dwa w pokoju, jedno w łazience), od strony wspólnej ściany: 2; odległości od ściany ogrodowej z rzutu poddasza */
-  if(skylights)[1.6,3.4,6.15].forEach((v,i)=>[-1,1].forEach(s=>{if(i===2&&s===ps)return;const sk=BX(1.18,0.08,0.78,m.glass,false);sk.position.set(s*2.37,y(2.37,0.15),zn+v);sk.rotation.z=-s*a;g.add(sk)}));
+  if(skylights)[1.6,3.4,6.15].forEach((v,i)=>[-1,1].forEach(s=>{if(i===2&&s===ps)return;const sk=BX(1.4,0.08,0.78,m.glass,false);sk.position.set(s*2.37,y(2.37,0.15),zn+v);sk.rotation.z=-s*a;g.add(sk)}));
   g.userData.house=1;return g}
 
 const units={},picks=[],shared=[];
@@ -674,9 +674,13 @@ const PLANS={
    win:[['v0',1.5,3.3,0.05,2.3],['v0',5.5,6.5,0.05,2.3],['v0',8.5,9.5,0.05,2.3],['u0',6.15,9.15,0.05,2.3],['u0',10.31,12.31,1.4,2.3],['u1',5.03,6.03,0.05,2.3],['u1',8.48,9.48,0.05,2.3],['u1',11.2,12.4,1.7,2.3],['v1',7.35,8.45,0,2.19],['v1',9.05,9.81,0.05,2.3]],
    doors:[['u',4.5,1.57],['u',5.7,3.24],['u',7.15,3.24],['u',7.15,5.04],['u',7.15,8.56],['u',7.15,11.79],['u',5.7,7.26,0.98],['u',5.7,11.54,0.98],['v',12.85,6.47],['v',12.85,1.39],['u',5.7,13.72]],
    open:[['u',4.5,2.6,4.45],['v',10.1,0,5.7]]}};
-/* poddasze nieużytkowe (strych 33,15 m², strop na +3,12 m) nad strefą sypialni. Od salonu oddziela je pełna ściana (oś B), nad salonem jest otwarta przestrzeń.
-   sch = klatka [u0,u1,v0,v1], st = koniec biegu górnego, kl = ściana klatki z drzwiami na strych, dz = środek tych drzwi */
-PLANS.b111p.attic={y:3.12,v1:8.15,area:33.15,s:[0,2.92,6.07,8.15],st:3.77,kl:5.0,dz:7.0};
+/* poddasze wg rzutu „+1” budynku 3 (strop na +3,12 m, 34,45 m²: 12,22 + 15,60 + 2,57 + 4,06). Od salonu oddziela je pełna ściana (oś B), nad salonem jest otwarta przestrzeń.
+   Wszystko w metrach: u od osi wspólnej ściany, v od lica ściany ogrodowej. s = klatka [u0,u1,v0,v1], st = koniec biegu górnego;
+   sc = ściany działowe, pok = pokoje [nazwa, m², rodzaj, prostokąty podłogi], ok = środki okien dachowych [strona połaci, v] */
+PLANS.b111p.attic={y:3.12,v1:8.15,s:[0,2.92,6.07,8.15],st:3.77,
+ sc:[[3.68,3.78,0.34,5.06],[3.68,3.78,5.96,6.17],[0.12,3.78,6.07,6.17],[3.78,3.89,4.87,4.97],[4.79,5.08,4.87,4.97],[4.97,5.08,4.97,6.12],[4.97,5.08,6.99,7.1],[5.08,7.16,5.48,5.57],[3.78,5.08,7.1,7.2],[3.78,3.88,7.2,8.05]],
+ pok:[['Pokój 1',12.22,'s',[[3.78,7.16,0.34,4.92],[5.03,7.16,4.92,5.53]]],['Pokój 2',15.6,'s',[[0.12,3.73,0.34,6.12]]],['Komunikacja',2.57,'h',[[3.73,5.03,4.92,7.15]]],['Łazienka',4.06,'w',[[5.03,7.16,5.53,8.05],[3.83,5.03,7.15,8.05]]]],
+ ok:[[1,1.59],[1,3.38],[1,6.15],[-1,1.59],[-1,3.38]]};
 /* okna na elewacjach brane z tych samych rzutów co wnętrze (u=0 ściana wspólna, v=0 ogród, v=D ulica) */
 Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),h=o.house;if(!PL||!h)return;
   const w=B.twin?B.w/2:B.w,sx=w/PL.W,sz=B.len/PL.D,X=u=>B.twin?-o.sd*w/2+o.sd*u*sx:-w/2+u*sx,Z=v=>B.zn+v*sz,add=m=>{m.userData.ids=[id];m.userData.grp=h.parent;picks.push(m);h.add(m);return m};
@@ -881,31 +885,54 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
     else if(k==='t'&&n!=='Garaż'){bx(0.5,1.9,d*0.8,0xD9D6CE,xa+0.25,0.95,cz);if(n.startsWith('Pom')){bx(0.6,0.85,0.6,WHITE,xb-0.3,0.42,zb-0.3);bx(0.55,1.8,0.55,WHITE,xb-0.3,0.9,za+0.3)}}
   };
   PL.rooms.forEach(ROOM=>{const i0=g.children.length;urzadz(ROOM);zwolnij(g.children.slice(i0),ROOM)});
-  /* poddasze (tylko b111p): strop, schody, balustrada nad salonem */
+  /* poddasze (tylko b111p): strop, pokoje, schody */
   let att=null;
   if(PL.attic){const A=PL.attic,[s0,s1,sv0,sv1]=A.s,woodM=MS(0xCDB08A),ag=new THREE.Group();g.add(ag);att=ag;
-    const add=(u0,u1,v0,v1,y0,y1,m)=>{const o=box(u0,u1,v0,v1,y0,y1,m);g.remove(o);ag.add(o);return o};
+    const add=(u0,u1,v0,v1,y0,y1,m,cast)=>{const o=box(u0,u1,v0,v1,y0,y1,m,cast);g.remove(o);ag.add(o);return o};
     /* strop z otworem na schody: spocznik górny między końcem biegu a drzwiami na strych */
-    [add(0,PL.W,0,sv0,A.y-0.22,A.y,woodM),add(A.st,PL.W,sv0,A.v1,A.y-0.22,A.y,woodM)].forEach(o=>o.userData.room='att');
-    /* ściany poddasza ucięte na 1,3 m: obrys, pełna ściana od salonu, obudowa klatki z drzwiami */
-    const wl=(u0,u1,v0,v1)=>{add(u0,u1,v0,v1,A.y,A.y+1.3,wallM);add(u0,u1,v0,v1,A.y+1.3,A.y+1.33,cutM)},hw=0.05;
-    wl(0,PL.W,0,0.32);wl(PL.W-0.32,PL.W,0.32,A.v1-0.1);wl(0,0.12,0.32,A.v1-0.1);wl(0,PL.W,A.v1-0.1,A.v1+0.1);
-    wl(0.12,A.kl+hw,sv0-hw,sv0+hw);wl(A.kl-hw,A.kl+hw,sv0+hw,A.dz-0.45);wl(A.kl-hw,A.kl+hw,A.dz+0.45,A.v1-0.1);
+    add(0,PL.W,0,sv0,A.y-0.22,A.y,woodM);add(A.st,PL.W,sv0,A.v1,A.y-0.22,A.y,woodM);
+    /* podłogi pokoi (do podpisów po najechaniu) i ściany ucięte na 1,3 m, czyli tam, gdzie przy ścianie bocznej zaczyna się skos */
+    A.pok.forEach(([n,a,k,F])=>{const nr=ROOMEL.length,[u0,u1,v0,v1]=F[0];F.forEach(([p,q,t,w])=>{add(p,q,t,w,A.y,A.y+0.02,MS(FLOOR[k]),false).userData.room=nr});
+      const el=document.createElement('div');el.className='room room--att';el.innerHTML=`${n}<span>${String(a.toFixed(2)).replace('.',',')} m²</span>`;labels.appendChild(el);
+      g.updateMatrixWorld(true);ROOMEL.push({el,p:g.localToWorld(new THREE.Vector3(X((u0+u1)/2),A.y+0.4,Z((v0+v1)/2))),lvl:1,north:false})});
+    const wl=(u0,u1,v0,v1)=>{add(u0,u1,v0,v1,A.y,A.y+1.3,wallM);add(u0,u1,v0,v1,A.y+1.3,A.y+1.33,cutM)};
+    wl(0,PL.W,0,0.34);wl(PL.W-0.34,PL.W,0.34,A.v1-0.1);wl(0,0.12,0.34,A.v1-0.1);wl(0,PL.W,A.v1-0.1,A.v1+0.1);A.sc.forEach(q=>wl(...q));
+    /* ściany klatki schodowej między parterem a poddaszem oraz niewidoczne osłony, żeby słońce nie przeciekało pod ścianami zewnętrznymi */
+    add(0,0.12,sv0,A.v1,CUT,A.y,wallM);add(0,A.st,A.v1-0.1,A.v1+0.1,CUT,A.y,wallM);
+    {const osl=hideM.clone();osl.shadowSide=THREE.FrontSide;[[PL.W-0.3,PL.W,0,A.v1],[-0.35,0.1,0,A.v1],[0,PL.W,0,0.3]].forEach(q=>{add(...q,A.y-0.2,A.y+1.3,osl).receiveShadow=false})}
     /* schody wg rzutu (17 × 18,35 × 27 cm): 6 stopni wzdłuż kuchni do spocznika +1,10 przy ścianie wspólnej, 11 stopni z powrotem na poddasze */
     const n=17,n1=6,rise=A.y/n,tr=0.27/sx,stM=MS(0xBF9E74),FW=0.9/sz,uLand=1.07,uS=uLand+(n1-1)*tr,vA=sv1-0.1/sz-FW,vB=sv1-0.1/sz,vC=sv0+0.05/sz,vD=vC+FW;
     const step=(u0,u1,v0,v1,y,front)=>{const o=box(u0,u1,v0,v1,y-0.05,y,woodM),r=box(front-0.03/sx,front+0.03/sx,v0,v1,y-rise,y-0.05,stM);if(y>CUT+0.01){g.remove(o);ag.add(o);g.remove(r);ag.add(r)}};
     for(let i=0;i<n1-1;i++){const y=(i+1)*rise,u1=uS-i*tr,u0=u1-tr*1.05;step(u0,u1,vA,vB,y,u1)}
     box(0.12,uLand,vC,vB,n1*rise-0.05,n1*rise,woodM);
     for(let i=0;i<n-n1-1;i++){const y=(n1+i+1)*rise,u0=uLand+i*tr,u1=u0+tr*1.05;step(u0,u1,vC,vD,y,u0)}
-    /* balustrada 90 cm przy otworze */
-    add(A.st-0.02,A.st+0.02,vD,A.v1-0.1,A.y,A.y+0.86,glassM);add(A.st-0.03,A.st+0.03,vD,A.v1-0.1,A.y+0.86,A.y+0.9,cutM);
-    ag.visible=false;
-    const el=document.createElement('div');el.className='room room--att';el.innerHTML=`Strych<span>${String(A.area).replace('.',',')} m² · poddasze nieużytkowe</span>`;labels.appendChild(el);
-    g.updateMatrixWorld(true);ROOMEL.push({el,p:g.localToWorld(new THREE.Vector3(X(PL.W/2),A.y+0.4,Z(sv0/2))),lvl:1,north:false});g.traverse(o=>{if(o.userData.room==='att')o.userData.room=ROOMEL.length-1})}
+    /* balustrada 90 cm między biegami, wzdłuż biegu górnego */
+    {const yb=q=>n1*rise+(q-uLand)*sx*rise/0.27,vb=vD+0.05/sz,uA=uLand+0.06,uB=A.st-0.04;for(let i=0;i<=8;i++){const u=uA+(uB-uA)*i/8,y=Math.min(A.y,yb(u));add(u-0.012,u+0.012,vb-0.012,vb+0.012,y,y+0.9,cutM)}
+      const xa=X(uA),xb=X(uB),ya=yb(uA)+0.9,yc=Math.min(A.y,yb(uB))+0.9,o=BX(Math.hypot(xb-xa,yc-ya),0.045,0.045,woodM);o.position.set((xa+xb)/2,(ya+yc)/2,Z(vb));o.rotation.z=Math.atan2(yc-ya,xb-xa);ag.add(o)}
+    /* meble w miejscach z rzutu; kolory losowane jak na parterze */
+    {const m=(u0,u1,v0,v1,y0,y1,c)=>{const o=add(u0,u1,v0,v1,A.y+y0,A.y+y1,MS(c));o.userData.mebel=1;return o},wood=pick(WD);
+     const lozko=(u0,u1,q)=>{const c=pick(LIN);m(Math.max(0.14,u0-0.25),Math.min(7.14,u1+0.25),1.0,2.6,0.02,0.035,pick(RUG));m(u0,u1,0.36,0.42,0,0.85,wood);m(u0,u1,0.42,2.38,0.02,0.42,c);m(u0+0.12,u1-0.12,0.46,0.86,0.42,0.54,WHITE);m(u0-0.01,u1+0.01,1.35,2.39,0.41,0.46,pick(ACC))};
+     const szafa=(u0,u1,sz2)=>{const c=pick([WHITE,0xD9D6CE,wood]);m(u0,u1,0.36,2.36,0,2.2,c);[1.03,1.69].forEach(v=>m(sz2-0.006,sz2+0.006,v-0.008,v+0.008,0.05,2.15,DARK))};
+     const biurko=(u0,u1,v0,v1,uk,vk)=>{m(u0,u1,v0,v1,0.71,0.75,wood);[u0+0.03,u1-0.03].forEach(u=>m(u-0.02,u+0.02,v0+0.03,v1-0.03,0,0.71,DARK));m(uk-0.19,uk+0.19,v1-0.4,v1-0.14,0.75,0.765,0x9FA3A0);m(uk-0.19,uk+0.19,v1-0.14,v1-0.12,0.75,1.0,DARK);
+       const c=pick(ACC);m(uk-0.23,uk+0.23,vk-0.2,vk+0.24,0.43,0.49,c);m(uk-0.21,uk+0.21,vk-0.24,vk-0.19,0.49,0.9,c);m(uk-0.03,uk+0.03,vk-0.02,vk+0.04,0.05,0.43,DARK);m(uk-0.22,uk+0.22,vk-0.02,vk+0.04,0.02,0.06,DARK);m(uk-0.03,uk+0.03,vk-0.21,vk+0.23,0.02,0.06,DARK)};
+     lozko(6.24,7.12);szafa(3.8,4.4,4.4);biurko(5.1,7.14,4.89,5.46,6.06,4.6);
+     lozko(0.14,1.02);szafa(3.07,3.66,3.07);biurko(0.14,2.13,5.29,6.05,0.82,5.0);
+     /* łazienka: niska szafka pod skosem, umywalka z lustrem, miska na stelażu, prysznic we wnęce 120 × 84 cm */
+     m(6.76,7.14,5.6,7.5,0,1.05,pick([WHITE,0xD9D6CE,wood]));m(5.52,6.12,5.58,6.0,0.45,0.8,wood);m(5.5,6.14,5.58,6.02,0.8,0.86,WHITE);m(5.81,5.83,5.62,5.7,0.86,1.05,0x9FA3A0);m(5.55,6.09,5.575,5.59,1.0,1.28,0xD7E2E6);
+     m(5.74,6.76,7.86,8.04,0,1.12,0xE9E8E3);m(5.93,6.29,7.34,7.86,0.12,0.42,WHITE);m(5.92,6.3,7.33,7.8,0.42,0.45,0xDFDED8);m(6.02,6.2,7.85,7.86,0.95,1.05,0x9FA3A0);
+     m(3.9,5.06,7.22,8.03,0.02,0.06,0xDCDDD9);m(3.9,3.93,7.55,7.7,0.06,1.28,0x9FA3A0);add(5.05,5.07,7.22,7.62,A.y+0.06,A.y+1.28,glassM)}
+    /* połać z otworami na okna dachowe: niewidoczna, ale rzuca cień, więc na podłodze widać słońce wpadające przez okna */
+    {const kk=B.r/(w/2),al=Math.atan(kk),yR=e+B.r-0.1,xr=(X(0)+X(PL.W))/2,D0=1.74,D1=2.96,DK=w/2+0.35,ukryj=o=>{o.receiveShadow=false;ag.add(o)},
+       pl=(q,a,b,v0,v1)=>{if(v1-v0<0.01)return;const o=BX((b-a)/Math.cos(al),0.05,(v1-v0)*sz,hideM),c=q*Math.sign(X(1)-X(0));o.position.set(xr+c*(a+b)/2,yR-kk*(a+b)/2,(Z(v0)+Z(v1))/2);o.rotation.z=-c*al;ukryj(o)};
+     [1,-1].forEach(q=>{let v=0;A.ok.filter(t=>t[0]===q).forEach(([,c])=>{pl(q,0,DK,v,c-0.39);pl(q,0,D0,c-0.39,c+0.39);pl(q,D1,DK,c-0.39,c+0.39);v=c+0.39});pl(q,0,DK,v,PL.D)});
+     /* szczyty i ścianka działowa do dachu */
+     [[0,0.34],[A.v1-0.1,A.v1+0.1],[PL.D-0.34,PL.D]].forEach(([p,q])=>[0.9,0.6,0.3].forEach(t=>{const o=BX(w*t,yR-kk*w*t/2-A.y,(q-p)*sz,hideM);o.position.set(xr,(A.y+yR-kk*w*t/2)/2,(Z(p)+Z(q))/2);ukryj(o)}));
+     const o=BX(0.1,yR-A.y-0.05,5.8*sz,hideM);o.position.set(X(3.73),(A.y+yR)/2,Z(3.1));ukryj(o)}
+    ag.visible=false}
   /* niewidoczny strop: zasłania słońce z góry, więc światło wpada tylko przez okna */
-  const lid=box(0,PL.W,0,PL.D,e,e+0.15,hideM);lid.castShadow=true;
+  const lid=box(0,PL.W,0,PL.D,e,e+0.15,hideM);lid.castShadow=true; /* na poddaszu zastępuje go połać z oknami */
   g.traverse(m=>{if(m.isMesh){m.userData.ids=[id];m.userData.grp=o.house.parent;picks.push(m)}});
-  INT={id,g,house:hs,att,level:0,gaps:GAPS.concat((PL.open||[]).filter(q=>q[0]==='v'&&q[3]-q[2]<1.6&&PL.rooms.some(m=>m[6]==='h'&&Math.abs(m[5]-q[1])<0.03&&m[2]<=q[2]+0.03&&m[3]>=q[3]-0.03)).map(([ax,c,a2,b2])=>[ax,c,(a2+b2)/2,b2-a2])).map(([ax,c,m,wd])=>ax==='u'?[X(c),Z(m),wd,'x']:[X(m),Z(c),wd,'z'])};setLevel(0);g.updateMatrixWorld(true);computeWindowSun();
+  INT={id,g,house:hs,att,lid,level:0,gaps:GAPS.concat((PL.open||[]).filter(q=>q[0]==='v'&&q[3]-q[2]<1.6&&PL.rooms.some(m=>m[6]==='h'&&Math.abs(m[5]-q[1])<0.03&&m[2]<=q[2]+0.03&&m[3]>=q[3]-0.03)).map(([ax,c,a2,b2])=>[ax,c,(a2+b2)/2,b2-a2])).map(([ax,c,m,wd])=>ax==='u'?[X(c),Z(m),wd,'x']:[X(m),Z(c),wd,'z'])};setLevel(0);g.updateMatrixWorld(true);computeWindowSun();
   const c=g.localToWorld(new THREE.Vector3(0,0,0)),off=new THREE.Vector3(B.twin?o.sd*9:10,24,22);flyTo(c.clone().add(off),c)}
 function flyTo(P1,T1v){const p0=cam.position.clone(),t0=ctl.target.clone();let s=0;cancelAnimationFrame(camAnim);
   (function step(){s=Math.min(1,s+0.04);const e=s<.5?2*s*s:1-Math.pow(-2*s+2,2)/2;cam.position.lerpVectors(p0,P1,e);ctl.target.lerpVectors(t0,T1v,e);if(s<1)camAnim=requestAnimationFrame(step)})()}
@@ -924,7 +951,7 @@ function computeWindowSun(){if(!INT)return;const g=INT.g,PL=planOf(INT.id),o=uni
       const fr=lit/pts.length;prof.push(fr);if(fr>=0.05)hrs+=0.25;if(fr>best){best=fr;bestI=i}});
     res[name]={hrs,best,prof}});
   WS={day:document.getElementById('dOut').textContent,res};paint()}
-function setLevel(l){if(!INT)return;INT.level=l;if(INT.att)INT.att.visible=l===1;ROOMEL.forEach(r=>r.off=l===1?(r.lvl===0&&r.north):r.lvl===1);
+function setLevel(l){if(!INT)return;INT.level=l;if(INT.att){INT.att.visible=l===1;INT.lid.visible=l!==1}ROOMEL.forEach(r=>r.off=l===1?(r.lvl===0&&r.north):r.lvl===1);
   document.querySelectorAll('[data-lvl]').forEach(b=>b.classList.toggle('on',+b.dataset.lvl===l))}
 function setInterior(on){intOn=on;if(on){if(walking)walk(false);buildInterior(sel)}else{clearInterior();WS=null;goCam('ptak');paint()}}
 
