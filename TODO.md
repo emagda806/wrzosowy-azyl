@@ -7,6 +7,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - [ ] Czy budynek 3 (a z nim 4 i 6) jest naprawdę wyższy od 1 i 2 o ok. 1 m
 - [ ] Czy budynki 2–7 też mają stalowe słupki bramy i brak daszków nad wejściem
 - [ ] Odległość ulicy od ogrodzenia: na zdjęciu budynku 1 ok. 3 m, w makiecie 1 m
+- [ ] Czy od ulicy też jest ogrodzenie panelowe (zdjęcie pokazuje bok działki)
 - [ ] Jak wygląda droga za Domem 7 (wjazd na osiedle)? W makiecie kończy się tam tak samo jak przy 1A
 - [ ] Położenie okien i drzwi w każdym typie domu
 - [ ] Antresola i schody w 3A/3B
@@ -31,6 +32,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - [x] Budynek 1 dopasowany do zdjęcia z budowy: dach, brama, podjazd, wejścia
 - [x] Budynek 2: wysokość dachu ze zdjęcia
 - [x] Sterowanie jak w mapach, bez drugiej drogi i latarni
+- [x] Ogrodzenie panelowe 1,7 m z podmurówką, wokół wszystkich działek
 - [x] Kostka na szerokość do okienek przy wejściach, przy wszystkich domach
 - [x] Auta zawracają na końcu ślepej drogi, nie jeżdżą po polu
 

@@ -163,8 +163,9 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
   const head=mesh(new THREE.SphereGeometry(0.115*h/1.75,12,10),MS(0xD8C7B4));head.position.y=(sit?0.45:0)+hb+0.16*h/1.75;g.add(body,head);return g}
 /* ---------- INSPIRACJE Z WIZUALIZACJI: ogrodzenia, słupki z numerami, podjazdy, drzewa ---------- */
 {const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
- const SL=[],seg=(a,b,skip)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.floor(L/0.17));
-   for(let i=0;i<=n;i++){const t=i/n,x=a[0]+(b[0]-a[0])*t,nn=a[1]+(b[1]-a[1])*t;if(skip&&skip(x))continue;SL.push([x,-nn])}};
+ /* ogrodzenie panelowe wg zdjęcia z budowy: 1,7 m razem z podmurówką, panele z siatki ok. 2,5 m, cienkie grafitowe słupki */
+ const OGR={h:1.7,pod:0.2,p:2.5},FL=[],seg=(a,b,skip)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/0.05),P=t=>[a[0]+(b[0]-a[0])*t,-(a[1]+(b[1]-a[1])*t)];let st=null;
+   for(let i=0;i<=n;i++){const wol=skip&&skip(P(i/n)[0]);if(!wol&&st===null)st=i;if(st!==null&&(wol||i===n)){const e=wol?i-1:i;if((e-st)*L/n>0.2)FL.push([P(st/n),P(e/n)]);st=null}}};
  const postM=MS(0xD9D8D2),plateM=n=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');g.fillStyle='#D9D8D2';g.fillRect(0,0,64,64);
    g.fillStyle='#1B1D1B';g.font='500 30px "IBM Plex Mono", monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(n,32,34);return new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(cv)})};
  const post=(x,n,num)=>{const p=BX(0.5,1.75,0.5,postM);p.position.set(x,0.3+0.875,-n);scene.add(p);
@@ -213,8 +214,18 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
      put2(person(1.72,PEOPLE[k%6],true),-2.97,loz+0.65,Math.PI);put2(person(1.66,PEOPLE[(k+3)%6]),3,tz-4.5)}
    const tw=(lxx,lz,s)=>{const v=grp.localToWorld(new THREE.Vector3(lxx,0,lz));tree(v.x,v.z,s)};
    if(B.twin){tw(-B.w/2-4,-B.d/2-5.5,0.62);tw(B.w/2+4,-B.d/2-5.5,0.7)}else{tw(B.w/2+4.5,-B.d/2-5,0.75);tw(-B.w/2-5,B.d/2-2,0.55)}});
- const fm=new THREE.InstancedMesh(new THREE.BoxGeometry(0.05,1.3,0.05),MS(0x4E5053),SL.length),mx=new THREE.Matrix4();
- SL.forEach(([x,z],i)=>{mx.makeTranslation(x,0.3+0.65,z);fm.setMatrixAt(i,mx)});fm.castShadow=true;scene.add(fm);
+ {const{h,pod,p:PW}=OGR,Y=0.3,cv=document.createElement('canvas');cv.width=128;cv.height=512;const g=cv.getContext('2d');/* 0,25 m × wysokość siatki: druty pionowe co 5 cm, poziome co 20 cm, podwójne na przegięciach */
+  g.fillStyle='#2b3036';for(let i=0;i<5;i++)g.fillRect(i*25.6+11,0,4,512);const R=(h-pod)/512;for(let y=0;y<=h-pod;y+=0.2)g.fillRect(0,Math.min(507,y/R),128,4);[0.12,0.7,1.3].forEach(y=>g.fillRect(0,y/R,128,5));
+  const tx=new THREE.CanvasTexture(cv);tx.wrapS=THREE.RepeatWrapping;tx.anisotropy=8;
+  const pos=[],uv=[],nor=[],idx=[],SL=[],PD=[];
+  FL.forEach(([a,b])=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),k=pos.length/3,nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;
+    pos.push(a[0],Y+pod,a[1],b[0],Y+pod,b[1],b[0],Y+h,b[1],a[0],Y+h,a[1]);uv.push(0,0,L/0.25,0,L/0.25,1,0,1);for(let i=0;i<4;i++)nor.push(nx,0,nz);idx.push(k,k+1,k+2,k,k+2,k+3);
+    const n=Math.max(1,Math.round(L/PW));for(let i=0;i<=n;i++)SL.push([a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]);PD.push([a,b,L])});
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(idx);
+  scene.add(new THREE.Mesh(G,new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,side:THREE.DoubleSide})));
+  const mx=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);
+  const sm=new THREE.InstancedMesh(new THREE.BoxGeometry(0.06,h+0.04,0.06),MS(0x2B3036),SL.length);SL.forEach(([x,z],i)=>{mx.makeTranslation(x,Y+(h+0.04)/2,z);sm.setMatrixAt(i,mx)});sm.castShadow=true;scene.add(sm);
+  const pm=new THREE.InstancedMesh(new THREE.BoxGeometry(1,pod,0.06),MS(0xB4B4AE),PD.length);PD.forEach(([a,b,L],i)=>{q.setFromAxisAngle(up,-Math.atan2(b[1]-a[1],b[0]-a[0]));mx.compose(new THREE.Vector3((a[0]+b[0])/2,Y+pod/2,(a[1]+b[1])/2),q,new THREE.Vector3(L,1,1));pm.setMatrixAt(i,mx)});pm.receiveShadow=true;scene.add(pm)}
  for(let i=0;i<26;i++)tree(-150+rnd()*330,-62-rnd()*40,0.9+rnd()*0.8);
  for(let i=0;i<10;i++)tree(-150+rnd()*35,-30+rnd()*70,0.8+rnd()*0.7>1.4?1.4:0.8+rnd()*0.5);
  for(let i=0;i<12;i++)tree(-160+rnd()*340,70+rnd()*40,0.8+rnd()*0.6);}
