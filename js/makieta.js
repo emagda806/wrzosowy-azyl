@@ -469,8 +469,7 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),h=o.h
     add(pn);
     /* drzwi wejściowe: pionowy pasek szkła */
     if(door&&s==='v1'){const sz1=add(BX(0.16,1.6,0.02,o.m.glass,false));sz1.position.set(pn.position.x,1.15,pn.position.z+0.04)}});
-  /* daszek nad wejściem: od ściany garażu za okno wiatrołapu, 1 m głębokości (linia przerywana na rzutach) */
-  const dr=PL.win.find(x=>x[0]==='v1'&&x[3]===0);if(dr&&!B.stal){const xa=B.twin?B.gw/2:B.gw,xb=dr[2]*sx+(B.twin?1.35:2),cn=BX(xb-xa,0.14,1.0,MS(0xF3F1EC));cn.position.set((X(xa/sx)+X(xb/sx))/2,2.5,B.zs+0.54);add(cn)}
+  /* nad wejściami nie ma daszków (potwierdzone przez inwestora) */
   /* portal wokół okien bocznych: wystaje 0,5 m, w środku okładzina z drewna */
   if(B.por){const[p0,p1]=B.por,L=(p1-p0)*sz,z0=Z(p0),z1=Z(p1),pm=B.twin?o.m.white:M(C.gr);(B.twin?[o.sd]:[-1,1]).forEach(q=>{const x=q*(w/2+0.25);
     [z0+0.25,z1-0.25].forEach(z=>{const c=add(BX(0.5,3.1,0.5,pm));c.position.set(x,1.55,z);c.userData.occ=1});const c=add(BX(0.5,0.45,L,pm));c.position.set(x,2.88,(z0+z1)/2);c.userData.occ=1;

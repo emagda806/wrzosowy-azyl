@@ -5,7 +5,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 ## Do potwierdzenia
 - [ ] Wysokość budynków 3–7 (odczytana z wizualizacji). Potrzebne zdjęcie od frontu, przekrój albo elewacja
 - [ ] Czy budynki 4 i 6 mają pod oknami dachowymi takie samo poddasze i schody jak 3 (na rzutach ich nie ma)
-- [ ] Czy budynki 2–7 też mają stalowe słupki bramy i brak daszków nad wejściem
+- [ ] Czy budynki 2–7 też mają stalowe słupki bramy jak budynek 1
 - [ ] Odległość ulicy od ogrodzenia: na zdjęciu budynku 1 ok. 3 m, w makiecie 1 m
 - [ ] Czy od ulicy też jest ogrodzenie panelowe (zdjęcie pokazuje bok działki)
 - [ ] Położenie okien i drzwi w każdym typie domu
@@ -15,6 +15,8 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - [ ] Akceptacja architekta lub osoby, która zna projekt
 
 ## Ustalone
+- Ogrodzenie 1,7 m razem z podmurówką.
+- Nad wejściami nie ma daszków, we wszystkich domach.
 - Za Domem 7 będzie jeszcze 7 działek z takimi samymi domami. Celowo nie pokazujemy ich na makiecie.
 
 ## Do zrobienia po akceptacji
@@ -24,7 +26,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - [ ] Sprawdzić pełny ekran na iPhonie: góra i dół ekranu w Safari
 
 ## Zrobione
-- [x] Wejścia do bliźniaków tylko od frontu, z daszkiem
+- [x] Wejścia do bliźniaków tylko od frontu, bez daszków
 - [x] Szerokości domów, okna, portale i tarasy wg rzutów
 - [x] Antresola 3A/3B wg rzutu poddasza
 - [x] Ściany i drzwi wewnętrzne wg rzutów, meble nie zastawiają drzwi

@@ -17,7 +17,7 @@ const U={
 '6B':{t:'b116',a:116.57,p:512.29,s:'d',c:1129000,m:9685.17,r:'3 · 2',g:'1 auto',h:T3},
 'Dom 7':{t:'w175',a:175.26,p:1036,s:'s',r:'4 · 2',g:'2 auta',h:T7}};
 /* Układ i szerokości: rzuty z rspinwestycje.pl. Wysokości e, r, ge (okap, kalenica, garaż) i wysokość portali: odczytane z wizualizacji, DO POTWIERDZENIA z przekrojem.
-   Budynki 1 i 2: wysokość dachu zmierzona ze zdjęcia z budowy (22.12.2026, dokładność ok. 10 cm). stal = brama ze stalowych słupków, szeroki podjazd z kostki, bez daszka. */
+   Budynki 1 i 2: wysokość dachu zmierzona ze zdjęcia z budowy (22.12.2026, dokładność ok. 10 cm). stal = brama ze stalowych słupków. */
 /* Bryły (m): w szerokość, d głębokość bryły głównej, e okap, r wzniesienie dachu, gw/gp garaż szer./wysunięcie */
 const BUD={
 1:{twin:true,w:16,d:18.15,e:3.4,r:2.25,gw:6.94,gp:4.13,rn:0.83,rs:0.82,ge:3.66,tn:1.8,ts:[5.55,13.45,1.8],por:[5.55,13.45],gwin:[1.55,3.15],stal:true},
