@@ -131,10 +131,17 @@ function car(col){const g=new THREE.Group(),b=(w,h,d,c,x,y,z)=>{const o=BX(w,h,d
 const MOV=[];
 function onRoad(o,s,off){const{a,mx,mn}=ROAD;o.position.x=mx+Math.sin(a)*off+s*Math.cos(a);o.position.z=-(mn-Math.cos(a)*off)-s*Math.sin(a)}
 /* auta jeżdżą drogą wewnętrzną z kostki (5 m, jak na planie osiedla na stronie), piesi idą poboczem */
-[[0,2.4,1,7,0],[90,4.6,-1,7.5,1]].forEach(([s,off,dir,v,c])=>{const o=car(CARC[c]);o.rotation.y=ROAD.a+(dir<0?Math.PI:0);scene.add(o);MOV.push({o,s,off,dir,v,kind:'car'})});
-[[-40,0.3,1,1.25,0xC4553F,1.66],[-38.9,0.75,1,1.25,0x2F4A6B,1.8],[25,0.5,-1,1.35,0xD9B44A,1.72],[80,0.3,-1,1.1,0x4F7F6A,1.15],[81,0.75,-1,1.1,0xB86B8A,1.68],[-90,0.5,1,1.3,0x6B8CA6,1.74],[140,0.4,-1,1.2,0xE9E8E3,1.7],[-130,0.6,1,1.4,0x8E2F2A,1.62]].forEach(([s,off,dir,v,c,h])=>{const o=person(h,c);scene.add(o);MOV.push({o,s,off,dir,v,kind:'walk',ph:s})});
-function animStep(dt){const lim=ROAD.L/2+45;for(const m of MOV){m.s+=m.dir*m.v*dt;if(m.s>lim)m.s=-lim;if(m.s<-lim)m.s=lim;onRoad(m.o,m.s,m.off);
-  if(m.kind==='walk'){m.ph+=dt*7;m.o.position.y=0.1+Math.abs(Math.sin(m.ph))*0.04}else m.o.position.y=0.14}}
+/* droga jest ślepa: auta zawracają na jej końcu (ruch prawostronny, stałe odstępy), piesi też wracają */
+const ZAW=1.1,LIMA=ROAD.L/2-0.6,LIMP=ROAD.L/2-1;
+[[1,0],[-1,1]].forEach(([dir,c])=>{const o=car(CARC[c]);scene.add(o);MOV.push({o,s:0,off:3.5+dir*ZAW,dir,v:6.5,t:-1,kind:'car'})});
+[[-40,0.3,1,1.25,0xC4553F,1.66],[-38.9,0.75,1,1.25,0x2F4A6B,1.8],[25,0.5,-1,1.35,0xD9B44A,1.72],[80,0.3,-1,1.1,0x4F7F6A,1.15],[81,0.75,-1,1.1,0xB86B8A,1.68],[-90,0.5,1,1.3,0x6B8CA6,1.74],[70,0.4,-1,1.2,0xE9E8E3,1.7],[-75,0.6,1,1.4,0x8E2F2A,1.62]].forEach(([s,off,dir,v,c,h])=>{const o=person(h,c);scene.add(o);MOV.push({o,s,off,dir,v,kind:'walk',ph:s})});
+function animStep(dt){for(const m of MOV){
+  if(m.kind==='car'){let kat=m.dir>0?0:Math.PI,s=m.s;
+    if(m.t<0){s=m.s+=m.dir*m.v*dt;if(m.s*m.dir>=LIMA){s=m.s=m.dir*LIMA;m.t=0}}
+    else{m.t=Math.min(1,m.t+dt/2.6);const f=m.t*Math.PI;s=m.dir*(LIMA+ZAW*Math.sin(f));m.off=3.5+m.dir*ZAW*Math.cos(f);kat+=f;if(m.t>=1){m.dir=-m.dir;m.t=-1}}
+    m.o.rotation.y=ROAD.a+kat;onRoad(m.o,s,m.off);m.o.position.y=0.14;continue}
+  m.s+=m.dir*m.v*dt;if(Math.abs(m.s)>LIMP){m.s=Math.sign(m.s)*LIMP;m.dir=-Math.sign(m.s)}onRoad(m.o,m.s,m.off);
+  m.ph+=dt*7;m.o.position.y=0.1+Math.abs(Math.sin(m.ph))*0.04}}
 /* ---------- MEBLE TARASOWE I SYLWETKI LUDZI (styl wizualizacji: drewno + białe poduszki) ---------- */
 const WOOD=0xB08A60,CUSH=0xEDEBE4,CONC=0xCFCDC6;
 function furniture(kind){const g=new THREE.Group(),b=(w,h,d,c,x,y,z)=>{const o=BX(w,h,d,MS(c));o.position.set(x,y,z);g.add(o)};
