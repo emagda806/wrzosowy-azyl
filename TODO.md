@@ -18,10 +18,12 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Od ogrodzenia: 2,5 m zieleni, 5 m drogi, 0,5 m wrzosów.
 - Bramy i furtki z poziomych profili (wzór: ogrodzenialublin.pl).
 - Budynki 4 i 6 są takie jak 3, także w środku: poddasze i schody.
+- Okna dachowe w 3, 4 i 6 wg rzutu poddasza: w każdym lokalu 3 na połaci zewnętrznej (dwa w pokoju, jedno w łazience) i 2 na wewnętrznej; panele na połaci zewnętrznej są przez to krótsze (miejsce paneli do potwierdzenia).
 - Domy 5 i 7 są jednorodzinne: jedna brama i jedna furtka.
 - W bliźniakach każdy lokal ma swój śmietnik i ogrodzenie od sąsiada: z tyłu od ściany do granicy, z przodu od garażu do środkowego słupka bramy.
 - Tarasy z tej samej kostki co podjazdy.
 - Oświetlenie LED: pod skosami dachu i w górnej belce ramy przy tarasie, świeci w dół o zmroku.
+- Brama 3A co kilka minut otwiera się na zewnątrz (dwa skrzydła): auto wyjeżdża tyłem, jedzie do wylotu osiedla, wraca i parkuje. Czeka na lukę w ruchu, a piesi stają przed bramą. Pozostałe bramy są zamknięte.
 - Po drodze jeździ dodatkowo czerwone auto sportowe (bez marki i znaczka); wszystkie auta jadą wolniej, ok. 15 km/h.
 - Cała działka po lewej od 1A zarośnięta drzewami i krzakami aż do obwodnicy (inwestor, zasięg ze zdjęcia lotniczego; liczba i wysokość drzew przyjęte na oko).
 - Godziny słońca liczą cień drzew sąsiada przy 1A; korony przepuszczają część światła (przez środek sosny ok. 40%, świerka 20%, drzewa liściastego 25%, przyjęte bez potwierdzenia): 1A czerwiec ok. 9,2 h, marzec ok. 6,2 h.
