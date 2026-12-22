@@ -50,6 +50,15 @@ const ROOFTEX=(()=>{const cv=document.createElement('canvas');cv.width=8;cv.heig
 const KOSTKA=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d'),K=['#8b8f92','#6f7478','#a3a19a','#565b60','#b3aea2','#7d8286'];let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;
   g.fillStyle='#4d5155';g.fillRect(0,0,256,256);for(let y=0;y<16;y++)for(let x=-1;x<8;x++){g.fillStyle=K[r()*K.length|0];g.fillRect(x*32+(y%2)*16+1,y*16+1,30,14)}
   const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=8;return tx})();
+/* droga: szary behaton (kształt „I” 20 × 14 cm, dłuższym bokiem w poprzek drogi, co drugi rząd przesunięty o pół kostki), wg zdjęcia z budowy; obrazek = 2,24 × 2 m */
+const BEHATON=()=>{const cv=document.createElement('canvas'),N=LEKKO?512:1024;cv.width=cv.height=N;const g=cv.getContext('2d');let s=23;const r=()=>(s=s*16807%2147483647)/2147483647;
+  g.scale(N/2.24,N/2);g.fillStyle='#565654';g.fillRect(0,0,2.24,2);const P=0.14,D=0.2,e=0.014,f=0.0045;
+  for(let i=0;i<16;i++)for(let j=0;j<10;j++){const v=134+(r()*22|0),x=(i+0.5)*P,y=(j+(i%2?0.5:0))*D;g.fillStyle=`rgb(${v},${v},${v-2})`;
+    for(const dx of i===15?[0,-2.24]:i?[0]:[0,2.24])for(const dy of j===9&&i%2?[0,-2]:[0]){const a=P/2+e-f,b=P/2-e-f,X=x+dx,Y=y+dy,q=[[a,f],[a,0.04],[b,0.06],[b,0.14],[a,0.16],[a,D-f]];g.beginPath();q.forEach(([w,t])=>g.lineTo(X+w,Y+t));q.reverse().forEach(([w,t])=>g.lineTo(X-w,Y+t));g.fill()}}
+  const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=ren.capabilities.getMaxAnisotropy();return tx};
+/* krawężnik drogowy w odcinkach po 1 m */
+const KRAW=()=>{const cv=document.createElement('canvas');cv.width=128;cv.height=4;const g=cv.getContext('2d');g.fillStyle='#bdbcb8';g.fillRect(0,0,128,4);g.fillStyle='#7c7b78';g.fillRect(0,0,2,4);
+  const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=8;return tx};
 const LAMPKI=[],LUDZIE=[],LEDS=[],LEDM=new THREE.MeshBasicMaterial({color:0xFFE2A8}),LEDJ=new THREE.MeshBasicMaterial({color:0xFFF3D2}),POSW=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
 /* poświata listwy LED: pas wzdłuż skosu, od linii listwy w dół lub w górę; rz = [odległość, jasność 0-1] */
 function poswiata(p0,p1,z,rz){const pos=[],col=[],idx=[];rz.forEach(([d,j],i)=>{pos.push(p0[0],p0[1]+d,z,p1[0],p1[1]+d,z);for(let n=0;n<2;n++)col.push(j,j*0.74,j*0.4);if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}});
@@ -123,18 +132,17 @@ P.forEach(([nr,b,ids,ll],pi)=>{
 });
 const SEZ=[];let ROAD,TRAWA,PODSZYT;
 { /* od ogrodzenia: 2,5 m zieleni, 5 m drogi, 0,5 m wrzosów (wymiary od inwestora) */
-  const ZIEL=2.5,JEZD=5,WRZ=0.5,OS=ZIEL+JEZD/2;TRAWA=osniez(MS(0xA9B98C),0.93);
+  const ZIEL=2.5,JEZD=5,WRZ=0.5,KR=0.15,OS=ZIEL+JEZD/2;TRAWA=osniez(MS(0xA9B98C),0.93);
   const a=Math.atan2(SE1[1]-SW0[1],SE1[0]-SW0[0]),L=Math.hypot(SE1[0]-SW0[0],SE1[1]-SW0[1]),mx=(SW0[0]+SE1[0])/2,mn=(SW0[1]+SE1[1])/2;
   /* droga kończy się równo z działką 1A; POCZ = odcinek przy stacji transformatorowej, na który nie wjeżdżają auta */
   const POCZ=5.2;ROAD={a,L,mx,mn,os:OS,ziel:ZIEL,pocz:POCZ};const put=(o,off)=>{o.position.set(mx+Math.sin(a)*off,o.position.y,-(mn-Math.cos(a)*off));o.rotation.y=a;scene.add(o)};
-  /* dz. 206/4 – droga wewnętrzna z kostki, pas 8,8 m (ULDK) */
-  {const g=new THREE.Group(),road=BX(L+3,0.2,JEZD,MS(0xCFCCC4),false);road.position.set(1.5,POZ.droga-0.105,0);g.add(road);put(g,OS)}
   /* za Domem 7 droga idzie dalej (kolejnych 7 działek, celowo niepokazanych na makiecie) */
-  ROAD.dalej=210;{const D=ROAD.dalej,g=new THREE.Group(),r2=BX(D,0.2,JEZD,MS(0xCFCCC4),false),v2=BX(D,0.1,ZIEL,TRAWA,false);r2.position.set(L/2+3+D/2,POZ.droga-0.105,0);v2.position.set(L/2+D/2,POZ.dzialka-0.05,ZIEL/2-OS);g.add(r2,v2);put(g,OS)}
+  ROAD.dalej=210;{const D=ROAD.dalej,g=new THREE.Group(),v2=BX(D,0.1,ZIEL,TRAWA,false);v2.position.set(L/2+D/2,POZ.dzialka-0.05,ZIEL/2-OS);g.add(v2);put(g,OS)}
+  /* dz. 206/4 – droga wewnętrzna z szarego behatonu i krawężniki drogowe po obu brzegach, równo z nawierzchnią (inwestor, zdjęcie z budowy) */
+  {const D=L+3+ROAD.dalej,g=new THREE.Group(),pas=(h,d,y,z,map,u,v)=>{const o=BX(D,h,d,new THREE.MeshLambertMaterial({map}),false),P=o.geometry.attributes.position,U=o.geometry.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,P.getX(i)/u,P.getZ(i)/v);o.position.set((3+ROAD.dalej)/2,y-h/2,z);g.add(o);return o};
+   ROAD.jezdnia=pas(0.2,JEZD,POZ.droga-0.005,0,BEHATON(),2.24,2);const kt=KRAW();ROAD.kraw=[-1,1].map(q=>pas(0.155,KR,POZ.droga+0.008,q*(JEZD+KR)/2,kt,1,1));put(g,OS)}
   const verge=BX(L,0.1,ZIEL,TRAWA,false);verge.position.y=POZ.dzialka-0.05;put(verge,ZIEL/2);
-  /* jasny krawężnik między zielenią a drogą, jak na zdjęciu z budowy */
-  {const D=L+3+ROAD.dalej,g=new THREE.Group(),k=BX(D,0.155,0.12,MS(0xDEDAD0),false);k.position.set((3+ROAD.dalej)/2,POZ.droga+0.008-0.0775,0);g.add(k);put(g,ZIEL-0.06)}
-  {const g=new THREE.Group(),lav=BX(L,0.12,WRZ,osniez(MS(0x7E8A72),0.9),false);lav.position.set(0,POZ.pole+0.06,0);g.add(lav);put(g,ZIEL+JEZD+WRZ/2)}
+  {const g=new THREE.Group(),lav=BX(L,0.12,WRZ,osniez(MS(0x7E8A72),0.9),false);lav.position.set(0,POZ.pole+0.06,0);g.add(lav);put(g,ZIEL+JEZD+KR+WRZ/2)}
   /* stacja transformatorowa przy rogu działki 1A: stoi na pasie zieleni i ok. 0,6 m na drodze, dłuższym bokiem wzdłuż drogi, drzwiami do pola (inwestor);
      3,66 × 2,66 m, 1 m od granicy sąsiada (projekt dz. 207/7), jasne ściany i płaski ciemny dach (zdjęcie). z = odległość od ogrodzenia */
   {const g=new THREE.Group(),t=new THREE.Group(),W=3.66,D=2.66,cx=1+W/2,cz=0.45+D/2,b=(w,h,d,c,x,y,z,cast=true)=>{const o=BX(w,h,d,y>2?osniez(MS(c),0.94):MS(c),cast);o.position.set(x,y,z);t.add(o);return o};
@@ -150,7 +158,7 @@ const SEZ=[];let ROAD,TRAWA,PODSZYT;
   let sd=12345;const rn=()=>(sd=sd*16807%2147483647)/2147483647,HC=[0x9C7FB0,0xB58DB8,0x8A6E9E,0xC39BC0,0xA486B4,0x7F8C6E];
   for(let i=0;i<cnt;i++){const r=i%rows,k=(i/rows)|0,rad=0.1+rn()*0.05;v3.set(-L/2+k*step+(r%2)*step/2+(rn()-.5)*0.12,0.12+rad*0.55,-0.11+r*0.22+(rn()-.5)*0.06);
     s3.set(rad*(1+rn()*0.4),rad*0.75,rad*(1+rn()*0.4));q4.setFromAxisAngle(new THREE.Vector3(0,1,0),rn()*6.28);m4.compose(v3,q4,s3);lm.setMatrixAt(i,m4);lm.setColorAt(i,col.setHex(HC[(rn()*HC.length)|0]))}
-  lm.instanceColor.needsUpdate=true;lm.castShadow=true;lg.add(lm);SEZ.push({o:lm,b:lm.instanceColor.array.slice(),wrzos:1});lg.position.y=POZ.pole;put(lg,ZIEL+JEZD+WRZ/2)}
+  lm.instanceColor.needsUpdate=true;lm.castShadow=true;lg.add(lm);SEZ.push({o:lm,b:lm.instanceColor.array.slice(),wrzos:1});lg.position.y=POZ.pole;put(lg,ZIEL+JEZD+KR+WRZ/2)}
 /* drzewa i krzewy: pień z gałęziami i korona z kępek liści; wszystkie rysowane naraz (instancje), żeby telefon nadążał */
 const kepka=igly=>{const n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');let q=11;const R=()=>(q=q*16807%2147483647)/2147483647;
   x.lineCap='round';if(igly===2){/* zimowa kępka: gołe, rozwidlone gałązki */const g=(a0,b0,f,l,w)=>{const a1=a0+Math.cos(f)*l,b1=b0+Math.sin(f)*l,v=165+R()*60;x.strokeStyle=`rgb(${v|0},${v*0.95|0},${v*0.88|0})`;x.lineWidth=w;x.beginPath();x.moveTo(a0,b0);x.lineTo(a1,b1);x.stroke();if(w>1.2)for(let k=0;k<3;k++)g(a0+(a1-a0)*(0.45+0.27*k),b0+(b1-b0)*(0.45+0.27*k),f+(k%2?1:-1)*(0.35+R()*0.5),l*0.62,w*0.72)};for(let i=0;i<5;i++)g(64,64,i*1.257+R()*0.5,34,2.4)}
