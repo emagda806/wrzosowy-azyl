@@ -819,14 +819,15 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
     if(n.startsWith('Salon')){const sc=pick(SOFA),wood=pick(WD);
       /* TV na pełnej ścianie, kanapa przodem do TV, jadalnia za kanapą przy kuchni, szezlong przy dużym oknie */
       const tvE=['za','zb','xa','xb'].filter(free).sort((a,b)=>F(b).dep-F(a).dep)[0]||'za',T=F(tvE),wE=bigWin(),sW=wE?T.sign(wE):0,kE=Object.keys(OPEN)[0],sK=kE?T.sign(kE):0;
-      const fB=Math.min(3.3,T.dep-1.75),szz=sW!==0&&T.span>=3.2;
+      /* stół 0,45 m od ściany za krzesłami, między oparciem sofy a krzesłami przejście ok. 0,75 m; stół odsunięty w stronę okna, żeby nie stał w przejściu od drzwi */
+      const fd=T.dep-0.93,fB=Math.max(2.6,Math.min(3.3,fd-0.83-0.75)),szz=sW!==0&&T.span>=3.2;
       /* przejście z holu w ścianie TV: strefa wypoczynku zaczyna się dopiero za nim */
       let lo=-T.span/2+(sW<0&&szz?1.05:0),hi=T.span/2-(sW>0&&szz?1.05:0);
       if(tvE==='za')(PL.open||[]).forEach(([ax,c,a2,b2])=>{if(ax!=='v'||Math.abs(c-v0)>0.03)return;const p=[X(a2)-cx,X(b2)-cx].sort((q1,q2)=>q1-q2);if(p[0]+p[1]<0)lo=Math.max(lo,p[1]+0.1);else hi=Math.min(hi,p[0]-0.1)});
       const sw=Math.min(2.4,hi-lo-0.1),rS=(lo+hi)/2;
       T.box(Math.min(1.8,sw),0.45,0.4,pick([WHITE,wood,DARK]),rS,0.22,0.22);T.box(1.25,0.72,0.05,DARK,rS,1.2,0.1);
       T.box(Math.min(T.span*0.7,2.8),0.01,Math.min(2.3,fB-0.5),pick(RUG),rS,0.08,(0.55+fB)/2);
-      T.box(sw,0.42,0.9,sc,rS,0.21,fB-0.45);T.box(sw,0.45,0.2,sc,rS,0.62,fB-0.1);
+      T.box(sw,0.42,0.9,sc,rS,0.21,fB-0.45);T.box(sw,0.45,0.2,sc,rS,0.62,fB-0.1).userData.oparcie=1;
       const chaise=rnd()<0.55&&sw>=2,sEnd=sK||(sW?-sW:1);
       if(chaise)T.box(0.9,0.42,1.5,sc,rS+sEnd*(sw/2-0.45),0.21,fB-0.9-0.6);
       const ct=rS-(chaise?sEnd*0.3:0);if(rnd()<0.5){const[x,z]=T.pos(ct,(0.45+fB-0.9)/2+0.05);cyl(0.38,0.36,wood,x,0.18,z)}else T.box(1.0,0.34,0.55,wood,ct,0.17,(0.45+fB-0.9)/2+0.05);
@@ -834,8 +835,8 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
         const rz=sW*(T.span/2-0.45),c2=pick(LIN);T.box(0.72,0.32,1.75,c2,rz,0.16,0.55+0.88);T.box(0.72,0.36,0.42,c2,rz,0.5,0.55+1.55);T.box(0.62,0.1,0.5,pick(ACC),rz,0.37,0.55+1.2);
         const[lx,lz]=T.pos(rz-sW*0.05,0.55+1.95+0.25);cyl(0.03,1.5,DARK,lx,0.75,lz);cyl(0.18,0.2,0xF3F1EC,lx,1.55,lz)}
       else if(rnd()<0.7){const ac=pick(ACC),ra=(sW||1)*(T.span/2-0.45);T.box(0.75,0.42,0.75,ac,ra,0.21,1.1);T.box(0.14,0.4,0.75,ac,ra+(sW||1)*0.3,0.6,1.1)}
-      const fd=fB+(T.dep-fB)/2+0.05,[dx,dz]=T.pos(sK*0.25,fd),dt=furniture('dining');dt.position.set(dx,0,dz);dt.rotation.y=T.rot;dt.children.forEach(m=>m.userData.mebel=1);g.add(dt);
-      {const[px,pz]=(PL.open||[]).some(q=>q[0]==='v'&&Math.abs(q[1]-v0)<0.03)?T.pos((sW||1)*(T.span/2-0.3),T.dep-0.3):T.pos(-(sW||1)*(T.span/2-0.25),0.25);plant(px,pz,1.2)}}
+      const [dx,dz]=T.pos(sW&&tvE==='za'&&B.twin?sW*0.28:sK*0.25,fd),dt=furniture('dining');dt.position.set(dx,0,dz);dt.rotation.y=T.rot;dt.userData.jadalnia=1;dt.children.forEach(m=>m.userData.mebel=1);g.add(dt);
+      {const rog=(PL.open||[]).some(q=>q[0]==='v'&&Math.abs(q[1]-v0)<0.03),[px,pz]=rog?T.pos((sW||1)*(T.span/2-0.25),T.dep-0.25):T.pos(-(sW||1)*(T.span/2-0.25),0.25);plant(px,pz,rog?0.8:1.2)}}
     else if(n==='Kuchnia'){const fr=pick([WHITE,0xD9D6CE,0x6F7A6B,0x4F5B66,0xC9A97F]),top=pick([0xE9E8E3,0x2A2C29,0xB9B7B0]);
       /* zabudowa na ścianie naprzeciw otwarcia na salon; stół jest w jadalni, więc w kuchni go nie ma */
       const kE=Object.keys(OPEN)[0],cE=kE?OPP[kE]:(w>=d?'za':'xa'),K=F(cE);
