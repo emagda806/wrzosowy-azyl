@@ -25,7 +25,12 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Tarasy z tej samej kostki co podjazdy.
 - Oświetlenie LED: pod skosami dachu i w górnej belce ramy przy tarasie, świeci w dół o zmroku.
 - Piesi: 6 idących (było 8), ruch prawostronny, każdy na swojej ścieżce i w jednym tempie; `tools/sprawdz.js` pilnuje, żeby w siebie nie wchodzili. Stojący są przy ogrodzeniu, nie przed bramami.
+<<<<<<< HEAD
 - Domy 5 i 7: brama przesuwna 5 m w osi garażu, furtka w osi drzwi, między nimi ok. 1,3 m ogrodzenia panelowego; kostka tej samej szerokości przed bramą i za nią. Kostka także za kawałkiem ogrodzenia między bramą a furtką (potwierdzone przez inwestora). Do potwierdzenia: 1,3 m ogrodzenia między nimi i furtka 90 cm w świetle.
+=======
+- Pory roku, krok 1: liście, trawa i wrzosy zmieniają się z datą (marzec: młode listki, wrzesień: wszystkie liściaste kolorowe i liście na trawie, grudzień: gołe gałęzie), lato bez zmian. Godziny słońca liczone jak dotąd, z liśćmi. Krok 2: śnieg od połowy grudnia do połowy lutego na trawie, polu, dachach, iglakach i śmietnikach; droga, podjazdy, tarasy i panele czyste (przyjęte bez potwierdzenia). Krok 3: zimą kurtki, czapki i szaliki, ludzi nie ma na tarasach; od 6 grudnia do 6 stycznia lampki na dachach od ulicy i choinka w ogrodzie domu 5.
+- Domy 5 i 7: brama przesuwna 5 m w osi garażu, furtka w osi drzwi, między nimi ok. 1,3 m ogrodzenia panelowego; kostka tej samej szerokości przed bramą i za nią. Inwestor ma jeszcze potwierdzić dokładne wymiary i osie.
+>>>>>>> pory-roku
 - Wjazdy płaskie, bez schodka w bramie: podjazd, droga i zieleń na jednym poziomie z działkami; bramy 4 cm nad kostką (przyjęte bez potwierdzenia).
 - Na telefonie etykiety nad domami i w rogu makiety mówią słowem „sprzedany” / „rezerwacja”, 2A i 2B mają jedną wspólną. Na komputerze zostaje kropka i legenda.
 - Brama 3A: dwa auta na zmianę. Granatowe wyjeżdża kilkanaście sekund po uruchomieniu, na jego miejsce wjeżdża czerwone sportowe; zamiana mniej więcej co minutę i tak w kółko. Skrzydła otwierają się na zewnątrz, auta czekają na lukę w ruchu, a piesi stają przed bramą. Pozostałe bramy są zamknięte.
