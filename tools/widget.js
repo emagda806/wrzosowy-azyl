@@ -33,6 +33,8 @@ body.widget{padding:0!important;background:transparent}
 /* ustawienia z adresu (?dom=3A&widok=ogrod...); nieznane wartości są pomijane */
 const USTAW=(()=>{const q=new URLSearchParams(location.search),z=(k,rx)=>{const v=q.get(k)||'';return rx.test(v)?v:''},hex=/^#[0-9a-f]{6}$/i;
   return{dom:z('dom',/^([1-46][AB]|5|7)$/i).toUpperCase(),widok:z('widok',/^(ulica|ogrod|gora)$/),miesiac:z('miesiac',/^(mar|cze|wrz|gru|dzis)$/),godzina:z('godzina',/^\\d{1,2}(\\.\\d+)?$/),start:z('start',/^(auto|klik)$/),przyciski:z('przyciski',/^nie$/),linki:z('linki',/^tu$/),kolor:z('kolor',hex),tlo:z('tlo',hex)}})();window.USTAW=USTAW;
+/* bez ustawienia: na komputerze sama, także w węższej kolumnie, na telefonie po stuknięciu */
+if(!USTAW.start)USTAW.start=matchMedia('(min-width:761px) and (pointer:fine)').matches?'auto':'klik';
 {const s=document.documentElement;if(USTAW.kolor)s.style.setProperty('--c-wrzos',USTAW.kolor);if(USTAW.tlo)s.style.setProperty('--c-papier',USTAW.tlo);if(USTAW.przyciski)s.classList.add('bez-przyciskow')}
 </script>
 </head>
