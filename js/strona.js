@@ -41,8 +41,8 @@ const P=[
 ['207/13',7,['Dom 7'],[[22.4429526,51.2373874],[22.4429744,51.2370704],[22.4433980,51.2370819],[22.4433766,51.2373934]]]];
 const fmtPLN=v=>v.toLocaleString('pl-PL').replace(/\s/g,'\u00A0')+'\u00A0zł',SITE='https://rspinwestycje.pl/inwestycje/wrzosowy-azyl/',slug=id=>(id.startsWith('Dom')?'':'lokal-')+id.toLowerCase().replace(' ','-'); /* format linków jak na stronie: ?dom=lokal-1a */
 const LAT=51.2372,LON=22.4419,LAT0=51.23720,LON0=22.44192,NORTH_SETBACK=8.5,
-  /* odległość ściany północnej od tylnej granicy działki, per budynek, wg planu osiedla na stronie (SVG, podziałka 20 m) */
-  SETB={1:9.2,2:9.7,3:8.9,4:8.75,5:7.2,6:8.2,7:6.7},EAST_GAP=6.9;
+  /* odległość ściany północnej od tylnej granicy działki, per budynek, wg planu osiedla na stronie (SVG, podziałka 20 m); budynek 1: 8,12 m wg projektu zagospodarowania dz. 207/7 */
+  SETB={1:8.12,2:9.7,3:8.9,4:8.75,5:7.2,6:8.2,7:6.7},EAST_GAP=6.9;
 const toXN=([lo,la])=>[(lo-LON0)*69760,(la-LAT0)*111250];
 let sel='1A',fs='all',ft='all',cmode='trawnik';
 const f1=x=>x.toLocaleString('pl-PL',{maximumFractionDigits:1});

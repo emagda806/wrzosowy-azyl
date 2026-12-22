@@ -110,21 +110,32 @@ let ROAD;
 { /* od ogrodzenia: 2,5 m zieleni, 5 m drogi, 0,5 m wrzosów (wymiary od inwestora) */
   const ZIEL=2.5,JEZD=5,WRZ=0.5,OS=ZIEL+JEZD/2,TRAWA=MS(0xA9B98C);
   const a=Math.atan2(SE1[1]-SW0[1],SE1[0]-SW0[0]),L=Math.hypot(SE1[0]-SW0[0],SE1[1]-SW0[1]),mx=(SW0[0]+SE1[0])/2,mn=(SW0[1]+SE1[1])/2;
-  ROAD={a,L,mx,mn,os:OS,ziel:ZIEL};const put=(o,off)=>{o.position.set(mx+Math.sin(a)*off,o.position.y,-(mn-Math.cos(a)*off));o.rotation.y=a;scene.add(o)};
+  /* droga zaczyna się 5,4 m od granicy działki 1A: w tym miejscu, w pasie drogi, stoi stacja transformatorowa (projekt zagospodarowania dz. 207/7) */
+  const POCZ=5.4;ROAD={a,L,mx,mn,os:OS,ziel:ZIEL,pocz:POCZ};const put=(o,off)=>{o.position.set(mx+Math.sin(a)*off,o.position.y,-(mn-Math.cos(a)*off));o.rotation.y=a;scene.add(o)};
   /* dz. 206/4 – droga wewnętrzna z kostki, pas 8,8 m (ULDK) */
-  const road=BX(L+6,0.14,JEZD,MS(0xCFCCC4),false);road.position.y=0.07;put(road,OS);
+  {const g=new THREE.Group(),road=BX(L+3-POCZ,0.14,JEZD,MS(0xCFCCC4),false);road.position.set((3+POCZ)/2,0.07,0);g.add(road);put(g,OS)}
   /* za Domem 7 droga idzie dalej (kolejnych 7 działek, celowo niepokazanych na makiecie) */
   ROAD.dalej=210;{const D=ROAD.dalej,g=new THREE.Group(),r2=BX(D,0.14,JEZD,MS(0xCFCCC4),false),v2=BX(D,0.1,ZIEL,TRAWA,false);r2.position.set(L/2+3+D/2,0.07,0);v2.position.set(L/2+D/2,0.05,ZIEL/2-OS);g.add(r2,v2);put(g,OS)}
   const verge=BX(L,0.1,ZIEL,TRAWA,false);verge.position.y=0.05;put(verge,ZIEL/2);
   /* jasny krawężnik między zielenią a drogą, jak na zdjęciu z budowy */
-  {const D=L+3+ROAD.dalej,g=new THREE.Group(),k=BX(D,0.155,0.12,MS(0xDEDAD0),false);k.position.set((3+ROAD.dalej)/2,0.0775,0);g.add(k);put(g,ZIEL-0.06)}
-  const lav=BX(L,0.12,WRZ,MS(0x7E8A72),false);lav.position.y=0.06;put(lav,ZIEL+JEZD+WRZ/2);
+  {const D=L+3+ROAD.dalej-POCZ,g=new THREE.Group(),k=BX(D,0.155,0.12,MS(0xDEDAD0),false);k.position.set((3+ROAD.dalej+POCZ)/2,0.0775,0);g.add(k);put(g,ZIEL-0.06)}
+  {const g=new THREE.Group(),lav=BX(L-POCZ,0.12,WRZ,MS(0x7E8A72),false);lav.position.set(POCZ/2,0.06,0);g.add(lav);put(g,ZIEL+JEZD+WRZ/2)}
+  /* stacja transformatorowa przy rogu działki 1A: jasne ściany, płaski ciemny dach (zdjęcie), miejsce i wymiary z projektu; drzwi od strony drogi przyjęte */
+  {const g=new THREE.Group(),t=new THREE.Group(),OD=3.16,G=5.6,W=2.66,D=3.66,cx=2.33,b=(w,h,d,c,x,y,z,cast=true)=>{const o=BX(w,h,d,MS(c),cast);o.position.set(x,y,z);t.add(o);return o};
+   /* wymiary z projektu: plac 5,4 × 5,6 m od 3,16 m za ogrodzeniem, stacja 2,66 × 3,66 m, 1 m od granicy sąsiada; opaska i dojście z drogi, obrzeże z trzech stron */
+   b(POCZ,0.1,G,0xC3C0B8,POCZ/2,0.05,0,false);b(POCZ-cx-W/2,0.02,D,0xA9A79F,(POCZ+cx+W/2)/2,0.11,0,false);
+   b(0.12,0.2,G,0xDEDAD0,0.06,0.1,0,false);[-1,1].forEach(q=>b(POCZ,0.2,0.12,0xDEDAD0,POCZ/2,0.1,q*(G/2-0.06),false));
+   b(W+0.02,0.22,D+0.02,0x9A9B98,cx,0.21,0);b(W,2.3,D,0xEDEBE5,cx,1.45,0);b(W+0.24,0.16,D+0.24,0x3F4347,cx,2.68,0);b(W+0.1,0.05,D+0.1,0x54585C,cx,2.78,0);
+   const f=cx+W/2;[[-0.85,1.15],[0.75,1.5]].forEach(([z,w])=>{b(0.04,2.05,w,0x6A6E71,f+0.01,1.34,z);b(0.02,2.05,0.02,0x3F4347,f+0.035,1.34,z);for(let i=0;i<7;i++)b(0.03,0.03,w-0.24,0x4A4E51,f+0.035,0.52+i*0.07,z,false);b(0.05,0.2,0.05,0x24272A,f+0.05,1.4,z+0.1,false)});
+   const sh=new THREE.Shape();sh.moveTo(-0.16,-0.1);sh.lineTo(0.16,-0.1);sh.lineTo(0,0.19);const zn=new THREE.Mesh(new THREE.ShapeGeometry(sh),MS(0xF2C200));zn.rotation.y=Math.PI/2;zn.position.set(f+0.04,1.95,-0.57);t.add(zn);
+   {const v=BX(POCZ,0.1,OD-ZIEL,TRAWA,false);v.position.set(POCZ/2,0.05,-(G+OD-ZIEL)/2);t.add(v)}
+   t.position.x=-L/2;g.add(t);put(g,OD+G/2);ROAD.trafo=t}
   /* za lawendą samo pole: bez drugiej drogi i bez latarni */
 [[-60,0.8,0x2A2C29,1.78],[-58.8,1.2,0x6D4C6A,1.66],[-10,-1.2,0x62655F,1.72],[34,0.9,0x8B978A,1.7],[35,1.3,0xB9A27E,1.12],[70,-1,0x4E5A66,1.8]].forEach(([s,o,c,h])=>{const g=new THREE.Group(),pp=person(h,c);pp.position.x=s;g.add(pp);g.position.y=0.1;put(g,ZIEL-0.75+o*0.3)});
   /* pas wrzosów: drobne kępki w 2 rzędach, z rozrzutem i kilkoma odcieniami (fiolet, róż, zieleń liści) */
-  const lg=new THREE.Group(),step=0.19,rows=2,cnt=Math.floor(L/step)*rows,lm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshLambertMaterial({flatShading:true}),cnt),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),col=new THREE.Color();
+  const lg=new THREE.Group(),step=0.19,rows=2,cnt=Math.floor((L-POCZ)/step)*rows,lm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshLambertMaterial({flatShading:true}),cnt),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),col=new THREE.Color();
   let sd=12345;const rn=()=>(sd=sd*16807%2147483647)/2147483647,HC=[0x9C7FB0,0xB58DB8,0x8A6E9E,0xC39BC0,0xA486B4,0x7F8C6E];
-  for(let i=0;i<cnt;i++){const r=i%rows,k=(i/rows)|0,rad=0.1+rn()*0.05;v3.set(-L/2+k*step+(r%2)*step/2+(rn()-.5)*0.12,0.12+rad*0.55,-0.11+r*0.22+(rn()-.5)*0.06);
+  for(let i=0;i<cnt;i++){const r=i%rows,k=(i/rows)|0,rad=0.1+rn()*0.05;v3.set(-L/2+POCZ+k*step+(r%2)*step/2+(rn()-.5)*0.12,0.12+rad*0.55,-0.11+r*0.22+(rn()-.5)*0.06);
     s3.set(rad*(1+rn()*0.4),rad*0.75,rad*(1+rn()*0.4));q4.setFromAxisAngle(new THREE.Vector3(0,1,0),rn()*6.28);m4.compose(v3,q4,s3);lm.setMatrixAt(i,m4);lm.setColorAt(i,col.setHex(HC[(rn()*HC.length)|0]))}
   lm.instanceColor.needsUpdate=true;lm.castShadow=true;lg.add(lm);put(lg,ZIEL+JEZD+WRZ/2)}
 /* drzewa i krzewy: pień z gałęziami i korona z kępek liści; wszystkie rysowane naraz (instancje), żeby telefon nadążał */
@@ -198,7 +209,7 @@ const MOV=[];
 function onRoad(o,s,off){const{a,mx,mn}=ROAD;o.position.x=mx+Math.sin(a)*off+s*Math.cos(a);o.position.z=-(mn-Math.cos(a)*off)-s*Math.sin(a)}
 /* auta jeżdżą drogą wewnętrzną z kostki (5 m, jak na planie osiedla na stronie), piesi idą poboczem */
 /* przy 1A droga się kończy i auta zawracają; z drugiej strony przyjeżdżają drogą zza Domu 7. Ruch prawostronny, równe odstępy, piesi zostają przy osiedlu */
-const ZAW=1.1,LIMZ=-(ROAD.L/2-0.6),LIMW=ROAD.L/2+ROAD.dalej-0.6,LIMP=ROAD.L/2-1;
+const ZAW=1.1,LIMZ=-(ROAD.L/2-ROAD.pocz-3.6),LIMW=ROAD.L/2+ROAD.dalej-0.6,LIMP=ROAD.L/2-1;
 [0,1,3].forEach((c,i)=>{const D=LIMW-LIMZ,f=(i/3+0.12)*2*D,dir=f<D?1:-1,o=car(CARC[c]);scene.add(o);MOV.push({o,s:dir>0?LIMZ+f:LIMW-(f-D),off:ROAD.os+dir*ZAW,dir,v:6.5,t:-1,kind:'car'})});
 [[-40,0.3,1,1.25,0xC4553F,1.66],[-38.9,0.75,1,1.25,0x2F4A6B,1.8],[25,0.5,-1,1.35,0xD9B44A,1.72],[80,0.3,-1,1.1,0x4F7F6A,1.15],[81,0.75,-1,1.1,0xB86B8A,1.68],[-90,0.5,1,1.3,0x6B8CA6,1.74],[70,0.4,-1,1.2,0xE9E8E3,1.7],[-75,0.6,1,1.4,0x8E2F2A,1.62]].forEach(([s,off,dir,v,c,h])=>{const o=person(h,c);scene.add(o);MOV.push({o,s,off:off+ROAD.ziel-1.1,dir,v,kind:'walk',ph:s})});
 function animStep(dt){for(const m of MOV){
@@ -281,7 +292,7 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
      put2(furniture('lounger'),sd*(B.w/2+1.25),-1.5+j*0.3,0);
      if((k+j)%3===0)put2(person(1.7,PEOPLE[(k*2+j)%6],true),sd*hw/2-(din?0.9:1.47),fz+(din?0:0.65),Math.PI);
      if((k+j)%3===1){put2(person(1.75,PEOPLE[(k+j+2)%6]),sd*(hw/2+2.4),tz-2.6);put2(person(1.15,PEOPLE[(k+4)%6]),sd*(hw/2+1.2),tz-5.5)}
-     if((k+j)%4===2)put2(person(1.68,PEOPLE[(k+1)%6]),sd*(B.w/2+1.0),zf+0.2)});
+     if((k+j)%4===2)put2(person(1.68,PEOPLE[(k+1)%6]),sd*(B.w/2+1.3),zf+1.7)});
    else{const tz=B.zn-1.25;put2(furniture('lounge'),-1.5,loz,Math.PI);put2(furniture('dining'),-B.w/2-1.6,-1.2,Math.PI/2);put2(furniture('planter'),B.w/2-1.05,B.zn-0.55);
      put2(person(1.72,PEOPLE[k%6],true),-2.97,loz+0.65,Math.PI);put2(person(1.66,PEOPLE[(k+3)%6]),3,tz-4.5)}
    const tw=(lxx,lz,s)=>{const v=grp.localToWorld(new THREE.Vector3(lxx,0,lz));tree(v.x,v.z,s)};
@@ -580,7 +591,7 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),t2=o.
   const lb=bx.clone().applyMatrix4(inv),dz=zc-t2.position.z,L0=t2.geometry.parameters.depth,W0=t2.geometry.parameters.width,sx0=Math.sign(t2.position.x)||-1,xin=t2.position.x-sx0*W0/2;
   grp.children.forEach(c=>{if(c.userData.deco&&c.position.x>=lb.min.x&&c.position.x<=lb.max.x&&c.position.z>=lb.min.z&&c.position.z<=lb.max.z)c.position.z+=dz});
   t2.position.x=xin+sx0*TS[2]/2;t2.scale.x=TS[2]/W0;t2.position.z=zc;t2.scale.z=L/L0});
-/* pompy ciepła (wg zdjęcia inwestora): przy bocznej ścianie, między ramą tarasu a przednim narożnikiem; w domach jednorodzinnych od strony pom. technicznego */
+/* pompy ciepła (wg zdjęcia inwestora): przy bocznej ścianie, tuż przy przednim narożniku, jak w projekcie dz. 207/7; w domach jednorodzinnych od strony pom. technicznego */
 {const PC=MS(0xC9CDCF),PD=MS(0x1E2124),PB=MS(0xB9BBB8),PS=MS(0x8E9396),
   /* wygląd wg zdjęcia: okrągła kratka z promieni i pierścieni, jasny środek; żwir z obrzeżem */
   rys=(n,f)=>{const c=document.createElement('canvas');c.width=c.height=n;f(c.getContext('2d'),n);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t},
@@ -594,14 +605,14 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),t2=o.
     m.forEach((L,mt)=>{const g=new THREE.BufferGeometry();[['position',3],['normal',3],['uv',2]].forEach(([n,k])=>{const a=[];L.forEach(q=>{for(const v of q.attributes[n].array)a.push(v)});g.setAttribute(n,new THREE.Float32BufferAttribute(a,k))});p.add(mesh(g,mt,mt===PC||mt===PD))})},
   bx=(a,b,c)=>new THREE.BoxGeometry(a,b,c),G={sk:bx(0.4,0.82,1.12),gora:bx(0.44,0.035,1.16),ram:bx(0.02,0.76,0.74),kr:new THREE.CircleGeometry(0.35,40),lam:bx(0.012,0.014,0.26),bok:bx(0.3,0.02,0.012),noga:bx(0.5,0.24,0.16),pl:bx(0.62,0.05,0.24),zw:new THREE.PlaneGeometry(1.05,1.75),ob1:bx(0.06,0.12,1.87),ob2:bx(1.11,0.12,0.06)};
 Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),h=o.house;if(!PL||!h||!B.por)return;
-  const q=B.twin?o.sd:-1,w=B.twin?B.w/2:B.w,zp=B.zn+B.por[1]*B.len/PL.D,p=new THREE.Group(),d=(g,m,x,y,z,cast=true)=>{const c=mesh(g,m,cast);c.position.set(q*x,y,q*z);p.add(c);return c};
+  const q=B.twin?o.sd:-1,w=B.twin?B.w/2:B.w,p=new THREE.Group(),d=(g,m,x,y,z,cast=true)=>{const c=mesh(g,m,cast);c.position.set(q*x,y,q*z);p.add(c);return c};
   /* x od ściany na zewnątrz, z w lewo, gdy patrzy się na pompę */
   d(G.zw,zwir,0.525,0.07,0,false).rotation.x=-Math.PI/2;d(G.ob1,PB,1.08,0.04,0,false);[-0.905,0.905].forEach(z=>d(G.ob2,PB,0.555,0.04,z,false));
   [-0.36,0.36].forEach(z=>{d(G.pl,PB,0.5,0.09,z,false);d(G.noga,PD,0.5,0.23,z)});
   d(G.sk,PC,0.5,0.76,0);d(G.gora,PS,0.5,1.185,0);d(G.ram,PC,0.71,0.76,0.16,false);d(G.kr,krata,0.7225,0.76,0.16,false).rotation.y=q*Math.PI/2;
   for(let i=0;i<7;i++)d(G.lam,PS,0.704,0.62+i*0.05,-0.39,false);d(G.lam,PD,0.704,1.08,-0.39,false);
   [-1,1].forEach(e=>{for(let i=0;i<10;i++)d(G.bok,PD,0.5,0.45+i*0.065,e*0.563,false)});
-  scal(p);p.position.set(h.position.x+q*w/2,0,B.twin?(zp+B.zs)/2:6);p.userData.deco=1;p.userData.pompa=id;h.parent.add(p)})}
+  scal(p);p.position.set(h.position.x+q*w/2,0,B.twin?B.zs-0.1:6);p.userData.deco=1;p.userData.pompa=id;h.parent.add(p)})}
 /* tarasy z tej samej kostki co podjazdy, w tej samej skali */
 Object.values(units).forEach(o=>(o.terr||[]).forEach(([,m])=>{const g=m.geometry.parameters,uv=m.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*g.width*m.scale.x/2.4,uv.getY(i)*g.depth*m.scale.z/2.4)}));
 const FLOOR={l:0xDCC29A,s:0xE6D3B2,h:0xE6E2D9,w:0xDDE3E3,t:0xD6D4CD};
