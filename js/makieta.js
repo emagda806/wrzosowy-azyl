@@ -359,7 +359,7 @@ function przesun(dx){cancelAnimationFrame(camAnim);osX.setFromMatrixColumn(cam.m
   const nx=Math.min(Math.max(XMAX,x),Math.max(Math.min(XMIN,x),x-dx*m*k));ctl.target.x=nx;cam.position.x+=nx-x}
 {const el=ren.domElement,tp=new Map(),sph=new THREE.Spherical(),off=new THREE.Vector3();let mx=null,bylo=0;
  /* komputer: przy pierwszym przeciągnięciu podpowiedź, jak obracać */
- const podp=()=>{if(bylo||MOB.matches)return;bylo=1;mobTip('Obracanie: przyciski w rogu, prawy przycisk myszy albo dwa palce w bok na gładziku')};
+ const podp=()=>{if(bylo||MOB.matches)return;bylo=1;mobTip('Obracanie: przyciski w lewym rogu lub dwa palce w bok na gładziku')};
  const obroc=(dTheta,scale=1,dPhi=0)=>{cancelAnimationFrame(camAnim);off.copy(cam.position).sub(ctl.target);sph.setFromVector3(off);sph.theta-=dTheta;sph.phi=Math.min(Math.max(ctl.maxPolarAngle,sph.phi),Math.max(0.02,sph.phi-dPhi));
    sph.radius=Math.min(ctl.maxDistance,Math.max(intOn?6:ctl.minDistance,sph.radius*scale));off.setFromSpherical(sph);cam.position.copy(ctl.target).add(off);cam.lookAt(ctl.target)};
  /* dotyk obsługujemy tutaj, mysz częściowo zostaje w OrbitControls */
@@ -379,9 +379,9 @@ function przesun(dx){cancelAnimationFrame(camAnim);osX.setFromMatrixColumn(cam.m
  ['gesturestart','gesturechange'].forEach(n=>el.addEventListener(n,e=>e.preventDefault()));
  /* gładzik: dwa palce w bok obracają, w pionie przybliżają jak dotąd */
  wrap.addEventListener('wheel',e=>{if(walking||!ctl.enabled||e.target!==el||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();e.stopPropagation();obroc(-e.deltaX*0.003)},{capture:true,passive:false});
- document.getElementById('orbitHint').textContent='Przeciągnij: przesuwanie · prawy przycisk myszy albo dwa palce w bok na gładziku: obracanie';
+ document.getElementById('orbitHint').textContent='Przeciągnij: przesuwanie · prawy przycisk myszy: obracanie';
  /* przyciski: przytrzymanie działa płynnie, klawiatura (Enter, spacja) robi jeden krok */
- {const KR={l:[-1,1],p:[1,1],b:[0,0.6],d:[0,1.7]};let kr=null,t0=0;
+ {const KR={l:[1,1],p:[-1,1],b:[0,0.6],d:[0,1.7]};let kr=null,t0=0;
   const ruch=(k,s)=>{bylo=1;obroc(KR[k][0]*0.9*s,Math.pow(KR[k][1],s))},stop=()=>{cancelAnimationFrame(kr);kr=null};
   document.querySelectorAll('#obrot [data-ob]').forEach(b=>{const k=b.dataset.ob;
    b.addEventListener('pointerdown',e=>{if(e.button)return;stop();b.setPointerCapture(e.pointerId);ruch(k,0.12);t0=performance.now();kr=requestAnimationFrame(function krok(t){ruch(k,Math.min(0.1,Math.max(0,t-t0)/1000));t0=t;kr=requestAnimationFrame(krok)})});
