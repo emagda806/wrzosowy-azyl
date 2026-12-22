@@ -349,7 +349,7 @@ ren.domElement.addEventListener('dblclick',()=>{if(sel&&!walking)setInterior(tru
  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('is-full'))fb.click()})}
 /* telefon: poza pełnym ekranem makieta nie łapie przewijania (palec przewija stronę, stuknięcie wybiera dom); obracanie na pełnym ekranie */
 const MOB=matchMedia('(max-width:760px), (max-height:500px) and (max-width:1000px)');
-function syncTouch(){const lock=MOB.matches&&!document.body.classList.contains('is-full')&&!walking;ctl.enabled=!lock;ren.domElement.style.touchAction=lock?'pan-y':'none';wrap.classList.toggle('is-locked',lock)}
+function syncTouch(){const lock=MOB.matches&&!document.body.classList.contains('is-full')&&!walking;ctl.enabled=!lock;ren.domElement.style.touchAction=lock?'pan-y':'none';wrap.classList.toggle('is-locked',lock);document.getElementById('obrot').classList.toggle('on',!MOB.matches&&!walking)}
 /* sterowanie jak w mapach. Osiedle: jeden palec lub mysz przesuwa wzdłuż ulicy; dwa palce, prawy przycisk albo Shift obracają.
    We wnętrzu jeden palec lub mysz obraca. Poza pełnym ekranem na telefonie palec w pionie przewija stronę. */
 const przesuwa=()=>!intOn&&!walking;
@@ -357,7 +357,9 @@ const XS=Object.values(units).map(o=>o.house.getWorldPosition(new THREE.Vector3(
 function przesun(dx){cancelAnimationFrame(camAnim);osX.setFromMatrixColumn(cam.matrixWorld,0);
   const m=2*cam.position.distanceTo(ctl.target)*Math.tan(cam.fov*Math.PI/360)/H(),k=(osX.x<0?-1:1)/Math.max(0.5,Math.abs(osX.x)),x=ctl.target.x;
   const nx=Math.min(Math.max(XMAX,x),Math.max(Math.min(XMIN,x),x-dx*m*k));ctl.target.x=nx;cam.position.x+=nx-x}
-{const el=ren.domElement,tp=new Map(),sph=new THREE.Spherical(),off=new THREE.Vector3();let mx=null;
+{const el=ren.domElement,tp=new Map(),sph=new THREE.Spherical(),off=new THREE.Vector3();let mx=null,bylo=0;
+ /* komputer: przy pierwszym przeciągnięciu podpowiedź, jak obracać */
+ const podp=()=>{if(bylo||MOB.matches)return;bylo=1;mobTip('Obracanie: przyciski w rogu, prawy przycisk myszy albo dwa palce w bok na gładziku')};
  const obroc=(dTheta,scale=1,dPhi=0)=>{cancelAnimationFrame(camAnim);off.copy(cam.position).sub(ctl.target);sph.setFromVector3(off);sph.theta-=dTheta;sph.phi=Math.min(Math.max(ctl.maxPolarAngle,sph.phi),Math.max(0.02,sph.phi-dPhi));
    sph.radius=Math.min(ctl.maxDistance,Math.max(intOn?6:ctl.minDistance,sph.radius*scale));off.setFromSpherical(sph);cam.position.copy(ctl.target).add(off);cam.lookAt(ctl.target)};
  /* dotyk obsługujemy tutaj, mysz częściowo zostaje w OrbitControls */
@@ -366,7 +368,7 @@ function przesun(dx){cancelAnimationFrame(camAnim);osX.setFromMatrixColumn(cam.m
  el.addEventListener('pointerdown',e=>{if(walking)return;if(e.pointerType==='touch')tp.set(e.pointerId,[e.clientX,e.clientY]);
    else if(ctl.enabled&&!e.button&&ctl.mouseButtons.LEFT===-1){mx=e.clientX;el.setPointerCapture(e.pointerId)}});
  el.addEventListener('pointermove',e=>{if(walking)return;
-   if(e.pointerType!=='touch'){if(mx!==null){const d=e.clientX-mx;mx=e.clientX;if(d&&przesuwa())przesun(d)}return}
+   if(e.pointerType!=='touch'){if(mx!==null){const d=e.clientX-mx;mx=e.clientX;if(d&&przesuwa()){przesun(d);podp()}}return}
    if(!tp.has(e.pointerId))return;const p=tp.get(e.pointerId),q=[e.clientX,e.clientY],dx=q[0]-p[0],dy=q[1]-p[1];tp.set(e.pointerId,q);
    if(tp.size===1){if(przesuwa()){if(dx)przesun(dx)}else obroc(dx*0.009,1,ctl.enabled?dy*0.006:0)}
    else if(tp.size===2){down=null;const o=[...tp.entries()].find(([k])=>k!==e.pointerId)[1],a=[p[0]-o[0],p[1]-o[1]],b=[q[0]-o[0],q[1]-o[1]],d0=Math.hypot(...a),d1=Math.hypot(...b);if(d0<1||d1<1)return;
@@ -377,7 +379,14 @@ function przesun(dx){cancelAnimationFrame(camAnim);osX.setFromMatrixColumn(cam.m
  ['gesturestart','gesturechange'].forEach(n=>el.addEventListener(n,e=>e.preventDefault()));
  /* gładzik: dwa palce w bok obracają, w pionie przybliżają jak dotąd */
  wrap.addEventListener('wheel',e=>{if(walking||!ctl.enabled||e.target!==el||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();e.stopPropagation();obroc(-e.deltaX*0.003)},{capture:true,passive:false});
- document.getElementById('orbitHint').textContent='Przeciągnij: przesuwanie · prawy przycisk myszy: obracanie';
+ document.getElementById('orbitHint').textContent='Przeciągnij: przesuwanie · prawy przycisk myszy albo dwa palce w bok na gładziku: obracanie';
+ /* przyciski: przytrzymanie działa płynnie, klawiatura (Enter, spacja) robi jeden krok */
+ {const KR={l:[-1,1],p:[1,1],b:[0,0.6],d:[0,1.7]};let kr=null,t0=0;
+  const ruch=(k,s)=>{bylo=1;obroc(KR[k][0]*0.9*s,Math.pow(KR[k][1],s))},stop=()=>{cancelAnimationFrame(kr);kr=null};
+  document.querySelectorAll('#obrot [data-ob]').forEach(b=>{const k=b.dataset.ob;
+   b.addEventListener('pointerdown',e=>{if(e.button)return;stop();b.setPointerCapture(e.pointerId);ruch(k,0.12);t0=performance.now();kr=requestAnimationFrame(function krok(t){ruch(k,Math.min(0.1,Math.max(0,t-t0)/1000));t0=t;kr=requestAnimationFrame(krok)})});
+   ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,stop));
+   b.addEventListener('click',e=>{if(!e.detail)ruch(k,0.3)})});addEventListener('blur',stop)}
  if(MOB.matches)setTimeout(()=>mobTip('Jeden palec przesuwa, dwa palce obracają'),900)}
 /* pasek opcji na telefonie: wygaszenie krawędzi + jednorazowe „pokazanie”, że się przesuwa */
 {const tb=document.querySelector('.toolbar'),upd=()=>{const max=tb.scrollWidth-tb.clientWidth;tb.classList.toggle('mid',tb.scrollLeft>4&&tb.scrollLeft<max-4);tb.classList.toggle('end',max>4&&tb.scrollLeft>=max-4)};

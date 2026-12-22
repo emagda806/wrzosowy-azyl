@@ -316,6 +316,15 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
 /* pasek widoku: gdzie jestem i jak wyjść (wnętrze, poddasze, spacer) */
 .viewbar{position:absolute;z-index:7;left:50%;top:16px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(27,29,27,.9);color:#F7F7F4;padding:5px 5px 5px 14px;border-radius:99px;font:400 13px var(--f-body);white-space:nowrap;box-shadow:0 6px 20px rgba(27,29,27,.18)}
 .viewbar[hidden]{display:none}
+/* komputer: przyciski obracania i przybliżania; na telefonie wystarczą palce */
+.obrot{position:absolute;z-index:6;left:16px;bottom:86px;display:none;align-items:center;gap:2px;background:rgba(247,247,244,.95);border:1px solid var(--c-linia,#D5D6CF);border-radius:99px;padding:4px;color:var(--c-grafit);box-shadow:0 4px 14px rgba(27,29,27,.12)}
+.obrot button{all:unset;box-sizing:border-box;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;touch-action:none}
+.obrot button:hover{background:#E3E5DD}.obrot button:active{background:var(--c-grafit);color:#F7F7F4}.obrot button:focus-visible{outline:2px solid var(--c-grafit);outline-offset:1px}
+.obrot__t{font:500 13px var(--f-body);padding:0 2px}.obrot__s{width:1px;height:20px;background:#C9CBC3;margin:0 4px}
+.obrot.on{display:flex}
+.tip{position:absolute;z-index:6;left:50%;bottom:92px;transform:translateX(-50%);font:400 13px var(--f-body);background:rgba(27,29,27,.9);color:#F7F7F4;padding:8px 14px;border-radius:99px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
+.tip.on{opacity:1}
+@media (min-width:761px) and (max-width:1120px){.tip{bottom:146px}}
 .viewbar .vb-t{margin-right:4px}.viewbar .vb-k{font:400 11px var(--f-mono);letter-spacing:.06em;color:#A7AAA2;margin-right:6px}
 .viewbar button{all:unset;box-sizing:border-box;cursor:pointer;font:500 13px var(--f-body);padding:6px 12px;border-radius:99px;color:#F7F7F4;display:inline-flex;align-items:center;gap:6px}
 .viewbar button:hover{background:#3A3D39}.viewbar button.on{background:#F7F7F4;color:var(--c-grafit)}
@@ -502,6 +511,14 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
       <div class="ov" id="legend" style="left:16px;top:58px"></div>
       <div id="info" class="tag"></div>
 
+      <div class="obrot" id="obrot" role="group" aria-label="Obracanie i przybliżanie makiety">
+        <button type="button" data-ob="l" aria-label="Obróć w lewo" title="Obróć w lewo"><svg class="ic" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M15.5 5.5c0 4.5-6 6.5-12.5 5.2M6.5 7.2L3 10.7l4 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <span class="obrot__t">Obróć</span>
+        <button type="button" data-ob="p" aria-label="Obróć w prawo" title="Obróć w prawo"><svg class="ic" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 5.5c0 4.5 6 6.5 12.5 5.2M11.5 7.2l3.5 3.5-4 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <span class="obrot__s"></span>
+        <button type="button" data-ob="d" aria-label="Oddal" title="Oddal"><svg class="ic" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" data-ob="b" aria-label="Przybliż" title="Przybliż"><svg class="ic" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9h10M9 4v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
       <div class="sunbar">
         <span class="k">Słońce</span>
         <button class="chip chip--sm" data-d="80">mar</button>
