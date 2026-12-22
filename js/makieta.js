@@ -86,7 +86,7 @@ P.forEach(([nr,b,ids,ll],pi)=>{
   if(B.twin){
     ids.forEach((id,i)=>{const sd=i?1:-1;units[id]={pm:M(0xffffff,{transparent:false}),m:mats(C.gr),nr,b};
       units[id].poly=clip(q,c,ex,sd);const pl=flat(units[id].poly,0.3,units[id].pm);pl.userData.ids=[id];picks.push(pl);scene.add(pl);
-      const hw=B.w/2,h=gable({w:hw,d:B.d,e:B.e,r:B.r,m:units[id].m,pv:1,skylights:B.attic?2:0,rn:B.rn,rs:B.rs,ps:-sd});
+      const hw=B.w/2,h=gable({w:hw,d:B.d,e:B.e,r:B.r,m:units[id].m,pv:1,skylights:B.okna||0,rn:B.rn,rs:B.rs,ps:-sd});
       h.position.x=sd*hw/2;grp.add(h);units[id].house=h;units[id].sd=sd;
       const t1=slab(hw-0.03,B.tn,sd*hw/2,B.zn-B.tn/2,units[id].m.terr,grp),t2=slab(2.1,6,sd*(B.w/2+1.05),-0.5,units[id].m.terr,grp);
       units[id].terr=[['północny',t1],[sd<0?'zachodni':'wschodni',t2]];reg(h,[id]);[t1,t2].forEach(o=>{o.userData.ids=[id];o.userData.grp=grp;picks.push(o)});
