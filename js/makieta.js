@@ -215,7 +215,7 @@ function car(col){const g=new THREE.Group(),A=AUTO,m=MS(col),b=(G,M,x=0,y=0,z=0,
   [-1.36,1.36].forEach(x=>[-1,1].forEach(z=>{b(A.nadkole,A.mG,x,0.41,z*0.84).rotation.x=Math.PI/2;b(A.kolo,A.mG,x,0.38,z*0.85).rotation.x=Math.PI/2;b(A.felga,A.mF,x,0.38,z*0.956).rotation.x=Math.PI/2}));
   [-1,1].forEach(z=>{b(A.reflektor,LEDM,2.11,0.85,z*0.62,[0.12,0.05,0.2]);b(A.lusterko,m,0.62,1.2,z*0.95,[0.07,0.08,0.11])});return g}
 /* czerwone auto sportowe (bez marki): 4,5 m długości, 1,2 m wysokości, szczegółowość jak w pozostałych autach; dwie siatki z kolorami w wierzchołkach */
-function sportowe(){const RED=0xC4121A,CZ=0x15171A,V=(x,y,z)=>new THREE.Vector3(x,y,z),
+function sportowe(){const RED=0xC4121A,CZ=0x15171A,SZ=0x1B2024,V=(x,y,z)=>new THREE.Vector3(x,y,z),
   siatka=(L,M)=>{const P=[],N=[],K=[],c=new THREE.Color(),m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
     L.forEach(([G,k,x=0,y=0,z=0,ro=[0,0,0],s=[1,1,1]])=>{const g=(G.index?G.toNonIndexed():G.clone()).applyMatrix4(m.compose(V(x,y,z),q.setFromEuler(e.set(...ro)),V(...s)));P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);c.setHex(k);for(let i=g.attributes.position.count;i--;)K.push(c.r,c.g,c.b)});
     const G=new THREE.BufferGeometry();[['position',P],['normal',N],['color',K]].forEach(([n,a])=>G.setAttribute(n,new THREE.Float32BufferAttribute(a,3)));return mesh(G,M)},
@@ -235,19 +235,29 @@ function sportowe(){const RED=0xC4121A,CZ=0x15171A,V=(x,y,z)=>new THREE.Vector3(
   [[0,1],[X.length-1,0]].forEach(([k,o])=>{const m=pos.length/3;pos.push(X[k],k?0.31:0.62,0);for(let i=0;i<n;i++){const a=k*n+i,b=k*n+(i+1)%n;o?idx.push(m,a,b):idx.push(m,b,a)}});
   const kar=new THREE.BufferGeometry();kar.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));kar.setIndex(idx);kar.computeVertexNormals();
   const B=(a,b,c)=>new THREE.BoxGeometry(a,b,c),C=(a,h,k=16)=>new THREE.CylinderGeometry(a,a,h,k),KU=new THREE.SphereGeometry(1,10,8),HP=Math.PI/2,
-   kab=bryla([[-1.55,0.84,0.9,0.5,0.42],[-1.25,0.82,1.0,0.62,0.48],[-0.9,0.78,1.11,0.72,0.52],[-0.5,0.74,1.17,0.77,0.53],[-0.15,0.72,1.18,0.78,0.53],[0.2,0.7,1.11,0.77,0.52],[0.55,0.7,0.96,0.74,0.54],[0.85,0.7,0.82,0.68,0.56],[1.02,0.68,0.74,0.58,0.5]],4,24),
-   dach=bryla([[-1.02,1.02,1.09,0.5,0.45],[-0.8,1.08,1.145,0.535,0.47],[-0.5,1.12,1.19,0.545,0.47],[-0.15,1.13,1.2,0.545,0.47],[0.08,1.1,1.165,0.53,0.46]],4,20),
-   /* tylny słupek opadający na błotnik */
-   slup=bryla([[-1.62,0.8,0.915,0.7,0.6],[-1.3,0.8,1.0,0.725,0.56],[-1,0.8,1.085,0.75,0.535],[-0.72,0.8,1.15,0.775,0.525],[-0.62,0.8,1.165,0.782,0.53]],4,24);
-  const L=[[kar,RED],[kab,0x1B2024],[dach,RED],[slup,RED],
-     [B(0.62,0.012,0.7),0x1B2024,-1.27,1.035,0,[0,0,0.2]],
+   /* kabina: jedna gładka powierzchnia od maski przez dach po klapę silnika. x wzdłuż auta, v od pasa (0) do środka dachu (1);
+      szyby to płaty tej samej powierzchni wysunięte o 6 mm, więc między nimi zostają słupki w kolorze auta */
+   KG=[[-1.95,0.8],[-1.7,0.87],[-1.4,0.965],[-1.05,1.08],[-0.7,1.165],[-0.35,1.2],[-0.05,1.185],[0.25,1.105],[0.6,0.955],[0.95,0.785],[1.2,0.655]],
+   KW=[[-1.95,0.5],[-1.7,0.6],[-1.4,0.69],[-1.05,0.75],[-0.7,0.785],[-0.35,0.8],[-0.05,0.8],[0.25,0.785],[0.6,0.74],[0.95,0.64],[1.2,0.5]],Y0=0.64,EX=0.72,
+   kp=(x,v,z,d=0)=>{const t=v*Math.PI/2,c=Math.pow(Math.max(0,Math.cos(t)),EX),q=Math.pow(Math.sin(t),EX),h=tab(KG,x),w=tab(KW,x);return [x,Y0+(h-Y0)*q+d*Math.sin(t),z*(w*(1-0.26*q)*c+d*Math.cos(t))]},
+   plat=(f,nu,nv,od)=>{const P=[],I=[];for(let a=0;a<=nu;a++)for(let b=0;b<=nv;b++)P.push(...f(a/nu,b/nv));for(let a=0;a<nu;a++)for(let b=0;b<nv;b++){const k=a*(nv+1)+b,l=k+nv+1;od?I.push(k,k+1,l,l,k+1,l+1):I.push(k,l,k+1,l,l+1,k+1)}
+     const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setIndex(I);G.computeVertexNormals();return G},
+   lm=(a,b,t)=>a+(b-a)*t,vy=(x,y)=>2/Math.PI*Math.asin(Math.pow(Math.max(0,Math.min(1,(y-Y0)/(tab(KG,x)-Y0))),1/EX)),
+   /* cała szerokość: b 0…1 to prawa krawędź, środek, lewa krawędź */
+   wsz=(x,v0,b,d)=>{const q=b*2-1;return kp(x,1-Math.abs(q)*(1-v0),q<0?1:-1,d)},
+   kab=plat((a,b)=>wsz(lm(-1.95,1.2,a),0,b,0),22,20,0),
+   przod=plat((a,b)=>{const q=(b*2-1)**2;return wsz(lm(0.13-0.05*q,1.0-0.1*q,a),0.57,b,0.006)},8,12,0),
+   tyl=plat((a,b)=>{const q=(b*2-1)**2;return wsz(lm(-1.5+0.1*q,-0.74-0.06*q,a),lm(0.66,0.56,a),b,0.006)},6,10,0),
+   /* boczna szyba: dołem równo z linią pasa, z przodu ostra przy lusterku, z tyłu opada łagodnym łukiem */
+   bok=z=>plat((a,b)=>{const x=lm(-0.98,0.68,a),d=vy(x,0.815+0.03*(1-a)),k=Math.max(0,(-0.3-x)/0.68),g=Math.max(d,lm(0.48,d,k*k));return kp(x,lm(d,g,b),z,0.006)},16,4,z<0);
+  const L=[[kar,RED],[kab,RED],[przod,SZ],[tyl,SZ],[bok(1),SZ],[bok(-1),SZ],
      /* spojler wyrastający z klapy, zwężony na końcach */
      [bryla([[-2.33,0.915,0.935,0.7,0.68],[-2.26,0.86,0.935,0.78,0.74],[-2.12,0.84,0.905,0.83,0.77],[-1.92,0.84,0.88,0.84,0.76]],5,24),RED]],
    K=[[B(3.1,0.07,1.8),CZ,-0.05,0.16,0],[bryla([[-2.285,0.6,0.77,0.6,0.6],[-2.2,0.59,0.78,0.63,0.63]],7,24),CZ],[bryla([[-2.25,0.24,0.41,0.52,0.6],[-2.16,0.19,0.43,0.66,0.72],[-1.9,0.15,0.4,0.8,0.8]],6,24),CZ],[B(0.02,0.1,0.44),0xE9E8E3,-2.278,0.505,0]];
-  [-1,1].forEach(z=>{L.push([KU,RED,0.45,0.86,z*0.9,[0,0,0],[0.08,0.06,0.15]]);
+  [-1,1].forEach(z=>{L.push([KU,RED,0.56,0.885,z*0.9,[0,z*0.2,0],[0.075,0.055,0.11]],[B(0.08,0.03,0.36),RED,0.57,0.815,z*0.73,[z*-0.35,0,0]]);
     K.push([KU,CZ,-0.72,0.6,z*0.855,[0,z*0.06,-0.35],[0.27,0.13,0.07]],[KU,CZ,2.27,0.315,z*0.24,[0,0,0],[0.035,0.045,0.17]],
      ...[0.31,0.49].flatMap(q=>[[C(0.075,0.03),0xD0241C,-2.282,0.685,z*q,[0,0,HP]],[C(0.03,0.034,10),0xF0A79A,-2.283,0.685,z*q,[0,0,HP]]]),[C(0.05,0.12,12),0xB9BDBE,-2.23,0.325,z*0.3,[0,0,HP]],[C(0.036,0.124,12),CZ,-2.232,0.325,z*0.3,[0,0,HP]]);
-    [-1.36,1.36].forEach(x=>K.push([C(0.4,0.2,24),0x1B1D1B,x,0.37,z*0.852,[HP,0,0]],[C(0.345,0.22,24),0x1B1D1B,x,0.345,z*0.86,[HP,0,0]],[C(0.25,0.02,20),0xAEB2B3,x,0.345,z*0.968,[HP,0,0]]))});
+    [-1.36,1.36].forEach(x=>K.push([C(x>0?0.375:0.4,0.2,24),0x1B1D1B,x,0.37,z*0.852,[HP,0,0]],[C(0.345,0.22,24),0x1B1D1B,x,0.345,z*0.86,[HP,0,0]],[C(0.25,0.02,20),0xAEB2B3,x,0.345,z*0.968,[HP,0,0]]))});
   const g=new THREE.Group(),lak=new THREE.MeshPhongMaterial({vertexColors:true,specular:0x5A5A5A,shininess:60}),mat=new THREE.MeshLambertMaterial({vertexColors:true});g.add(siatka(L,lak),siatka(K,mat));
   [-1,1].forEach(z=>{const o=mesh(KU,LEDM);o.position.set(1.84,0.655,z*0.64);o.scale.set(0.2,0.03,0.05);o.rotation.set(0,z*0.35,-0.42);g.add(o)});return g}
 /* ruch: auta na drodze i spacerowicze wzdłuż drogi; pozycja liczona wzdłuż osi drogi */
