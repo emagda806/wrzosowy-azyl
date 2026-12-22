@@ -289,45 +289,58 @@ function pieszy(m){const A=2*LIMP,d=m.u<A+PI_Z?1:-1,q=d>0?m.u:m.u-A-PI_Z,f=Math.
    w.m = auto, które teraz stoi albo manewruje przy bramie, w.inny = drugie z pary.
    Kolejność: czeka na lukę w ruchu, piesi zatrzymują się przed bramą, skrzydła otwierają się na zewnątrz (105°), auto wyjeżdża, drugie wjeżdża, brama się zamyka.
    Miejsca w układzie drogi: s wzdłuż, off = odległość od ogrodzenia w stronę drogi */
-let WYJ=null;
+let WYJ=null,WYJ7=null;const BRAMY=[];
+/* brama domu 7: jedno skrzydło przesuwa się w lewo (patrząc od ulicy). Auto domownika wyjeżdża tyłem, zawraca za osiedlem, wraca i parkuje; i tak w kółko */
 const WY={os:1,R1:4.5,R2:3.6,strefa:3.6,po:12,zawraca:ROAD.L/2+40,schodza:7,skrzydla:3.5,wyjazd:7.5,wjazd:6.8,przerwa:18};
-function wyjazdStart(sg,off0,parkOff,skrzydla){const o=car(0x2F4A6B);scene.add(o);const m={o,s:sg,off:parkOff,dir:1,v:0,t:-1,kind:'car',dom:true};MOV.push(m);WYJ={m,inny:MOV.find(q=>q.kind==='car'&&q.o.userData.sport),sg,off0,parkOff,skrzydla,st:'dom',t:WY.przerwa-4,stop:false};wyjazdPoza(parkOff,sg,Math.PI/2);
+const bramaRuch=(sg,off0,parkOff,kol)=>{const o=car(kol);scene.add(o);const m={o,s:sg,off:parkOff,dir:1,v:0,t:-1,kind:'car',dom:true,cap:99};MOV.push(m);const w={m,inny:null,sg,off0,parkOff,skrzydla:[],czas:WY.skrzydla,otw:26,ustaw:null,st:'dom',t:0,stop:false};BRAMY.push(w);wyjazdPoza(w,parkOff,sg,Math.PI/2);return w};
+function wyjazdStart7(sg,off0,parkOff,przesun){WYJ7=Object.assign(bramaRuch(sg,off0,parkOff,0x3F5B45),{ustaw:przesun,czas:5,otw:36,t:WY.przerwa-8})}
+function wyjazdStart(sg,off0,parkOff,skrzydla){WYJ=Object.assign(bramaRuch(sg,off0,parkOff,0x2F4A6B),{inny:MOV.find(q=>q.kind==='car'&&q.o.userData.sport),skrzydla,ustaw:k=>skrzydla.forEach(([g,q])=>g.rotation.y=-q*k*1.83),t:WY.przerwa-4});
   /* start: sportowe nadjeżdża ok. 28 s po uruchomieniu, tuż po wyjeździe domowego; dwa pozostałe auta co ćwierć okrążenia */
-  const D=LIMW-LIMZ,f0=(D+LIMW-sg-28.5*VAUT)/(2*D);let i=0;MOV.forEach(q=>{if(q.kind!=='car'||q===m)return;const f=((f0+(q===WYJ.inny?0:0.25*++i))%1)*2*D;q.dir=f<D?1:-1;q.s=q.dir>0?LIMZ+f:LIMW-(f-D);q.off=ROAD.os+q.dir*ZAW})}
+  const D=LIMW-LIMZ,f0=(D+LIMW-sg-28.5*VAUT)/(2*D);let i=0;MOV.forEach(q=>{if(q.kind!=='car'||q.dom)return;const f=((f0+(q===WYJ.inny?0:0.25*++i))%1)*2*D;q.dir=f<D?1:-1;q.s=q.dir>0?LIMZ+f:LIMW-(f-D);q.off=ROAD.os+q.dir*ZAW})}
 /* jak w prawdziwym aucie po łuku idzie tylna oś (os = odległość osi od środka auta), więc tył nie zarzuca na drugi pas;
    podjazd leży ok. 20 cm wyżej niż droga: auto łagodnie zjeżdża za bramą */
-const wyjazdOs=(off,s,kat)=>wyjazdPoza(off-WY.os*Math.sin(kat),s+WY.os*Math.cos(kat),kat);
-function wyjazdPoza(off,s,kat){const w=WYJ,o=w.m.o,h=x=>0.14+0.23*Math.max(0,Math.min(1,(w.off0+1.2-x)/1.2)),c=Math.sin(kat)*1.36,p=h(off-c),t=h(off+c);onRoad(o,s,off);o.position.y=(p+t)/2;o.rotation.y=ROAD.a+kat;o.rotation.z=Math.atan2(p-t,2.72)}
+const wyjazdOs=(w,off,s,kat)=>wyjazdPoza(w,off-WY.os*Math.sin(kat),s+WY.os*Math.cos(kat),kat);
+function wyjazdPoza(w,off,s,kat){const o=w.m.o,h=x=>0.14+0.23*Math.max(0,Math.min(1,(w.off0+1.2-x)/1.2)),c=Math.sin(kat)*1.36,p=h(off-c),t=h(off+c);onRoad(o,s,off);o.position.y=(p+t)/2;o.rotation.y=ROAD.a+kat;o.rotation.z=Math.atan2(p-t,2.72)}
 /* czy przez najbliższe sekundy oba pasy przy bramie będą wolne, a drugie auto z pary nadjedzie zaraz po wyjeździe; auta jadą w kółko stałym tempem, więc wystarczy policzyć, kiedy każde tu dotrze */
 function wolnaDroga(sg){const D=(LIMW-LIMZ)/VAUT,Z=3.6,P=2*(D+Z),cel=[(sg-LIMZ)/VAUT,D+Z+(LIMW-sg)/VAUT],st=WY.schodza+WY.skrzydla;
-  return MOV.every(m=>{if(m.kind!=='car'||m.dom)return true;const t=m.dir>0?(m.t<0?(m.s-LIMZ)/VAUT:D+m.t*Z):(m.t<0?D+Z+(LIMW-m.s)/VAUT:2*D+Z+m.t*Z),za=c=>((c-t)%P+P)%P,a=za(cel[0]),b=za(cel[1]);if(m===WYJ.inny)return m.dir<0&&m.t<0&&b>st+WY.po&&b<st+WY.po+13;return !(a>st&&a<st+20)&&!(b>st-1&&b<st+11)})}
-function wyjazdKrok(dt){const w=WYJ;if(!w)return;const m=w.m,{R1,R2}=WY,os1=ROAD.os+ZAW,os2=ROAD.os-ZAW,gl=x=>x*x*(3-2*x),ustaw=k=>w.skrzydla.forEach(([g,q])=>g.rotation.y=-q*k*1.83),
+  return MOV.every(m=>{if(m.kind!=='car'||m.dom||WYJ7&&m===WYJ7.m)return true;const t=m.dir>0?(m.t<0?(m.s-LIMZ)/VAUT:D+m.t*Z):(m.t<0?D+Z+(LIMW-m.s)/VAUT:2*D+Z+m.t*Z),za=c=>((c-t)%P+P)%P,a=za(cel[0]),b=za(cel[1]);if(m===WYJ.inny)return m.dir<0&&m.t<0&&b>st+WY.po&&b<st+WY.po+13;return !(a>st&&a<st+20)&&!(b>st-1&&b<st+11)})}
+/* to samo dla domu 7; auta z pary 3A mogą zawrócić zaraz za osiedlem, więc liczy się najwcześniejszy możliwy przyjazd */
+function wolnaDroga7(w){const sg=w.sg,Z=3.6,st=WY.schodza+w.czas,V=VAUT;return MOV.every(m=>{if(m.kind!=='car'||m.dom)return true;const wcz=WYJ&&m===WYJ.inny||m===WYJ.m;let a=1e9,b=1e9;
+    if(m.t>=0){const z=(1-m.t)*Z;if(m.dir>0)b=z+(m.s-sg)/V;else a=z+(sg-m.s)/V}
+    else if(m.dir>0){if(m.s<sg+6)a=(sg-m.s)/V;const L=wcz?Math.max(m.s,WY.zawraca):LIMW;b=(2*L-m.s-sg)/V+Z}
+    else{if(m.s>sg-6)b=(m.s-sg)/V;a=(m.s+sg-2*LIMZ)/V+Z}
+    return !(a>st-2&&a<st+20)&&!(wcz&&m.dir>0?b<st+11:b>st-2&&b<st+11)})}
+/* ile miejsca ma auto przed sobą: inne auto na tym samym pasie albo zawracające, albo ktoś, kto właśnie manewruje przy bramie */
+function przedNim(m){let d=1e9;const z=x=>{const k=(x-m.s)*m.dir;if(k>0&&k<d)d=k};MOV.forEach(q=>{if(q!==m&&q.kind==='car'&&!q.dom&&(q.dir===m.dir||q.t>=0))z(q.s)});
+  BRAMY.forEach(w=>{if(w.m===m)return;if(w.st==='wyjazd')z(m.dir<0?w.sg+1:w.sg-4.5);else if(w.st==='wjazd'&&w.t<5&&m.dir<0)z(w.sg+2.6)});return d}
+function wyjazdKrok(dt,w){const m=w.m,{R1,R2}=WY,os1=ROAD.os+ZAW,os2=ROAD.os-ZAW,gl=x=>x*x*(3-2*x),ustaw=w.ustaw,
    dalej=st=>{w.st=st;w.t=0},pusto=()=>!MOV.some(p=>p.kind==='walk'&&Math.abs(p.s-w.sg)<WY.strefa);
-  const d2=w.inny;if(!d2.dom)d2.v=Math.min(VAUT,d2.v+1.1*dt);
-  d2.o.visible=true;m.o.visible=!(buildOn&&w.st==='dom');if(buildOn&&w.st==='dom')return;
+  const d2=w.inny;m.cap=99;if(d2){d2.o.visible=true;d2.cap=99}
+  m.o.visible=!(buildOn&&w.st==='dom');if(buildOn&&w.st==='dom')return;
   w.t+=dt;const x=T=>Math.min(1,w.t/T);
-  if(w.st==='dom'){if(w.t>WY.przerwa&&wolnaDroga(w.sg)){w.stop=true;dalej('piesi')}}
+  if(w.st==='dom'){if(w.t>WY.przerwa&&(d2?wolnaDroga(w.sg):wolnaDroga7(w))){w.stop=true;dalej('piesi')}}
   else if(w.st==='piesi'){if(w.t>=WY.schodza&&pusto())dalej('otwiera')}
-  else if(w.st==='otwiera'){ustaw(gl(x(WY.skrzydla)));if(w.t>=WY.skrzydla)dalej('wyjazd')}
+  else if(w.st==='otwiera'){ustaw(gl(x(w.czas)));if(w.t>=w.czas)dalej('wyjazd')}
   else if(w.st==='wyjazd'){const pr=os1-R1-w.parkOff-WY.os,d=(pr+R1*Math.PI/2)*gl(x(WY.wyjazd)),f=Math.max(0,d-pr)/R1;
-    wyjazdOs(d<pr?w.parkOff+WY.os+d:os1-R1+R1*Math.sin(f),w.sg-R1+R1*Math.cos(f),Math.PI/2-f);
-    if(w.t>=WY.wyjazd){m.o.rotation.z=0;m.s=w.sg-R1+WY.os;m.off=os1;m.dir=1;m.t=-1;m.v=0;m.dom=false;w.m=d2;w.inny=m;/* drugie auto jest już blisko: brama czeka otwarta */const d=(d2.s-w.sg-R2+WY.os)*(d2.dir<0&&d2.t<0?1:-1);w.otwarta=d>0&&d<75;dalej(w.otwarta?'wpuszcza':'zamyka');return}}
-  else if(w.st==='zamyka'){ustaw(1-gl(x(WY.skrzydla)));if(w.t>=WY.skrzydla){w.stop=false;dalej(m.dom?'dom':'trasa')}}
-  else if(w.st==='trasa'){if(m.dir<0&&m.t<0){const d=m.s-w.sg-R2+WY.os;if(d<75)w.stop=true;if(d<26&&pusto())dalej('wpuszcza')}}
-  else if(w.st==='wpuszcza'&&!w.otwarta)ustaw(gl(x(WY.skrzydla)));
+    wyjazdOs(w,d<pr?w.parkOff+WY.os+d:os1-R1+R1*Math.sin(f),w.sg-R1+R1*Math.cos(f),Math.PI/2-f);
+    if(w.t>=WY.wyjazd){m.o.rotation.z=0;m.s=w.sg-R1+WY.os;m.off=os1;m.dir=1;m.t=-1;m.v=0;m.dom=false;if(!d2)return dalej('zamyka');w.m=d2;w.inny=m;/* drugie auto jest już blisko: brama czeka otwarta */const d=(d2.s-w.sg-R2+WY.os)*(d2.dir<0&&d2.t<0?1:-1);w.otwarta=d>0&&d<75;dalej(w.otwarta?'wpuszcza':'zamyka');return}}
+  else if(w.st==='zamyka'){ustaw(1-gl(x(w.czas)));if(w.t>=w.czas){w.stop=false;dalej(m.dom?'dom':'trasa')}}
+  else if(w.st==='trasa'){if(m.dir<0&&m.t<0){const d=m.s-w.sg-R2+WY.os;if(d<75)w.stop=true;if(d<w.otw&&pusto())dalej('wpuszcza')}}
+  else if(w.st==='wpuszcza'&&!w.otwarta)ustaw(gl(x(w.czas)));
   else if(w.st==='wjazd'){const pr=os2-R2-w.parkOff-WY.os,d=(pr+R2*Math.PI/2)*(1-Math.pow(1-x(WY.wjazd),1.6)),f=Math.min(Math.PI/2,d/R2);
-    wyjazdOs(os2-R2+R2*Math.cos(f)-Math.max(0,d-R2*Math.PI/2),w.sg+R2-R2*Math.sin(f),Math.PI-f);if(w.t>=WY.wjazd){w.otwarta=false;dalej('zamyka')}}
+    wyjazdOs(w,os2-R2+R2*Math.cos(f)-Math.max(0,d-R2*Math.PI/2),w.sg+R2-R2*Math.sin(f),Math.PI-f);if(w.t>=WY.wjazd){w.otwarta=false;dalej('zamyka')}}
   /* na drodze: rusza spokojnie, a przed własną bramą zwalnia */
-  if(!m.dom){m.v=Math.min(VAUT,m.v+1.1*dt);if(w.st==='wpuszcza'||w.st==='trasa'&&w.stop){const d=m.s-w.sg-R2+WY.os;m.v=Math.min(m.v,Math.sqrt(4+1.8*Math.max(0,d)));if(d<=m.v*dt){m.dom=true;dalej('wjazd')}}}}
-function animStep(dt){wyjazdKrok(dt);for(const m of MOV){
+  if(!m.dom&&(w.st==='wpuszcza'||w.st==='trasa'&&w.stop)&&m.dir<0&&m.t<0){const d=m.s-w.sg-R2+WY.os,wolne=w.otwarta||w.st==='wpuszcza'&&w.t>=w.czas;
+    if(d>-1){m.cap=Math.sqrt(wolne?4+1.8*Math.max(0,d):2.6*Math.max(0,d-0.5));/* brama jeszcze zamknięta: auto czeka przed nią */if(wolne&&d<=m.v*dt){m.dom=true;dalej('wjazd')}}}}
+function animStep(dt){BRAMY.forEach(w=>wyjazdKrok(dt,w));for(const m of MOV){
   if(m.dom)continue;
   if(m.kind==='car'){let kat=m.dir>0?0:Math.PI,s=m.s;let lim=m.dir>0?m.lim||LIMW:-LIMZ;
-    /* auto z pary 3A nie jedzie do końca długiej drogi: zawraca za osiedlem, gdy przeciwny pas jest wolny */
-    if(WYJ&&m===WYJ.inny&&m.dir>0&&m.t<0&&m.s>WY.zawraca&&!MOV.some(q=>q.kind==='car'&&!q.dom&&q!==m&&(q.dir<0||q.t>=0)&&q.s>m.s-14&&q.s<m.s+55))lim=m.lim=m.s;
-    if(m.t<0){s=m.s+=m.dir*m.v*dt;if(m.s*m.dir>=lim){s=m.s=m.dir*lim;m.t=0}}
+    /* auta domowników z 3A i 7 nie jadą do końca długiej drogi: zawraca za osiedlem, gdy przeciwny pas jest wolny */
+    if((WYJ&&m===WYJ.inny||WYJ7&&m===WYJ7.m)&&m.dir>0&&m.t<0&&m.s>WY.zawraca&&!MOV.some(q=>q.kind==='car'&&!q.dom&&q!==m&&(q.dir<0||q.t>=0)&&q.s>m.s-14&&q.s<m.s+55))lim=m.lim=m.s;
+    if(m.t<0){m.v=Math.min(VAUT,m.v+1.1*dt,m.cap===undefined?99:m.cap,Math.sqrt(3*Math.max(0,przedNim(m)-6.8)));s=m.s+=m.dir*m.v*dt;if(m.s*m.dir>=lim){s=m.s=m.dir*lim;m.t=0}}
     else{m.t=Math.min(1,m.t+dt/3.6);const f=m.t*Math.PI;s=m.dir*(lim+ZAW*Math.sin(f));m.off=ROAD.os+m.dir*ZAW*Math.cos(f);kat+=f;if(m.t>=1){m.lim=0;m.dir=-m.dir;m.t=-1}}
     m.o.rotation.y=ROAD.a+kat;onRoad(m.o,s,m.off);m.o.position.y=0.14;continue}
-  if(WYJ&&WYJ.stop){const a=Math.abs(m.s-WYJ.sg),b=Math.abs(m.s+m.dir*m.v*dt-WYJ.sg);if(b<a&&a>=WY.strefa&&b<WY.strefa){m.o.position.y=0.1;continue}} /* pieszy czeka, aż brama się zamknie */
+  if(BRAMY.some(w=>{if(!w.stop)return false;const a=Math.abs(m.s-w.sg),b=Math.abs(m.s+m.dir*m.v*dt-w.sg);return b<a&&a>=WY.strefa&&b<WY.strefa})){m.o.position.y=0.1;continue} /* pieszy czeka, aż brama się zamknie */
   if(MOV.some(q=>{if(q===m||q.kind!=='walk')return false;const d=(q.u-m.u+PI_P)%PI_P;return d>0.3&&d<1.7})){m.o.position.y=0.1;continue} /* ktoś stoi tuż przed nim: czeka */
   m.u=(m.u+m.v*dt)%PI_P;pieszy(m);onRoad(m.o,m.s,m.off);
   m.ph+=dt*7;m.o.position.y=0.1+Math.abs(Math.sin(m.ph))*0.04}}
@@ -377,9 +390,13 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
         [0.035,w-0.035].forEach(k=>{const t=BX(0.07,H,0.05,PROF.m);t.position.set(q*k,0.07+H/2,0);s.add(t)});scene.add(o);return [s,q]});
        const {a:A,mx,mn}=ROAD,xs=(x0+x1)/2,n=-(z0+z1)/2,z=B.d/2+B.gp+0.4,zS=c[1]-nS(gx),of=(xs-mx)*Math.sin(A)-(n-mn)*Math.cos(A);
        wyjazdStart(0.15+(xs-mx)*Math.cos(A)+(n-mn)*Math.sin(A),of,of-(zS-Math.min(zS-2.6,z+2.6)),sk);return}
-     g.position.set(xs,0.3,(z0+z1)/2);g.rotation.y=-Math.atan2(z1-z0,x1-x0);
+     /* domy 5 i 7: brama przesuwna, jedno skrzydło; jedzie tuż za słupkami ogrodzenia, po szynie dolnej */
+     const prz=!B.twin&&!f;if(prz){const zp=1/W,kx1=(x1-x0)*zp,kz1=(z1-z0)*zp,bz=(z0+z1)/2-0.15,sz=BX(W+0.1,0.12,0.07,PROF.m);sz.position.y=0.05;g.add(sz);g.userData.przesuwna=[W,Math.hypot(x0-SWp[0],z0+SWp[1])];const przesun=k=>g.position.set(xs-kx1*(W-0.1)*k,0.3,bz-kz1*(W-0.1)*k);
+       if(ids[0]==='Dom 7'){const {a:A,mx,mn}=ROAD,xa=gx+(lx-kx)*Math.cos(ang),n=nS(xa),z=B.d/2+B.gp+0.4,zS=c[1]-nS(gx),of=(xa-mx)*Math.sin(A)-(n-mn)*Math.cos(A);
+         wyjazdStart7((xa-mx)*Math.cos(A)+(n-mn)*Math.sin(A),of,of-(zS-Math.min(zS-2.6,z+2.6)),przesun)}}
+     g.position.set(xs,0.3,(z0+z1)/2-(prz?0.15:0));g.rotation.y=-Math.atan2(z1-z0,x1-x0);
      for(let i=0;i<PROF.n;i++){const t=BX(W,PROF.h,0.03,PROF.m);t.position.y=0.07+PROF.h/2+i*(PROF.h+PROF.s);g.add(t)}
-     const H=PROF.n*(PROF.h+PROF.s)-PROF.s;(f?[-1,1]:[-1,0,1]).forEach(k=>{const t=BX(0.07,H,0.05,PROF.m);t.position.set(k*(W/2-0.035),0.07+H/2,0);g.add(t)});
+     const H=PROF.n*(PROF.h+PROF.s)-PROF.s;(f||prz?[-1,1]:[-1,0,1]).forEach(k=>{const t=BX(0.07,H,0.05,PROF.m);t.position.set(k*(W/2-0.035),0.07+H/2,0);g.add(t)});
      if(f){const t=BX(0.04,0.22,0.05,MS(0xAEB2B3));t.position.set(-f*(W/2-0.07),0.95,0.03);g.add(t)}scene.add(g)});
    (B.twin?[[-1,ids[0]],[1,ids[1]]]:[[1,ids[0]]]).forEach(([sd,id])=>{const x=gx+sd*(gh+0.5),pl=new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.3),plateM(num(id)));pl.position.set(x,1.27,-nS(x)+0.34);scene.add(pl)});
    [[gx-gh-0.5,B.twin],[gx+gh+0.5,true]].forEach(([x,on])=>{if(!on)return;const mb=BX(0.42,0.5,0.26,MS(0x2A2C29));mb.position.set(x,1.25,-nS(x)+0.2);scene.add(mb)});
@@ -390,7 +407,7 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
       const k=BX(W,h,L,new THREE.MeshLambertMaterial({map:tx}),false);k.position.set(kx,y,(za+zb)/2);k.userData.deco=1;grp.add(k)};
     kost(0.07,0.035,B.zs+0.9,zS+0.08);kost(0.3,-0.12,zS+0.02,zS+0.08);kost(0.1,-0.2,zS,zS+ROAD.ziel+0.02)}
    /* zaparkowane auta na podjazdach (nie przy każdym domu) */
-   (B.twin?[-1,1]:[0]).forEach((sd,j)=>{if((k+j)%3!==0)return;const c=car(CARC[(k*2+j)%CARC.length]);c.rotation.y=Math.PI/2*(j?1:-1);
+   (B.twin?[-1,1]:[0]).forEach((sd,j)=>{if((k+j)%3!==0||ids[0]==='Dom 7')return;const c=car(CARC[(k*2+j)%CARC.length]);c.rotation.y=Math.PI/2*(j?1:-1);
      c.position.set(lx+sd*(B.twin?1.55:0),0.07,Math.min(zS-2.6,zF+2.6));c.userData.deco=1;grp.add(c)});
    /* chodniki, wejścia, zadaszenia */
    const lm=(w,h,d,col,x,y,z,cast=true)=>{const o=BX(w,h,d,MS(col),cast);o.position.set(x,y,z);grp.add(o);return o},zf=B.d/2,PAV=0xD3D1CB;

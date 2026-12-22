@@ -20,7 +20,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Budynki 4 i 6 są takie jak 3, także w środku: poddasze i schody. W makiecie zrobiona jest na razie bryła i dach; wnętrze (dalej 116,57 m² bez poddasza), opis i cena czekają na potwierdzenie.
 - Poddasze w 3A i 3B wg rzutu „+1”: pokój 1 (12,22 m²), pokój 2 (15,60 m²), łazienka (4,06 m²), komunikacja (2,57 m²), schody i meble w miejscach z rysunku. Razem 34,45 m², a strona inwestora podaje 33,15 m² poddasza nieużytkowego: do wyjaśnienia. W 4 i 6 poddasza w środku nie ma (czeka na decyzję).
 - Okna dachowe w 3, 4 i 6 wg rzutu poddasza: w każdym lokalu 3 na połaci zewnętrznej (dwa w pokoju, jedno w łazience) i 2 na wewnętrznej; panele na połaci zewnętrznej są przez to krótsze (miejsce paneli do potwierdzenia).
-- Domy 5 i 7 są jednorodzinne: jedna brama i jedna furtka.
+- Domy 5 i 7 są jednorodzinne: jedna furtka i jedna brama przesuwna z jednego skrzydła, odsuwa się w lewo (przyjęte: patrząc od ulicy) za ogrodzenie. Przy domu 7 auto wyjeżdża, zawraca za osiedlem i wraca, tak w kółko.
 - W bliźniakach każdy lokal ma swój śmietnik i ogrodzenie od sąsiada: z tyłu od ściany do granicy, z przodu od garażu do środkowego słupka bramy.
 - Tarasy z tej samej kostki co podjazdy.
 - Oświetlenie LED: pod skosami dachu i w górnej belce ramy przy tarasie, świeci w dół o zmroku.
