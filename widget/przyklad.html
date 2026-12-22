@@ -4,47 +4,175 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Jak wkleić makietę 3D osiedla Wrzosowy Azyl na inną stronę: ustawienia, podgląd, kod i instrukcja.">
 <link rel="icon" href="data:,">
-<title>Widget makiety: ustawienia i podgląd</title>
+<title>Makieta na twojej stronie · Wrzosowy Azyl</title>
+<link rel="preload" href="makieta/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="makieta/fonts/instrument.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1B1D1B;background:#F7F7F4}
-main{max-width:1200px;margin:0 auto;padding:32px 16px 64px}
-h1{font-size:28px;line-height:1.2;margin:0 0 8px;font-weight:600}
-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;margin:24px 0}
-label{display:grid;gap:4px;font-size:14px}
-select,input{font:inherit;box-sizing:border-box;width:100%;height:44px;padding:0 10px;border:1px solid #8A8D86;border-radius:4px;background:#fff;color:inherit}
-input[type=color]{padding:4px}
-pre{white-space:pre-wrap;word-break:break-word;background:#1B1D1B;color:#F7F7F4;padding:16px;border-radius:4px;font-size:14px;margin:0 0 12px}
-button{font:inherit;min-height:44px;padding:0 20px;border:0;border-radius:4px;background:#6D4C6A;color:#fff;cursor:pointer}
-#podglad{margin-top:32px}
+@font-face{font-family:"Bricolage zast";src:local("Arial"),local("Roboto"),local("Liberation Sans");size-adjust:98.8%;ascent-override:94%;descent-override:27%;line-gap-override:0%}
+@font-face{font-family:"Instrument zast";src:local("Arial"),local("Roboto"),local("Liberation Sans");size-adjust:100.6%;ascent-override:97%;descent-override:25%;line-gap-override:0%}
+@font-face{font-family:"Bricolage Grotesque";font-weight:300 500;font-display:swap;src:url(makieta/fonts/bricolage-ext.woff2) format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF,U+20A0-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Bricolage Grotesque";font-weight:300 500;font-display:swap;src:url(makieta/fonts/bricolage.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Sans";font-weight:400 600;font-display:swap;src:url(makieta/fonts/instrument-ext.woff2) format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF,U+20A0-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Instrument Sans";font-weight:400 600;font-display:swap;src:url(makieta/fonts/instrument.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--tynk:#EDEEEA;--papier:#F7F7F4;--grafit:#1B1D1B;--beton:#5C5F59;--linia:#D3D5CE;--ramka:#85887F;--wrzos:#6D4C6A;--wrzos-jasny:#E7DEE5;
+  --naglowek:"Bricolage Grotesque","Bricolage zast",system-ui,sans-serif;--tekst:"Instrument Sans","Instrument zast",system-ui,sans-serif;--kod:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;font:400 17px/1.6 var(--tekst);color:var(--grafit);background:var(--tynk);-webkit-font-smoothing:antialiased}
+.w{max-width:1360px;margin-inline:auto;padding-inline:clamp(16px,3vw,40px)}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--naglowek);font-weight:300;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,1.5rem + 2.8vw,3.8rem);max-width:16ch}
+h2{font-size:clamp(1.8rem,1.4rem + 1.4vw,2.6rem)}
+h3{font-size:1.3rem;font-weight:400;letter-spacing:-.01em}
+p{margin:0;max-width:62ch;text-wrap:pretty}
+a{color:var(--wrzos);text-underline-offset:3px}
+code{font:.88em var(--kod);background:var(--wrzos-jasny);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--wrzos);outline-offset:2px}
+header{padding-block:clamp(40px,6vw,88px) clamp(32px,4vw,56px)}
+header p{margin-top:20px;font-size:1.12rem}
+section{padding-block:clamp(48px,6vw,88px)}
+/* pracownia: ustawienia obok podglądu */
+.prac{background:var(--papier);border-block:1px solid var(--linia);padding:clamp(24px,3vw,40px) 0}
+.prac .w{display:grid;grid-template-columns:280px minmax(0,1fr);gap:clamp(24px,3vw,48px);align-items:start}
+form{display:grid;gap:14px}
+form h2{font-size:1.5rem;margin-bottom:4px}
+label.p{display:grid;gap:4px;font-size:15px;font-weight:500}
+select,input[type=text]{font:400 16px var(--tekst);width:100%;height:44px;padding:0 12px;border:1px solid var(--ramka);border-radius:6px;background:#fff;color:inherit}
+input[type=color]{width:100%;height:44px;padding:5px;border:1px solid var(--ramka);border-radius:6px;background:#fff;cursor:pointer}
+.dwa{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lekki{font:500 15px var(--tekst);min-height:44px;padding:0;border:0;background:none;color:var(--wrzos);text-decoration:underline;text-underline-offset:3px;cursor:pointer;justify-self:start}
+#podglad{min-height:min(88vh,900px)}
+/* kod */
+.kod{background:var(--grafit);color:#F0F1EC;border-radius:10px;margin-top:32px;overflow:hidden}
+fieldset{border:0;margin:28px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+legend{padding:0;margin-bottom:10px;font-weight:500}
+.wyb{position:relative}
+.wyb input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.wyb span{display:flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--ramka);border-radius:99px;background:var(--papier)}
+.wyb input:checked+span{background:var(--grafit);border-color:var(--grafit);color:#F7F7F4}
+.wyb input:focus-visible+span{outline:2px solid var(--wrzos);outline-offset:2px}
+#opis{margin-top:16px;min-height:3.2em}
+#adresBox{max-width:560px;margin-top:16px}
+pre{margin:0;padding:24px;font:15px/1.7 var(--kod);white-space:pre-wrap;overflow-wrap:anywhere}
+.kod__pas{display:flex;align-items:center;gap:16px;padding:0 24px 24px}
+.btn{font:500 16px var(--tekst);min-height:48px;padding:0 26px;border:0;border-radius:99px;background:#F7F7F4;color:var(--grafit);cursor:pointer}
+.btn:hover{background:var(--wrzos-jasny)}
+.kod :focus-visible{outline-color:#fff}
+#wordpress{padding-top:0}
+/* kroki */
+ol{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(20px,2.5vw,40px);counter-reset:k}
+ol li{counter-increment:k;border-top:1px solid var(--ramka);padding-top:16px}
+ol li::before{content:counter(k);display:block;font:300 2.4rem/1 var(--naglowek);color:var(--wrzos);margin-bottom:14px}
+ol p{margin-top:8px}
+/* pomoc */
+.pomoc{background:var(--papier);border-top:1px solid var(--linia)}
+.pomoc .w{display:grid;grid-template-columns:280px minmax(0,1fr);gap:clamp(24px,3vw,48px)}
+details{border-bottom:1px solid var(--linia)}
+details:first-child{border-top:1px solid var(--linia)}
+summary{cursor:pointer;padding:18px 0;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:300 1.5rem/1 var(--naglowek);color:var(--wrzos)}
+details[open] summary::after{content:"–"}
+details>div{padding:0 0 22px;display:grid;gap:12px}
+.tab{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px;min-width:560px}
+th,td{text-align:left;vertical-align:top;padding:10px 16px 10px 0;border-top:1px solid var(--linia)}
+td code{white-space:nowrap}
+th{font-weight:500;border-top:0}
+footer{padding:28px 0 48px;background:var(--papier);font-size:15px;color:var(--beton)}
+@media(max-width:1000px){.prac .w,.pomoc .w{grid-template-columns:minmax(0,1fr)}form{grid-template-columns:1fr 1fr}form h2,.dwa,form .lekki{grid-column:1/-1}ol{grid-template-columns:1fr 1fr}#podglad{min-height:min(76vh,660px)}}
+@media(max-width:560px){ol{grid-template-columns:1fr}pre{padding:18px;font-size:14px}.kod__pas{padding:0 18px 18px}.wyb{flex:1 1 100%}.wyb span{justify-content:center}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<header class="w">
+  <h1>Makieta na twojej stronie</h1>
+  <p>Ustaw makietę po swojemu, zobacz podgląd i skopiuj gotowy kod. Wklejasz go tam, gdzie ma się pojawić osiedle.</p>
+</header>
 <main>
-<h1>Widget makiety: ustawienia i podgląd</h1>
-<p>Wybierz ustawienia, skopiuj kod i wklej go na stronie. W WordPressie: blok „Własny HTML”.</p>
-<form id="u">
-<label>Wybrany dom<select name="dom"><option value="">1A (domyślnie)</option><option>1B</option><option>2A</option><option>2B</option><option>3A</option><option>3B</option><option>4A</option><option>4B</option><option>5</option><option>6A</option><option>6B</option><option>7</option></select></label>
-<label>Widok na start<select name="widok"><option value="">z góry pod skosem (domyślnie)</option><option value="ulica">z ulicy</option><option value="ogrod">od ogrodów</option><option value="gora">z góry</option></select></label>
-<label>Pora roku<select name="miesiac"><option value="">czerwiec (domyślnie)</option><option value="mar">marzec</option><option value="wrz">wrzesień</option><option value="gru">grudzień</option><option value="dzis">dzisiejsza data</option></select></label>
-<label>Godzina<select name="godzina"><option value="">17:30 (domyślnie)</option><option value="10">10:00</option><option value="13">13:00</option><option value="20">20:00</option><option value="22">22:00</option></select></label>
-<label>Start makiety<select name="start"><option value="">komputer sam, telefon po stuknięciu</option><option value="klik">zawsze po kliknięciu</option><option value="auto">zawsze sam</option></select></label>
-<label>Przyciski nad makietą<select name="przyciski"><option value="">widoczne</option><option value="nie">ukryte</option></select></label>
-<label>Linki do domów<select name="linki"><option value="">w nowej karcie</option><option value="tu">w tym samym oknie</option></select></label>
-<label>Wysokość<select name="wysokosc"><option value="">dopasowana do ekranu</option><option>500px</option><option>700px</option><option>900px</option></select></label>
-<label>Kolor wyróżnienia<input type="color" name="kolor" value="#6d4c6a"></label>
-<label>Tło pasków<input type="color" name="tlo" value="#f7f7f4"></label>
-</form>
-<pre id="kod" tabindex="0"></pre>
-<button type="button" id="kopiuj">Kopiuj kod</button>
-<div id="podglad"></div>
+<div class="prac"><div class="w">
+  <form id="u">
+    <h2>Ustawienia</h2>
+    <label class="p">Wybrany dom<select name="dom"><option value="">1A</option><option>1B</option><option>2A</option><option>2B</option><option>3A</option><option>3B</option><option>4A</option><option>4B</option><option>5</option><option>6A</option><option>6B</option><option>7</option></select></label>
+    <label class="p">Widok na start<select name="widok"><option value="">z ukosa</option><option value="ulica">z ulicy</option><option value="ogrod">od ogrodów</option><option value="gora">z góry</option></select></label>
+    <label class="p">Pora roku<select name="miesiac"><option value="mar">marzec</option><option value="" selected>czerwiec</option><option value="wrz">wrzesień</option><option value="gru">grudzień</option><option value="dzis">jak dzisiaj</option></select></label>
+    <label class="p">Godzina<select name="godzina"><option value="10">10:00</option><option value="13">13:00</option><option value="" selected>17:30</option><option value="20">20:00</option><option value="22">22:00</option></select></label>
+    <label class="p">Uruchamianie<select name="start"><option value="">zalecane</option><option value="klik">po kliknięciu</option><option value="auto">od razu</option></select></label>
+    <label class="p">Przyciski nad makietą<select name="przyciski"><option value="">widoczne</option><option value="nie">ukryte</option></select></label>
+    <label class="p">Karty domów otwieraj<select name="linki"><option value="">w nowej karcie</option><option value="tu">w tym samym oknie</option></select></label>
+    <label class="p">Wysokość<select name="wysokosc"><option value="">do ekranu</option><option value="500px">500 px</option><option value="700px">700 px</option><option value="900px">900 px</option></select></label>
+    <div class="dwa"><label class="p">Wyróżnienie<input type="color" name="kolor" value="#6d4c6a"></label><label class="p">Tło pasków<input type="color" name="tlo" value="#f7f7f4"></label></div>
+    <button class="lekki" type="reset">Przywróć ustawienia</button>
+  </form>
+  <div id="podglad"></div>
+</div></div>
+
+<section class="w" id="osadz">
+  <h2>Kod do wklejenia</h2>
+  <fieldset id="sposob"><legend>Sposób osadzenia</legend>
+    <label class="wyb"><input type="radio" name="s" value="kod" checked><span>Zwykła wklejka</span></label>
+    <label class="wyb"><input type="radio" name="s" value="ramka"><span>Sama ramka, bez skryptu</span></label>
+    <label class="wyb"><input type="radio" name="s" value="serwer"><span>Z własnego serwera</span></label>
+  </fieldset>
+  <p id="opis" aria-live="polite"></p>
+  <label class="p" id="adresBox" hidden>Adres folderu widget na twoim serwerze<input type="text" id="adres" value="https://rspinwestycje.pl/widget/" spellcheck="false" autocomplete="off"></label>
+  <div class="kod"><pre id="kod" tabindex="0" aria-label="Kod do wklejenia"></pre><div class="kod__pas"><button class="btn" type="button" id="kopiuj">Kopiuj kod</button><span id="stan" role="status"></span></div></div>
+</section>
+
+<section class="w" id="wordpress">
+  <h2>Jak wkleić w WordPressie</h2>
+  <ol>
+    <li><h3>Skopiuj kod</h3><p>Ustaw makietę powyżej i naciśnij „Kopiuj kod”.</p></li>
+    <li><h3>Dodaj blok</h3><p>Otwórz stronę do edycji, naciśnij plus i wybierz blok „Własny HTML”.</p></li>
+    <li><h3>Wklej i zobacz podgląd</h3><p>Wklej cały kod do bloku. Najpierw sprawdź go na stronie roboczej, na komputerze i&nbsp;na telefonie.</p></li>
+    <li><h3>Opublikuj</h3><p>Zapisz stronę. Jeśli makiety nie widać, wyczyść pamięć podręczną strony, na przykład w LiteSpeed Cache.</p></li>
+  </ol>
+</section>
+
+<section class="pomoc" id="pomoc"><div class="w">
+  <h2>Pytania i&nbsp;kłopoty</h2>
+  <div>
+    <details><summary>Czy po zmianie w makiecie trzeba wklejać kod od nowa?</summary><div><p>Nie. Przy zwykłej wklejce i samej ramce poprawki pojawiają się same, najpóźniej po kilkunastu minutach. Tylko wersję z własnego serwera trzeba odświeżyć, czyli wgrać folder <code>widget</code> jeszcze raz.</p></div></details>
+    <details><summary>Zamiast makiety jest puste miejsce</summary><div><p>Sprawdź, czy wkleiłaś lub wkleiłeś obie linijki kodu i czy blok to „Własny HTML”, a nie zwykły akapit. Jeśli WordPress usuwa linijkę ze słowem <code>script</code>, poproś administratora o wklejenie albo wybierz „Sama ramka, bez skryptu”.</p><p>Strona może też blokować obce adresy w zasadach bezpieczeństwa (CSP). Trzeba wtedy dopisać <code>https://emagda806.github.io</code> do <code>script-src</code> i <code>frame-src</code>.</p></div></details>
+    <details><summary>Czy makieta spowolni stronę?</summary><div><p>Wczytuje się dopiero wtedy, gdy ktoś zbliża się do niej przy przewijaniu. Przy ustawieniu „zalecane” na komputerze rusza sama, a na telefonie czeka na stuknięcie.</p><p>Na wejściu to ok. 0,2 MB, a po uruchomieniu 3D na telefonie razem ok. 0,55 MB.</p></div></details>
+    <details><summary>Jak wgrać makietę na własny serwer?</summary><div><p>Pobierz <a href="https://github.com/emagda806/wrzosowy-azyl/archive/refs/heads/main.zip">całe repozytorium jako ZIP</a> i wgraj na serwer sam folder <code>widget</code>, bez zmiany nazw w środku. Potem wybierz wyżej „Z własnego serwera” i wpisz adres folderu.</p><p>Jeśli wtyczka przyspieszająca stronę łączy skrypty, wyklucz z tego <code>widget.js</code>. Inaczej makieta wczyta się z GitHuba.</p></div></details>
+    <details><summary>Wszystkie ustawienia do wpisania ręcznie</summary><div><p>Dopisuje się je w pierwszej linijce kodu, na przykład <code>data-dom="3A"</code>.</p><div class="tab" tabindex="0" role="region" aria-label="Tabela ustawień"><table>
+      <tr><th scope="col">Ustawienie</th><th scope="col">Co zmienia</th><th scope="col">Wartości</th></tr>
+      <tr><td><code>data-dom</code></td><td>wybrany dom</td><td>1A, 1B … 4B, 5, 6A, 6B, 7</td></tr>
+      <tr><td><code>data-widok</code></td><td>widok na start</td><td>ulica, ogrod, gora</td></tr>
+      <tr><td><code>data-miesiac</code></td><td>pora roku</td><td>mar, cze, wrz, gru, dzis</td></tr>
+      <tr><td><code>data-godzina</code></td><td>godzina</td><td>od 4 do 22, np. 17.5 to 17:30</td></tr>
+      <tr><td><code>data-start</code></td><td>uruchamianie</td><td>auto, klik</td></tr>
+      <tr><td><code>data-przyciski</code></td><td>pasek nad makietą</td><td>nie</td></tr>
+      <tr><td><code>data-linki</code></td><td>karty domów w tym samym oknie</td><td>tu</td></tr>
+      <tr><td><code>data-kolor</code></td><td>kolor wyróżnienia, najlepiej ciemny</td><td>np. #6D4C6A</td></tr>
+      <tr><td><code>data-tlo</code></td><td>tło pasków, najlepiej jasne</td><td>np. #FFFFFF</td></tr>
+      <tr><td><code>data-wysokosc</code></td><td>wysokość makiety</td><td>np. 700px</td></tr>
+    </table></div></div></details>
+  </div>
+</div></section>
 </main>
+<footer><div class="w">Makieta poglądowa, nie stanowi oferty. Ten napis jest zawsze widoczny pod makietą.</div></footer>
 <script>
-const u=document.getElementById('u'),kod=document.getElementById('kod'),pod=document.getElementById('podglad'),adres=new URL('widget.js',location.href).href,DOM={kolor:'#6d4c6a',tlo:'#f7f7f4'};
-function pokaz(){const d=document.createElement('div');d.className='wrzosowy-azyl-makieta';for(const [k,v] of new FormData(u))if(v&&v!==DOM[k])d.dataset[k]=v;
-  kod.textContent=d.outerHTML+'\n<script src="'+adres+'" async><\/script>';pod.replaceChildren(d);const s=document.createElement('script');s.src=adres;pod.append(s)}
-u.addEventListener('change',pokaz);u.addEventListener('submit',e=>e.preventDefault());pokaz();
-document.getElementById('kopiuj').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(kod.textContent);b.textContent='Skopiowane'}catch(x){getSelection().selectAllChildren(kod);b.textContent='Zaznaczone, skopiuj ręcznie'}setTimeout(()=>b.textContent='Kopiuj kod',2000)};
+const $=id=>document.getElementById(id),u=$('u'),TU=new URL('.',location.href).href,DOM={kolor:'#6d4c6a',tlo:'#f7f7f4'},
+ OPIS={kod:'Najlepszy wybór. Pełny ekran działa także na iPhonie, a poprawki makiety pojawiają się same.',
+  ramka:'Gdy strona nie pozwala wkleić skryptu. Na iPhonie makieta nie otworzy się wtedy na cały ekran.',
+  serwer:'Makieta wczytuje się z twojego serwera. Najpierw wgraj tam folder widget, a po każdej zmianie w makiecie wgraj go jeszcze raz.'};
+const ustawienia=()=>[...new FormData(u)].filter(([k,v])=>v&&v!==DOM[k]),znak=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function kod(){const s=document.querySelector('[name=s]:checked').value,U=ustawienia();$('opis').textContent=OPIS[s];$('adresBox').hidden=s!=='serwer';
+  if(s==='ramka'){const q=new URLSearchParams(U.filter(([k])=>k!=='wysokosc')).toString(),h=(U.find(([k])=>k==='wysokosc')||[0,'80vh'])[1];
+    $('kod').textContent=`<iframe src="${znak(TU+'makieta/index.html'+(q?'?'+q:''))}" title="Makieta 3D osiedla Wrzosowy Azyl" loading="lazy" allow="fullscreen" style="width:100%;height:${h};border:0"></iframe>`;return}
+  const baza=s==='serwer'?$('adres').value.trim().replace(/\/*$/,'/'):TU;
+  $('kod').textContent=`<div class="wrzosowy-azyl-makieta"${U.map(([k,v])=>` data-${k}="${v}"`).join('')}></div>\n<script src="${znak(baza)}widget.js" async><\/script>`}
+function podglad(){const d=document.createElement('div'),s=document.createElement('script');d.className='wrzosowy-azyl-makieta';ustawienia().forEach(([k,v])=>d.dataset[k]=v);s.src='widget.js';$('podglad').replaceChildren(d,s)}
+const odswiez=()=>{kod();podglad()};
+u.addEventListener('change',odswiez);u.addEventListener('submit',e=>e.preventDefault());u.addEventListener('reset',()=>setTimeout(odswiez));
+$('sposob').addEventListener('change',kod);$('adres').addEventListener('input',kod);odswiez();
+let t;$('kopiuj').onclick=async()=>{try{await navigator.clipboard.writeText($('kod').textContent);$('stan').textContent='Skopiowane'}catch(e){getSelection().selectAllChildren($('kod'));$('stan').textContent='Kod jest zaznaczony, skopiuj go ręcznie'}clearTimeout(t);t=setTimeout(()=>$('stan').textContent='',4000)};
 </script>
 </body>
 </html>
