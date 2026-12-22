@@ -98,14 +98,11 @@ let ROAD;
 { /* droga 5 m od południa + pas lawendy */
   const a=Math.atan2(SE1[1]-SW0[1],SE1[0]-SW0[0]),L=Math.hypot(SE1[0]-SW0[0],SE1[1]-SW0[1]),mx=(SW0[0]+SE1[0])/2,mn=(SW0[1]+SE1[1])/2;
   ROAD={a,L,mx,mn};const put=(o,off)=>{o.position.set(mx+Math.sin(a)*off,o.position.y,-(mn-Math.cos(a)*off));o.rotation.y=a;scene.add(o)};
-  /* dz. 206/4 – droga wewnętrzna z kostki, pas 8,8 m (ULDK): pobocze 1 m, jezdnia 5 m, lawenda; dalej dz. 209 – droga gminna (pas ok. 11 m) */
+  /* dz. 206/4 – droga wewnętrzna z kostki, pas 8,8 m (ULDK): pobocze 1 m, jezdnia 5 m, lawenda */
   const road=BX(L+6,0.14,5,MS(0xCFCCC4),false);road.position.y=0.07;put(road,3.5);
   const verge=BX(L,0.1,1,MS(0xD9D7D0),false);verge.position.y=0.05;put(verge,0.5);
   const lav=BX(L,0.12,1.5,MS(0x7E8A72),false);lav.position.y=0.06;put(lav,7.0);
-  /* dz. 209 (droga gminna wg ULDK) tylko jako cichy pas gruntu, bez jezdni – główna ulica to droga wewnętrzna */
-  const pub=BX(L+400,0.08,5,MS(0xD3D2C9),false);pub.position.y=0.04;put(pub,14.6);
-  for(let s=-L/2+8;s<L/2;s+=26){const lp=new THREE.Group(),pole=BX(0.12,4.6,0.12,MS(0x2A2C29));pole.position.set(s,2.3,0);
-    const head=BX(0.9,0.1,0.22,MS(0x2A2C29));head.position.set(s-0.35,4.6,0);const lens=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.03,0.16),LEDM);lens.position.set(s-0.35,4.54,0);lp.add(pole,head,lens);put(lp,8.3)}
+  /* za lawendą samo pole: bez drugiej drogi i bez latarni */
 [[-60,0.8,0x2A2C29,1.78],[-58.8,1.2,0x6D4C6A,1.66],[-10,-1.2,0x62655F,1.72],[34,0.9,0x8B978A,1.7],[35,1.3,0xB9A27E,1.12],[70,-1,0x4E5A66,1.8]].forEach(([s,o,c,h])=>{const g=new THREE.Group(),pp=person(h,c);pp.position.x=s;g.add(pp);g.position.y=0.1;put(g,0.5+o*0.3)});
   /* pas wrzosów: drobne kępki w 4 rzędach, z rozrzutem i kilkoma odcieniami (fiolet, róż, zieleń liści) */
   const lg=new THREE.Group(),step=0.3,rows=4,cnt=Math.floor(L/step)*rows,lm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshLambertMaterial({flatShading:true}),cnt),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),col=new THREE.Color();
@@ -281,28 +278,35 @@ ren.domElement.addEventListener('dblclick',()=>{if(sel&&!walking)setInterior(tru
 /* telefon: poza pełnym ekranem makieta nie łapie przewijania (palec przewija stronę, stuknięcie wybiera dom); obracanie na pełnym ekranie */
 const MOB=matchMedia('(max-width:760px), (max-height:500px) and (max-width:1000px)');
 function syncTouch(){const lock=MOB.matches&&!document.body.classList.contains('is-full')&&!walking;ctl.enabled=!lock;ren.domElement.style.touchAction=lock?'pan-y':'none';wrap.classList.toggle('is-locked',lock)}
-/* przeciąganie w bok przesuwa osiedle wzdłuż ulicy; obracanie po włączeniu przycisku „Obracaj”, prawym przyciskiem myszy i zawsze we wnętrzu domu */
-let obrot=false;const przesuwa=()=>!obrot&&!intOn&&!walking;
+/* sterowanie jak w mapach. Osiedle: jeden palec lub mysz przesuwa wzdłuż ulicy; dwa palce, prawy przycisk albo Shift obracają.
+   We wnętrzu jeden palec lub mysz obraca. Poza pełnym ekranem na telefonie palec w pionie przewija stronę. */
+const przesuwa=()=>!intOn&&!walking;
 const XS=Object.values(units).map(o=>o.house.getWorldPosition(new THREE.Vector3()).x),XMIN=Math.min(...XS),XMAX=Math.max(...XS),osX=new THREE.Vector3();
 function przesun(dx){cancelAnimationFrame(camAnim);osX.setFromMatrixColumn(cam.matrixWorld,0);
   const m=2*cam.position.distanceTo(ctl.target)*Math.tan(cam.fov*Math.PI/360)/H(),k=(osX.x<0?-1:1)/Math.max(0.5,Math.abs(osX.x)),x=ctl.target.x;
   const nx=Math.min(Math.max(XMAX,x),Math.max(Math.min(XMIN,x),x-dx*m*k));ctl.target.x=nx;cam.position.x+=nx-x}
-{const b=document.getElementById('obrotBtn'),el=ren.domElement,pt=new Map();
- b.onclick=()=>{obrot=!obrot;b.classList.toggle('on',obrot);b.setAttribute('aria-pressed',obrot)};
- wrap.addEventListener('pointerdown',()=>{const p=przesuwa();ctl.mouseButtons.LEFT=p?-1:THREE.MOUSE.ROTATE;ctl.mouseButtons.RIGHT=p?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;ctl.touches.ONE=p?-1:THREE.TOUCH.ROTATE},true);
- el.addEventListener('pointerdown',e=>{if(!ctl.enabled||e.button)return;pt.set(e.pointerId,e.clientX);if(e.pointerType==='mouse')el.setPointerCapture(e.pointerId)});
- el.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId))return;const dx=e.clientX-pt.get(e.pointerId);pt.set(e.pointerId,e.clientX);if(dx&&pt.size===1&&przesuwa())przesun(dx)});
- ['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,e=>pt.delete(e.pointerId)))}
-/* gesty w trybie przewijania: palec w bok przesuwa albo obraca, w pionie przewija stronę, dwa palce przybliżają */
-{const tp=new Map(),el=ren.domElement,sph=new THREE.Spherical(),off=new THREE.Vector3();
- const apply=(dTheta,scale)=>{cancelAnimationFrame(camAnim);off.copy(cam.position).sub(ctl.target);sph.setFromVector3(off);sph.theta-=dTheta;
+{const el=ren.domElement,tp=new Map(),sph=new THREE.Spherical(),off=new THREE.Vector3();let mx=null;
+ const obroc=(dTheta,scale=1,dPhi=0)=>{cancelAnimationFrame(camAnim);off.copy(cam.position).sub(ctl.target);sph.setFromVector3(off);sph.theta-=dTheta;sph.phi=Math.min(Math.max(ctl.maxPolarAngle,sph.phi),Math.max(0.02,sph.phi-dPhi));
    sph.radius=Math.min(ctl.maxDistance,Math.max(intOn?6:ctl.minDistance,sph.radius*scale));off.setFromSpherical(sph);cam.position.copy(ctl.target).add(off);cam.lookAt(ctl.target)};
- el.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!ctl.enabled)tp.set(e.pointerId,[e.clientX,e.clientY])});
- el.addEventListener('pointermove',e=>{if(ctl.enabled||!tp.has(e.pointerId))return;const p=tp.get(e.pointerId),q=[e.clientX,e.clientY];
-   if(tp.size===1){const dx=q[0]-p[0];if(dx){if(przesuwa())przesun(dx);else apply(dx*0.009,1)}}
-   else if(tp.size===2){const o=[...tp.entries()].find(([k])=>k!==e.pointerId)[1],d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d1=Math.hypot(q[0]-o[0],q[1]-o[1]);if(d0>0&&d1>0)apply(0,d0/d1)}
-   tp.set(e.pointerId,q)});
- ['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,e=>tp.delete(e.pointerId)))}
+ /* dotyk obsługujemy tutaj, mysz częściowo zostaje w OrbitControls */
+ ctl.touches.ONE=ctl.touches.TWO=-1;
+ wrap.addEventListener('pointerdown',e=>{const p=przesuwa();ctl.mouseButtons.LEFT=!p?THREE.MOUSE.ROTATE:e.shiftKey||e.ctrlKey||e.metaKey?THREE.MOUSE.PAN:-1;ctl.mouseButtons.RIGHT=p?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN},true);
+ el.addEventListener('pointerdown',e=>{if(walking)return;if(e.pointerType==='touch')tp.set(e.pointerId,[e.clientX,e.clientY]);
+   else if(ctl.enabled&&!e.button&&ctl.mouseButtons.LEFT===-1){mx=e.clientX;el.setPointerCapture(e.pointerId)}});
+ el.addEventListener('pointermove',e=>{if(walking)return;
+   if(e.pointerType!=='touch'){if(mx!==null){const d=e.clientX-mx;mx=e.clientX;if(d&&przesuwa())przesun(d)}return}
+   if(!tp.has(e.pointerId))return;const p=tp.get(e.pointerId),q=[e.clientX,e.clientY],dx=q[0]-p[0],dy=q[1]-p[1];tp.set(e.pointerId,q);
+   if(tp.size===1){if(przesuwa()){if(dx)przesun(dx)}else obroc(dx*0.009,1,ctl.enabled?dy*0.006:0)}
+   else if(tp.size===2){down=null;const o=[...tp.entries()].find(([k])=>k!==e.pointerId)[1],a=[p[0]-o[0],p[1]-o[1]],b=[q[0]-o[0],q[1]-o[1]],d0=Math.hypot(...a),d1=Math.hypot(...b);if(d0<1||d1<1)return;
+     const skret=Math.atan2(a[0]*b[1]-a[1]*b[0],a[0]*b[0]+a[1]*b[1]);obroc(dx*0.0025-skret,d0/d1,dy*0.0025)}});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,e=>{if(e.pointerType==='touch')tp.delete(e.pointerId);else mx=null}));
+ /* dwa palce nie przewijają ani nie powiększają strony */
+ ['touchstart','touchmove'].forEach(n=>el.addEventListener(n,e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false}));
+ ['gesturestart','gesturechange'].forEach(n=>el.addEventListener(n,e=>e.preventDefault()));
+ /* gładzik: dwa palce w bok obracają, w pionie przybliżają jak dotąd */
+ wrap.addEventListener('wheel',e=>{if(walking||!ctl.enabled||e.target!==el||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();e.stopPropagation();obroc(-e.deltaX*0.003)},{capture:true,passive:false});
+ document.getElementById('orbitHint').textContent='Przeciągnij: przesuwanie · prawy przycisk myszy: obracanie';
+ if(MOB.matches)setTimeout(()=>mobTip('Jeden palec przesuwa, dwa palce obracają'),900)}
 /* pasek opcji na telefonie: wygaszenie krawędzi + jednorazowe „pokazanie”, że się przesuwa */
 {const tb=document.querySelector('.toolbar'),upd=()=>{const max=tb.scrollWidth-tb.clientWidth;tb.classList.toggle('mid',tb.scrollLeft>4&&tb.scrollLeft<max-4);tb.classList.toggle('end',max>4&&tb.scrollLeft>=max-4)};
  tb.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();let shown=false;
