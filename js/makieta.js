@@ -74,8 +74,9 @@ function gable({w,d,e,r,m,pv,garage=0,skylights=0,rn=0.4,rs=0.4,ps=0}){
 const units={},picks=[],shared=[];
 const reg=(grp,ids)=>grp.traverse(o=>{if(o.isMesh){o.userData.ids=ids;o.userData.grp=grp;picks.push(o)}});
 /* etykiety nad domami. Na telefonie (nie ma tam legendy) sprzedane i zarezerwowane mają słowo i ciemne tło, a dwie sprzedane połówki bliźniaka jedną wspólną; na komputerze sama kropka */
+const krotko=id=>id.replace('Dom ','');/* w makiecie samo „5” i „7”; w liście i zapytaniach „Dom 5”, „Dom 7” */
 function label(id,local,grp){const el=document.createElement('div'),s=U[id].s,A=id.replace(/B$/,'A'),para=s==='s'&&id!==A&&units[A]&&U[A].s==='s';el.className='lbl';
-  el.innerHTML=`<i class="dot dot--${s}"></i><span class="lbl__k">${id}</span>${s==='d'?'':`<span class="lbl__m">${id} · ${STATUS[s][0].toLowerCase()}</span>`}`;labels.appendChild(el);
+  el.innerHTML=`<i class="dot dot--${s}"></i><span class="lbl__k">${krotko(id)}</span>${s==='d'?'':`<span class="lbl__m">${krotko(id)} · ${STATUS[s][0].toLowerCase()}</span>`}`;labels.appendChild(el);
   units[id].el=el;grp.updateMatrixWorld();units[id].anchor=local.applyMatrix4(grp.matrixWorld);
   if(para){units[id].zA=A;units[A].zB=id;units[A].srodek=units[A].anchor.clone().lerp(units[id].anchor,0.5);units[A].el.querySelector('.lbl__m').textContent=`${A}, ${id} · sprzedane`}}
 function slab(w,d,x,z,m,grp){const s=BX(w,0.16,d,m,false);s.position.set(x,0.08,z);grp.add(s);return s}
@@ -490,7 +491,7 @@ function paint(){
   const u=U[sel],st=STATUS[u.s];
   if(intOn&&(!INT||INT.id!==sel))buildInterior(sel);
   const bs=buildOn?stageOf(units[sel].b,buildM):null,wsr=intOn&&WS?Object.entries(WS.res):[];
-  document.getElementById('info').innerHTML=`<div class="tag__head"><button class="tag__row tag__toggle" aria-expanded="${tagOpen}"><span class="tag__code">${sel}</span><span class="status status--${u.s}">${st[0]}</span><span class="tag__chev">${tagOpen?'−':'+'}</span></button><button class="btn-in${intOn?' on':''}" id="tIn2">${intOn?'Wyjdź z domu':'Zajrzyj do środka →'}</button></div><div class="tag__body"${tagOpen?'':' hidden'}>${sunCard()}
+  document.getElementById('info').innerHTML=`<div class="tag__head"><button class="tag__row tag__toggle" aria-expanded="${tagOpen}"><span class="tag__code">${krotko(sel)}</span><span class="status status--${u.s}">${st[0]}</span><span class="tag__chev">${tagOpen?'−':'+'}</span></button><button class="btn-in${intOn?' on':''}" id="tIn2">${intOn?'Wyjdź z domu':'Zajrzyj do środka →'}</button></div><div class="tag__body"${tagOpen?'':' hidden'}>${sunCard()}
     ${bs?`<div class="tag__sun"><div class="k">Budowa · ${mLabel(buildM)}</div><div class="tag__grid"><span>${bs[1]}</span><b>${bs[2]}</b></div></div>`:''}
     ${wsr.length?`<div class="tag__sun"><div class="k">Słońce przez okna · ${WS.day}</div><div class="tag__grid">${wsr.map(([k,r])=>`<span>${k}</span><b>${f1(r.hrs)} h</b>`).join('')}</div></div>`:''}
     ${intOn&&planOf(sel).attic?`<div class="tag__acts"><button class="chip chip--sm${INT&&INT.level===0?' on':''}" data-lvl="0">parter</button><button class="chip chip--sm${INT&&INT.level===1?' on':''}" data-lvl="1">poddasze</button></div>`:''}
