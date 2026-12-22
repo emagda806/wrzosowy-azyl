@@ -99,11 +99,12 @@ footer{padding:28px 0 48px;background:var(--papier);font-size:15px;color:var(--b
     <h2>Ustawienia</h2>
     <label class="p">Wybrany dom<select name="dom"><option value="">1A</option><option>1B</option><option>2A</option><option>2B</option><option>3A</option><option>3B</option><option>4A</option><option>4B</option><option>5</option><option>6A</option><option>6B</option><option>7</option></select></label>
     <label class="p">Widok na start<select name="widok"><option value="">z ukosa</option><option value="ulica">z ulicy</option><option value="ogrod">od ogrodów</option><option value="gora">z góry</option></select></label>
-    <label class="p">Pora roku<select name="miesiac"><option value="mar">marzec</option><option value="" selected>czerwiec</option><option value="wrz">wrzesień</option><option value="gru">grudzień</option><option value="dzis">jak dzisiaj</option></select></label>
-    <label class="p">Godzina<select name="godzina"><option value="10">10:00</option><option value="13">13:00</option><option value="" selected>17:30</option><option value="20">20:00</option><option value="22">22:00</option></select></label>
+    <label class="p">Pora roku na start<select name="miesiac"><option value="mar">marzec</option><option value="" selected>czerwiec</option><option value="wrz">wrzesień</option><option value="gru">grudzień</option><option value="dzis">jak dzisiaj</option></select></label>
+    <label class="p">Godzina na start<select name="godzina"><option value="10">10:00</option><option value="13">13:00</option><option value="" selected>17:30</option><option value="20">20:00</option><option value="22">22:00</option></select></label>
     <label class="p">Uruchamianie<select name="start"><option value="">zalecane</option><option value="klik">po kliknięciu</option><option value="auto">od razu</option></select></label>
     <label class="p">Przyciski nad makietą<select name="przyciski"><option value="">widoczne</option><option value="nie">ukryte</option></select></label>
-    <label class="p">Słońce<select name="slonce"><option value="">wyłączone</option><option value="tak">włączone</option></select></label>
+    <label class="p">Pasek pór roku i godziny<select name="pasek"><option value="">widoczny</option><option value="nie">ukryty</option></select></label>
+    <label class="p">Mapa słońca<select name="slonce"><option value="">wyłączona</option><option value="tak">włączona</option></select></label>
     <label class="p">Oś budowy<select name="budowa"><option value="">włączona</option><option value="nie">wyłączona</option></select></label>
     <label class="p">Opisy pod makietą<select name="opisy"><option value="">widoczne</option><option value="nie">ukryte</option></select></label>
     <label class="p">Karty domów otwieraj<select name="linki"><option value="">w nowej karcie</option><option value="tu">w tym samym oknie</option></select></label>
@@ -151,7 +152,8 @@ footer{padding:28px 0 48px;background:var(--papier);font-size:15px;color:var(--b
       <tr><td><code>data-godzina</code></td><td>godzina</td><td>od 4 do 22, np. 17.5 to 17:30</td></tr>
       <tr><td><code>data-start</code></td><td>uruchamianie</td><td>auto, klik</td></tr>
       <tr><td><code>data-przyciski</code></td><td>pasek nad makietą</td><td>nie</td></tr>
-      <tr><td><code>data-slonce</code></td><td>włącza słońce: mapę i dolny pasek z porą roku i godziną</td><td>tak</td></tr>
+      <tr><td><code>data-pasek</code></td><td>ukrywa dolny pasek z porami roku i godziną</td><td>nie</td></tr>
+      <tr><td><code>data-slonce</code></td><td>włącza mapę słońca oraz wschód i zachód</td><td>tak</td></tr>
       <tr><td><code>data-budowa</code></td><td>wyłącza oś budowy (budowę w czasie)</td><td>nie</td></tr>
       <tr><td><code>data-opisy</code></td><td>ukrywa pasek pod makietą: wschód i zachód słońca, podpowiedź o przesuwaniu</td><td>nie</td></tr>
       <tr><td><code>data-linki</code></td><td>karty domów w tym samym oknie</td><td>tu</td></tr>
@@ -174,7 +176,7 @@ function kod(){const s=document.querySelector('[name=s]:checked').value,U=ustawi
     $('kod').textContent=`<iframe src="${znak(TU+'makieta/index.html'+(q?'?'+q:''))}" title="Makieta 3D osiedla Wrzosowy Azyl" loading="lazy" allow="fullscreen" style="width:100%;height:${h};border:0"></iframe>`;return}
   const baza=s==='serwer'?$('adres').value.trim().replace(/\/*$/,'/'):TU;
   $('kod').textContent=`<div class="wrzosowy-azyl-makieta"${U.map(([k,v])=>` data-${k}="${v}"`).join('')}></div>\n<script src="${znak(baza)}widget.js" async><\/script>`}
-function podglad(){const d=document.createElement('div'),s=document.createElement('script');d.className='wrzosowy-azyl-makieta';ustawienia().forEach(([k,v])=>d.dataset[k]=v);s.src='widget.js?v=ca53ab86';$('podglad').replaceChildren(d,s)}
+function podglad(){const d=document.createElement('div'),s=document.createElement('script');d.className='wrzosowy-azyl-makieta';ustawienia().forEach(([k,v])=>d.dataset[k]=v);s.src='widget.js?v=aa65f311';$('podglad').replaceChildren(d,s)}
 const odswiez=()=>{kod();podglad()};
 u.addEventListener('change',odswiez);u.addEventListener('submit',e=>e.preventDefault());u.addEventListener('reset',()=>setTimeout(odswiez));
 $('sposob').addEventListener('change',kod);$('adres').addEventListener('input',kod);odswiez();

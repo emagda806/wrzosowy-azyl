@@ -3,10 +3,10 @@
 (()=>{
   /* gdy wtyczka do przyspieszania strony sklei skrypty, adres pliku jest inny: wtedy adres domyślny */
   const s=document.currentScript,src=s&&/\/widget\.js(\?|$)/.test(s.src)?s.src:'https://emagda806.github.io/wrzosowy-azyl/widget/widget.js',ADRES=new URL('makieta/index.html',src).href,
-    USTAWIENIA=['dom','widok','miesiac','godzina','start','przyciski','slonce','budowa','opisy','linki','kolor','tlo'];
+    USTAWIENIA=['dom','widok','miesiac','godzina','start','przyciski','slonce','pasek','budowa','opisy','linki','kolor','tlo'];
   function wstaw(el){if(el.dataset.gotowe)return;el.dataset.gotowe='1';
     const f=document.createElement('iframe'),tel=matchMedia('(max-width:760px)').matches;
-    const q=new URLSearchParams({v:/*wersja*/'ca53ab86'});USTAWIENIA.forEach(k=>el.dataset[k]&&q.set(k,el.dataset[k]));f.src=ADRES+'?'+q;f.title='Makieta 3D osiedla Wrzosowy Azyl';f.loading='lazy';f.allow='fullscreen';f.allowFullscreen=true;
+    const q=new URLSearchParams({v:/*wersja*/'aa65f311'});USTAWIENIA.forEach(k=>el.dataset[k]&&q.set(k,el.dataset[k]));f.src=ADRES+'?'+q;f.title='Makieta 3D osiedla Wrzosowy Azyl';f.loading='lazy';f.allow='fullscreen';f.allowFullscreen=true;
     const ZWYKLY=`display:block;box-sizing:border-box;width:100%;max-width:none;min-width:0;margin:0;padding:0;border:0;height:${tel?'min(76vh,660px)':'min(88vh,900px)'}`;
     const zwykly=()=>{f.style.cssText=ZWYKLY;if(el.dataset.wysokosc)f.style.height=el.dataset.wysokosc};zwykly();
     let pelny=false,html='',body='';
