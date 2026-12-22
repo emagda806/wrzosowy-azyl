@@ -315,7 +315,7 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
 .walkpad{position:absolute;z-index:7;right:12px;bottom:64px;display:none;flex-direction:column;gap:8px}
 .walkpad button{all:unset;width:52px;height:52px;border-radius:50%;background:rgba(247,247,244,.94);box-shadow:0 4px 14px rgba(27,29,27,.16);display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none}
 .walkpad button:active{background:var(--c-grafit);color:#F7F7F4}
-@media (max-width:760px){
+@media (max-width:760px), (max-height:500px) and (max-width:1000px){
   .pnav{gap:0!important;padding-top:0;height:56px;flex-wrap:nowrap}
   .pnav a:not(.pnav__brand):not(.pnav__cta){display:none}
   .pnav a.pnav__cta{padding:8px 14px;font-size:13px}
@@ -419,6 +419,12 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
   .tabbar a.on{color:var(--c-grafit);border-top-color:var(--c-wrzos)}
   body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
   body.is-full .tabbar{display:none}
+}
+/* telefon w poziomie: makieta na wysokość ekranu, bez dolnego paska sekcji */
+@media (max-height:500px) and (max-width:1000px){
+  #wrap{height:calc(100svh - 64px)!important;min-height:0!important}
+  .tabbar{display:none!important}body{padding-bottom:0!important}
+  .hero__img img{max-height:60svh}
 }
 </style>
 </head>
@@ -2218,12 +2224,12 @@ function mobTip(s){let t=document.querySelector('#wrap .tip');if(!t){t=document.
 ren.domElement.addEventListener('dblclick',()=>{if(sel&&!walking)setInterior(true)});
 
 {const fb=document.getElementById('fsBtn');fb.onclick=()=>{const on=document.body.classList.toggle('is-full');fb.innerHTML=on?IC_CLOSE+' Zamknij':IC_FULL+' Pełny ekran';
-  if(on&&document.documentElement.requestFullscreen&&matchMedia('(max-width:760px)').matches)document.documentElement.requestFullscreen().catch(()=>{});
+  if(on&&document.documentElement.requestFullscreen&&matchMedia('(max-width:760px), (max-height:500px) and (max-width:1000px)').matches)document.documentElement.requestFullscreen().catch(()=>{});
   if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('is-full')&&!walking)fb.click()});
  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('is-full'))fb.click()})}
 /* telefon: poza pełnym ekranem makieta nie łapie przewijania (palec przewija stronę, stuknięcie wybiera dom); obracanie na pełnym ekranie */
-const MOB=matchMedia('(max-width:760px)');
+const MOB=matchMedia('(max-width:760px), (max-height:500px) and (max-width:1000px)');
 function syncTouch(){const lock=MOB.matches&&!document.body.classList.contains('is-full')&&!walking;ctl.enabled=!lock;ren.domElement.style.touchAction=lock?'pan-y':'none';wrap.classList.toggle('is-locked',lock)}
 /* gesty w trybie przewijania: palec w bok obraca, w pionie przewija stronę, dwa palce przybliżają */
 {const tp=new Map(),el=ren.domElement,sph=new THREE.Spherical(),off=new THREE.Vector3();
