@@ -3,6 +3,7 @@
 Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 
 ## Do potwierdzenia
+- [ ] Godziny słońca w ogrodach nie uwzględniają drzew. Szacunek z drzewami sąsiada dla 1A: czerwiec ok. 8,8 h zamiast 12,8 h, marzec 6,4 h zamiast 8,8 h. Do decyzji: przeliczyć albo dopisać uwagę
 - [ ] Projekty zagospodarowania działek 207/8–207/13: ustawienie budynków 2–7 jest z ogólnego planu osiedla (budynek 1 przesunięty o 1,1 m wg projektu)
 - [ ] Wysokość budynków 3–7 (odczytana z wizualizacji). Potrzebne zdjęcie od frontu, przekrój albo elewacja
 - [ ] Budynki 4 i 6: opis na stronie nadal mówi „parterowy 116 m²”, 2 łazienki i cena 1 129 000 zł. Potrzebne aktualne metraże, liczba łazienek i cena. Gotowe wnętrza jak w 3 razem z opisem i ceną jak w 3 są w zapisie `833371d`, odłożone na prośbę inwestora
@@ -22,6 +23,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - W bliźniakach każdy lokal ma swój śmietnik i ogrodzenie od sąsiada: z tyłu od ściany do granicy, z przodu od garażu do środkowego słupka bramy.
 - Tarasy z tej samej kostki co podjazdy.
 - Oświetlenie LED: pod skosami dachu i w górnej belce ramy przy tarasie, świeci w dół o zmroku.
+- Działka po lewej od 1A: gęsty pas sosen i świerków za płotem, ok. 9–14 m (zdjęcie; wysokości i liczba drzew przyjęte na oko).
 - Krzewy: kępy przy tylnym ogrodzeniu i w tylnych rogach, nigdy przed tarasami.
 - Stacja transformatorowa: 2,66 × 3,66 m, przy rogu działki 1A w pasie drogi; droga zaczyna się za nią, 5,4 m od granicy (projekt dz. 207/7). Drzwi od strony drogi i kolory przyjęte ze zdjęcia/planu.
 - Pompy ciepła: przy bocznej ścianie, tuż przy przednim narożniku (projekt dz. 207/7); wygląd ze zdjęcia: okrągła kratka, czarne podstawy, żwir z obrzeżem. Domy 5 i 7: strona pomieszczenia technicznego - do potwierdzenia.
