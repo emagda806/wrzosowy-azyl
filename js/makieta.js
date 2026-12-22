@@ -494,13 +494,17 @@ let nrK=1;requestAnimationFrame(function loop(t){requestAnimationFrame(loop);if(
    na bryłach (ściany + dachy). Wynik = godziny bezpośredniego słońca. */
 const occ=[];scene.updateMatrixWorld(true);
 scene.traverse(o=>{if(o.isMesh&&o.userData.occ)occ.push({m:o,b:new THREE.Box3().setFromObject(o)})});
-/* istniejące drzewa sąsiada przy 1A też zabierają słońce: korona jako nieprzezroczysta elipsoida [środek, promień poziomy i pionowy] (drzewa w ogrodach osiedla to tylko dekoracja, więc ich nie liczymy) */
-{const el=(x,z,y,a,b)=>{const o=new THREE.Vector3(),d=new THREE.Vector3();occ.push({b:new THREE.Box3(new THREE.Vector3(x-a,y-b,z-a),new THREE.Vector3(x+a,y+b,z+a)),m:{raycast(rc,hits){
-   o.copy(rc.ray.origin);d.copy(rc.ray.direction);o.set((o.x-x)/a,(o.y-y)/b,(o.z-z)/a);d.set(d.x/a,d.y/b,d.z/a);const A=d.dot(d),B=o.dot(d),D=B*B-A*(o.dot(o)-1);if(D<0)return;const t=(-B+Math.sqrt(D))/A;if(t>0)hits.push({distance:t,point:rc.ray.at(t,new THREE.Vector3()),object:this})}}})};
- IGLASTE.forEach(([x,z,s,g])=>g?el(x,z,5.1*s,1.55*s,4.9*s):el(x,z,7.3*s,1.9*s,3*s));DRZEWA.concat(DALEKIE).forEach(([x,z,s])=>{if(x<-104&&x>-160&&z>-22&&z<34)el(x,z,4.1*s,2.1*s,1.7*s)})}
+/* istniejące drzewa sąsiada przy 1A też zabierają słońce, ale nie całe: korona to elipsoida [x, z, wysokość środka, promień poziomy, pionowy, k],
+   a przez c metrów korony przechodzi e^(-k·c) światła; przez środek sosny ok. 40%, świerka 20%, drzewa liściastego 25% (założenie).
+   Drzewa w ogrodach osiedla to tylko dekoracja, więc ich nie liczymy */
+const KORONY=IGLASTE.map(([x,z,s,g])=>g?[x,z,5.1*s,1.55*s,4.9*s,0.5]:[x,z,7.3*s,1.9*s,3*s,0.24]).concat(DRZEWA.concat(DALEKIE).filter(([x,z])=>x<-104&&x>-160&&z>-22&&z<34).map(([x,z,s])=>[x,z,4.1*s,2.1*s,1.7*s,0.33]));
+function przezKorony(o,d){let c=0;for(const [x,z,y,a,b,k] of KORONY){const ox=(o.x-x)/a,oy=(o.y-y)/b,oz=(o.z-z)/a,dx=d.x/a,dy=d.y/b,dz=d.z/a,A=dx*dx+dy*dy+dz*dz,B=ox*dx+oy*dy+oz*dz,D=B*B-A*(ox*ox+oy*oy+oz*oz-1);
+  if(D<=0)continue;const q=Math.sqrt(D),t=(-B+q)/A;if(t>0)c+=k*(t-Math.max(0,(-B-q)/A))}return Math.exp(-c)}
 const rc=new THREE.Raycaster(),hits=[];
 function blocked(o,d,far){rc.ray.origin.copy(o);rc.ray.direction.copy(d);rc.near=0;rc.far=far;
   for(const {m,b} of occ){if(!rc.ray.intersectsBox(b))continue;hits.length=0;m.raycast(rc,hits);if(hits.length)return true}return false}
+/* ile słońca dociera: 0 = cień budynku, 1 = pełne, pomiędzy = przez korony drzew */
+const slonce=(o,d)=>blocked(o,d,220)?0:przezKorony(o,d);
 const pip=(p,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];
   if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 const SP=[],UPV=new THREE.Vector3(0,1,0),tmp=new THREE.Vector3();
@@ -527,7 +531,7 @@ async function computeHeat(){const my=++job,prog=document.getElementById('heatPr
   const sets=days.map(D=>sunDirs(D,step)),acc=new Float32Array(SP.length),bk=new Float32Array(SP.length*3),o=new THREE.Vector3(),bof=h=>h<11?0:h<15?1:2;
   const mx=sets.reduce((s,x)=>s+x.len,0)/sets.length;
   for(let i=0;i<SP.length;i++){const p=SP[i];o.set(p.x,0.5,p.z);let h=0;
-    for(const s of sets)s.dirs.forEach((d,j)=>{if(!blocked(o,d,220)){h+=step;bk[i*3+bof(s.hr[j])]+=step/sets.length}});
+    for(const s of sets)s.dirs.forEach((d,j)=>{const w=slonce(o,d);if(w){h+=step*w;bk[i*3+bof(s.hr[j])]+=step*w/sets.length}});
     acc[i]=h/sets.length;
     if(i%300===0){prog.textContent=`liczę… ${Math.round(i/SP.length*100)}%`;await new Promise(r=>setTimeout(r));if(my!==job)return}}
   heatMax=mx;HS={};
@@ -840,7 +844,7 @@ function computeWindowSun(){if(!INT)return;const g=INT.g,PL=planOf(INT.id),o=uni
     for(let u=u0+0.3;u<u1-0.2;u+=0.5)for(let v=v0+0.3;v<v1-0.2;v+=0.5)pts.push(g.localToWorld(new THREE.Vector3(ox+dir*u*sx,0.6,B.zn+v*sz)));
     const{dirs}=sunDirs(+doy.value,0.25);let hrs=0,best=0,bestI=-1;const prof=[];
     dirs.forEach((dv,i)=>{let lit=0;for(const p of pts){rc.ray.origin.copy(p);rc.ray.direction.copy(dv);rc.far=220;let bl=false;
-        for(const{m,b}of all){if(!rc.ray.intersectsBox(b))continue;hits.length=0;m.raycast(rc,hits);if(hits.length){bl=true;break}}if(!bl)lit++}
+        for(const{m,b}of all){if(!rc.ray.intersectsBox(b))continue;hits.length=0;m.raycast(rc,hits);if(hits.length){bl=true;break}}if(!bl)lit+=przezKorony(p,dv)}
       const fr=lit/pts.length;prof.push(fr);if(fr>=0.05)hrs+=0.25;if(fr>best){best=fr;bestI=i}});
     res[name]={hrs,best,prof}});
   WS={day:document.getElementById('dOut').textContent,res};paint()}
@@ -901,7 +905,7 @@ document.getElementById('e2Btn').onclick=function(){e2g.visible=!e2g.visible;thi
 /* liczenie od nowa: tools/slonce.js zapisuje wynik do js/slonce-dane.js */
 function monthly(id){const o=units[id],v=new THREE.Vector3(),out=[];
   MDAYS.forEach(([D])=>{const{dirs}=sunDirs(D,0.5),terr={};let sum=0;
-    o.sp.forEach(i=>{const p=SP[i];v.set(p.x,0.5,p.z);let h=0;for(const d of dirs)if(!blocked(v,d,220))h+=0.5;sum+=h;if(p.t)(terr[p.t]=terr[p.t]||[]).push(h)});
+    o.sp.forEach(i=>{const p=SP[i];v.set(p.x,0.5,p.z);let h=0;for(const d of dirs)h+=0.5*slonce(v,d);sum+=h;if(p.t)(terr[p.t]=terr[p.t]||[]).push(h)});
     out.push({g:sum/o.sp.length,t:Object.fromEntries(Object.entries(terr).map(([k,a])=>[k,a.reduce((x,y)=>x+y,0)/a.length]))})});
   return out}
 

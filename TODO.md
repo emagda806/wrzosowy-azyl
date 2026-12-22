@@ -23,7 +23,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Tarasy z tej samej kostki co podjazdy.
 - Oświetlenie LED: pod skosami dachu i w górnej belce ramy przy tarasie, świeci w dół o zmroku.
 - Cała działka po lewej od 1A zarośnięta drzewami i krzakami aż do obwodnicy (inwestor, zasięg ze zdjęcia lotniczego; liczba i wysokość drzew przyjęte na oko).
-- Godziny słońca liczą cień drzew sąsiada przy 1A (korony jako pełne bryły, wynik ostrożny): 1A czerwiec ok. 8,5 h, marzec ok. 5,8 h.
+- Godziny słońca liczą cień drzew sąsiada przy 1A; korony przepuszczają część światła (przez środek sosny ok. 40%, świerka 20%, drzewa liściastego 25%, przyjęte bez potwierdzenia): 1A czerwiec ok. 9,2 h, marzec ok. 6,2 h.
 - Działka po lewej od 1A: gęsty pas sosen i świerków za płotem, ok. 9–14 m (zdjęcie; wysokości i liczba drzew przyjęte na oko).
 - Krzewy: kępy przy tylnym ogrodzeniu i w tylnych rogach, nigdy przed tarasami.
 - Stacja transformatorowa: 3,66 × 2,66 m, przy rogu działki 1A, na pasie zieleni i trochę na drodze, drzwi od strony pola (inwestor; w projekcie dz. 207/7 była obrócona i w pasie drogi). Droga kończy się równo z działką 1A.
