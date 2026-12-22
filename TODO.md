@@ -16,7 +16,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Ogrodzenie panelowe z każdej strony, także od ulicy, 1,7 m razem z podmurówką.
 - Przy wjazdach ciemne stalowe słupki jak przy budynku 1, we wszystkich domach.
 - Nad wejściami nie ma daszków, we wszystkich domach.
-- Za Domem 7 będzie jeszcze 7 działek z takimi samymi domami. Celowo nie pokazujemy ich na makiecie.
+- Za Domem 7 będzie jeszcze 7 działek z takimi samymi domami. Celowo nie pokazujemy ich na makiecie, przedłużona jest tylko droga.
 
 ## Do zrobienia po akceptacji
 - [ ] Przycisk „Zobacz makietę 3D” na stronie inwestycji
