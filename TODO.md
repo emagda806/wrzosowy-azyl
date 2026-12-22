@@ -57,3 +57,5 @@ Po każdej poprawce porównać wersje (katalog na zrzuty musi istnieć):
 `node tools/porownaj.js stary.html index.html katalog-na-zrzuty`
 
 Po zmianie brył, ogrodów lub drzew przeliczyć słońce: `node tools/slonce.js`
+
+Przed każdą publikacją: `node tools/wersja.js` (inaczej telefon może pokazać starą makietę z pamięci)

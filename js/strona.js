@@ -72,7 +72,9 @@ function renderCmp(){const el=document.getElementById('cmp');const ids=ORDER,got
 /* ---------- WCZYTYWANIE MAKIETY 3D ----------
    Strona startuje bez biblioteki 3D. Komputer: makieta wczytuje się sama, gdy dojdzie się do niej przewijaniem.
    Telefon: zostaje obraz z przyciskiem, makieta po stuknięciu. */
-const skrypt=src=>new Promise((ok,zle)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();zle(new Error(src))};document.head.appendChild(e)});
+/* numer wersji z adresu tego pliku (dopisuje go tools/wersja.js) */
+const WERSJA=new URL(document.currentScript.src).search;
+const skrypt=src=>new Promise((ok,zle)=>{const e=document.createElement('script');e.src=src+WERSJA;e.onload=ok;e.onerror=()=>{e.remove();zle(new Error(src))};document.head.appendChild(e)});
 let makietaP=null;
 function uruchomMakiete(){if(makietaP)return makietaP;const st=document.getElementById('start3d'),b=st.querySelector('button'),t=b.textContent;b.textContent='Wczytuję makietę…';b.disabled=true;
   makietaP=skrypt('js/three.js').then(()=>skrypt('js/makieta.js')).then(()=>{if(!window.makietaGotowa)throw new Error('makieta');return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}).then(()=>{st.classList.add('koniec');setTimeout(()=>st.remove(),500)});

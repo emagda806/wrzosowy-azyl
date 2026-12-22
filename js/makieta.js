@@ -29,7 +29,7 @@ function clip(poly,c,e,keep){const out=[],f=p=>((p[0]-c[0])*e[0]+(p[1]-c[1])*e[1
 scene.fog=new THREE.Fog(0xEDEEEA,230,560);
 /* teren wokół: ortofotomapa Geoportalu (wiosna), odbarwiona i rozjaśniona do koloru tła planu */
 const groundM=MS(0xEEF1E9);const ground=BX(1200,0.4,900,groundM,false);ground.position.y=-0.2;scene.add(ground);
-new THREE.TextureLoader().load('img/teren.webp',tx=>{tx.anisotropy=ren.capabilities.getMaxAnisotropy();groundM.map=tx;groundM.color.set(0xffffff);groundM.needsUpdate=true});
+new THREE.TextureLoader().load('img/teren.webp'+WERSJA,tx=>{tx.anisotropy=ren.capabilities.getMaxAnisotropy();groundM.map=tx;groundM.color.set(0xffffff);groundM.needsUpdate=true});
 
 
 const C={gr:0x5b5d60,roof:0x74787c,white:0xf3f1ec,wood:0xc0925f,glass:0x2e3338,pv:0x1f2733,wallW:0xeeece6,door:0x74777b,terr:0xd8d4cc};
