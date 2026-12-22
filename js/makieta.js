@@ -255,7 +255,7 @@ const MOV=[],VAUT=4.2;
 function onRoad(o,s,off){const{a,mx,mn}=ROAD;o.position.x=mx+Math.sin(a)*off+s*Math.cos(a);o.position.z=-(mn-Math.cos(a)*off)-s*Math.sin(a)}
 /* auta jeżdżą drogą wewnętrzną z kostki (5 m, jak na planie osiedla na stronie), piesi idą poboczem */
 /* przy 1A droga się kończy i auta zawracają; z drugiej strony przyjeżdżają drogą zza Domu 7. Ruch prawostronny, równe odstępy, piesi zostają przy osiedlu */
-const ZAW=1.1,LIMZ=-(ROAD.L/2-ROAD.pocz-3.6),LIMW=ROAD.L/2+ROAD.dalej-0.6,LIMP=ROAD.L/2-6.5;/* piesi zawracają przed stacją */
+const ZAW=1.2,LIMZ=-(ROAD.L/2-ROAD.pocz-3.6),LIMW=ROAD.L/2+ROAD.dalej-0.6,LIMP=ROAD.L/2-6.5;/* piesi zawracają przed stacją */
 [0,1,3,-1].forEach((c,i)=>{const D=LIMW-LIMZ,f=(i/4+0.09)*2*D,dir=f<D?1:-1,o=c<0?sportowe():car(CARC[c]);o.userData.sport=c<0;scene.add(o);MOV.push({o,s:dir>0?LIMZ+f:LIMW-(f-D),off:ROAD.os+dir*ZAW,dir,v:VAUT,t:-1,kind:'car'})});
 /* piesi: ruch prawostronny po pasie zieleni, każdy na swojej ścieżce (x = odległość od środka pasa) i w jednym tempie, więc nikt nikogo nie wyprzedza ani w nikogo nie wchodzi.
    u = droga przebyta w pętli: tam, zawrotka półkolem, z powrotem, zawrotka. Pary idą obok siebie */
