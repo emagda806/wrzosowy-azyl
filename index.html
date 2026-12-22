@@ -511,6 +511,7 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
     </div>
     <div class="panel__foot"><span class="mono" id="sunInfo"></span><span class="mono" id="walkHint" style="display:none">W A S D · Esc</span><span id="orbitHint"></span></div>
   </div>
+  <p class="seclink" id="zastrzezenie">Makieta poglądowa, nie stanowi oferty.</p>
 </section>
 
 
@@ -2131,8 +2132,7 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
    /* chodniki, wejścia, zadaszenia */
    const lm=(w,h,d,col,x,y,z,cast=true)=>{const o=BX(w,h,d,MS(col),cast);o.position.set(x,y,z);grp.add(o);return o},zf=B.d/2,PAV=0xD3D1CB;
    if(B.twin)[-1,1].forEach(sd=>{const x0=B.gw/2+0.3,x1=B.w/2+1.55;
-     lm(x1-x0,0.06,1.3,PAV,sd*(x0+x1)/2,0.03,zf+0.75,false);lm(1.3,0.06,4,PAV,sd*(B.w/2+0.9),0.03,zf-0.6,false);
-     lm(0.06,2.2,1.0,0x2E3338,sd*(B.w/2+0.03),1.1,zf-1.8,false);lm(1.4,0.14,2.4,0xF3F1EC,sd*(B.w/2+0.7),2.65,zf-1.8)});
+     lm(x1-x0,0.06,1.3,PAV,sd*(x0+x1)/2,0.03,zf+0.75,false)});
    else{lm(2.95,0.06,1.8,PAV,(lx+B.gw/2+0.3+3.9)/2,0.03,zf+1.1,false);lm(2.6,0.14,1.6,0xF3F1EC,2.6,2.65,zf+0.8)}
    /* krzewy i trawy ozdobne przy ogrodzeniu */
    const zN=-(nN-c[1])+1.1,half=B.twin?13.5:13.5,SH=[0x8FA673,0x9DB37F,0x7F9866,0xA9B98C];
@@ -2358,7 +2358,10 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=PLANS[U[id].t],h
   PL.win.forEach(([s,a,b,sill=0.05,head=2.25])=>{const door=sill<0.02&&head<2.2,m=door?o.m.door:o.m.glass,H=head-sill,y=(sill+head)/2;let pn;
     if(s[0]==='v'){const x0=X(a),x1=X(b);pn=BX(Math.abs(x1-x0),H,0.06,m,false);pn.position.set((x0+x1)/2,y,s==='v0'?-d/2-0.44:d/2+0.44)}
     else{const L=(b-a)*sz,sg=(s==='u1'?1:-1)*(B.twin?o.sd:1);pn=BX(0.06,H,L,m,false);pn.position.set(sg*(w/2+0.03),y,(Z(a)+Z(b))/2)}
-    pn.userData.ids=[id];pn.userData.grp=h.parent;picks.push(pn);h.add(pn)})});
+    pn.userData.ids=[id];pn.userData.grp=h.parent;picks.push(pn);h.add(pn)});
+  /* bliźniaki: daszek nad drzwiami frontowymi, od garażu za drzwi (jak na wizualizacji); wejście tylko od frontu */
+  const dr=B.twin&&PL.win.find(x=>x[0]==='v1');if(dr){const xa=B.gw/2+0.3,xb=(dr[2]+0.9)*sx,cn=BX(xb-xa,0.14,1.1,MS(0xF3F1EC));
+    cn.position.set(o.sd*((xa+xb)/2-w/2),2.5,d/2+0.95);cn.userData.ids=[id];cn.userData.grp=h.parent;picks.push(cn);h.add(cn)}});
 /* taras boczny (z meblami) przesunięty na wprost największego okna salonu, jak na rzucie zagospodarowania */
 Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=PLANS[U[id].t],t2=o.terr&&o.terr[1]&&o.terr[1][1];if(!PL||!t2)return;
   /* wymiary z rzutów: bliźniaki – taras 7,9 m kończy się na linii wiatrołapu; dom 175 – 3 × 8,4 m (25 m²) */
