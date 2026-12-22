@@ -73,11 +73,11 @@ function gable({w,d,e,r,m,pv,garage=0,skylights=0,rn=0.4,rs=0.4,ps=0}){
 
 const units={},picks=[],shared=[];
 const reg=(grp,ids)=>grp.traverse(o=>{if(o.isMesh){o.userData.ids=ids;o.userData.grp=grp;picks.push(o)}});
-/* etykiety nad domami: sprzedane i zarezerwowane mają słowo i ciemne tło; dwie sprzedane połówki bliźniaka dostają jedną wspólną */
+/* etykiety nad domami. Na telefonie (nie ma tam legendy) sprzedane i zarezerwowane mają słowo i ciemne tło, a dwie sprzedane połówki bliźniaka jedną wspólną; na komputerze sama kropka */
 function label(id,local,grp){const el=document.createElement('div'),s=U[id].s,A=id.replace(/B$/,'A'),para=s==='s'&&id!==A&&units[A]&&U[A].s==='s';el.className='lbl';
-  el.innerHTML=`<i class="dot dot--${s}"></i>${id}${s==='d'?'':' · '+STATUS[s][0].toLowerCase()}`;labels.appendChild(el);
+  el.innerHTML=`<i class="dot dot--${s}"></i><span class="lbl__k">${id}</span>${s==='d'?'':`<span class="lbl__m">${id} · ${STATUS[s][0].toLowerCase()}</span>`}`;labels.appendChild(el);
   units[id].el=el;grp.updateMatrixWorld();units[id].anchor=local.applyMatrix4(grp.matrixWorld);
-  if(para){el.hidden=true;units[A].zB=id;units[A].anchor.lerp(units[id].anchor,0.5);units[A].el.innerHTML=`<i class="dot dot--s"></i>${A}, ${id} · sprzedane`}}
+  if(para){units[id].zA=A;units[A].zB=id;units[A].srodek=units[A].anchor.clone().lerp(units[id].anchor,0.5);units[A].el.querySelector('.lbl__m').textContent=`${A}, ${id} · sprzedane`}}
 function slab(w,d,x,z,m,grp){const s=BX(w,0.16,d,m,false);s.position.set(x,0.08,z);grp.add(s);return s}
 
 /* okna garażu 160 cm, wysoko pod okapem (hp 170) */
@@ -483,7 +483,7 @@ const zl=n=>n.toLocaleString('pl-PL',{maximumFractionDigits:0});
 let tagOpen=false;
 function paint(){
   for(const id in units){const o=units[id],on=vis(id);o.pm.color.copy(id===sel?new THREE.Color('#E7DEE5'):on?MODES[cmode].col(U[id]):new THREE.Color('#E9EAE5'));
-    fade(o.m,on);o.el.className='lbl lbl--'+U[id].s+(id===sel||o.zB&&o.zB===sel?' sel':'')+(on?'':' off');o.lw=0}
+    fade(o.m,on);o.el.className='lbl lbl--'+U[id].s+(id===sel?' sel':'')+(o.zB&&o.zB===sel?' sel-m':'')+(o.zA?' lbl--para':'')+(on?'':' off');o.lw=0}
   shared.forEach(([ids,m])=>fade(m,ids.some(vis)));
   renderRank();if(typeof renderCmp==="function")document.querySelectorAll("[data-yr]").forEach(r=>r.classList.toggle("sel",r.dataset.yr===sel));
   document.getElementById('legend').innerHTML=heatOn?heatLegend():MODES[cmode].leg().map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
@@ -614,8 +614,9 @@ new ResizeObserver(()=>{cam.aspect=wrap.clientWidth/H();cam.updateProjectionMatr
 const v=new THREE.Vector3(),cp=document.getElementById('compass');
 let widac=true;new IntersectionObserver(e=>{widac=e[e.length-1].isIntersecting}).observe(wrap);
 let nrK=1;requestAnimationFrame(function loop(t){requestAnimationFrame(loop);if(!widac&&!document.body.classList.contains('is-full'))return;walkStep(t||0);if(!walking)ctl.update();/* cienie co drugą klatkę: oko tego nie widzi, a to najcięższa część rysowania */ren.shadowMap.autoUpdate=!(nrK=++nrK%2);ren.render(scene,cam);ren.shadowMap.autoUpdate=true;cp.style.transform=`rotate(${ctl.getAzimuthalAngle()}rad)`;
-  const W=wrap.clientWidth,Hh=H();const ZAJ=[];for(const id in units){const o=units[id];if(o.el.hidden)continue;v.copy(o.anchor).project(cam);o.el.style.display=v.z>1?'none':'';if(v.z>1)continue;
-    /* gdy etykiety by się zakryły, druga idzie wyżej */
+  const W=wrap.clientWidth,Hh=H();const ZAJ=[];for(const id in units){const o=units[id];v.copy(MOB.matches&&o.srodek||o.anchor).project(cam);o.el.style.display=v.z>1?'none':'';if(v.z>1)continue;
+    /* telefon: gdy etykiety by się zakryły, druga idzie wyżej */
+    if(!MOB.matches){o.el.style.left=(v.x+1)/2*W+'px';o.el.style.top=(1-v.y)/2*Hh+'px';o.lw=0;continue}if(o.zA)continue;
     if(!o.lw){o.lw=o.el.offsetWidth;o.lh=o.el.offsetHeight}const x=(v.x+1)/2*W;let y=(1-v.y)/2*Hh;for(let k=0;k<4;k++){const z=ZAJ.find(q=>Math.abs(q[0]-x)<(q[2]+o.lw)/2+3&&Math.abs(q[1]-y)<o.lh+2);if(!z)break;y=z[1]-o.lh-2.5}ZAJ.push([x,y,o.lw]);
     o.el.style.left=x+'px';o.el.style.top=y+'px'}
   for(const r of ROOMEL){v.copy(r.p).project(cam);r.el.style.display=(v.z>1||r.off||!r.vis)?'none':'';r.el.style.left=((v.x+1)/2*W)+'px';r.el.style.top=((1-v.y)/2*Hh)+'px'}

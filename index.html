@@ -168,7 +168,7 @@ h2{font-size:var(--fs-2xl);font-weight:300;line-height:1.02;letter-spacing:-.025
 .chip--sm.on,.chip.on{background:var(--c-grafit);color:#F7F7F4}
 .chip .n{font-size:11px;font-weight:400;opacity:1;color:inherit}
 .lbl{font-family:var(--f-mono);font-size:10.5px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;line-height:1.6;color:var(--c-grafit);background:rgba(247,247,244,.92);border:0;padding:3px 8px}
-.lbl--s{background:#3A3D38;color:#F7F7F4}.lbl--r{background:var(--s-rezerwacja);color:#fff}.lbl--s .dot,.lbl--r .dot{background:currentColor}.lbl[hidden]{display:none}
+.lbl__m{display:none}
 .lbl.sel{background:var(--c-wrzos);color:#F7F7F4}
 .room{font-size:10.5px;font-weight:400;letter-spacing:.06em;padding:3px 8px;background:rgba(247,247,244,.92)}
 .status{font-size:11px;letter-spacing:.04em;line-height:1.4;padding:3px 9px 3px 8px;gap:6px}
@@ -391,6 +391,8 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
   .sunbar .icbtn{min-width:38px!important;min-height:38px!important}
   .sunbar .val{font-size:13px}
   .lbl{font-size:10px!important;padding:2px 6px!important;letter-spacing:.03em}
+  .lbl__m{display:inline}.lbl__k:has(+.lbl__m){display:none}.lbl--para{display:none!important}
+  .lbl--s{background:#3A3D38;color:#F7F7F4}.lbl--r{background:var(--s-rezerwacja);color:#fff}.lbl--s .dot,.lbl--r .dot{background:currentColor}.lbl.sel,.lbl.sel-m{background:var(--c-wrzos);color:#F7F7F4}
   .ov,.fsbtn{font-size:10px}
   #makieta>.lede{display:none}
   #makieta>h2{margin-bottom:20px!important}
