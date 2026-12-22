@@ -302,6 +302,8 @@ b,strong{font-weight:600}
 .tabbar{display:none}
 .fsbtn{position:static;cursor:pointer;font:inherit;font-family:var(--f-mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--c-grafit)}
 body.is-full{overflow:hidden}
+/* strona pod makietą nie prześwituje pod paskiem przeglądarki (iOS) */
+body.is-full{visibility:hidden}body.is-full #wrap{visibility:visible}
 body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!important;height:100dvh!important;min-height:0!important}
 /* ---------- telefon: immersyjnie, jedna kolumna, przyciski pod palec ---------- */
 /* pasek widoku: gdzie jestem i jak wyjść (wnętrze, poddasze, spacer) */
@@ -359,7 +361,6 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
   #mapa svg{width:100%;height:auto}
   .nextcard{padding:22px}
   .seclink a{display:inline-block;margin:8px 0 0}
-  body.is-full .tag{bottom:96px!important}
   /* kompaktowo: mniej zasłania makietę */
   .chip,.chip--sm{min-height:34px!important;padding:5px 11px!important;font-size:13px!important}
   .toolbar{gap:16px;padding:8px 12px}.toolbar .k{font-size:10px}
@@ -419,6 +420,13 @@ body.is-full #wrap{position:fixed!important;inset:0;z-index:200;height:100vh!imp
   .tabbar a.on{color:var(--c-grafit);border-top-color:var(--c-wrzos)}
   body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
   body.is-full .tabbar{display:none}
+}
+/* pełny ekran na telefonie w pionie: pasek słońca nad kreską systemową i z dala od zaokrąglonych rogów */
+@media (max-width:760px) and (orientation:portrait){
+  body.is-full .sunbar{left:16px!important;right:16px!important;bottom:max(28px,env(safe-area-inset-bottom))!important;border-radius:99px;padding:6px 8px!important;box-shadow:0 4px 16px rgba(27,29,27,.12)}
+  body.is-full .viewbar{bottom:86px}
+  body.is-full .tip{bottom:88px}
+  body.is-full .walkpad{bottom:136px}
 }
 /* telefon w poziomie: makieta na wysokość ekranu, bez dolnego paska sekcji */
 @media (max-height:500px) and (max-width:1000px){
