@@ -393,16 +393,17 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
    const lx=B.twin?0:-B.w/2+B.gw/2;
    /* kostka wg zdjęcia z budowy: kończy się między drzwiami a okienkiem przy wejściu (krawędzie okien z rzutów), okienko jest już poza kostką */
    const kL=B.twin?-5.7:-B.w/2,kR=B.twin?5.7:3.5,kx=(kL+kR)/2,gx=c[0]+kx*Math.cos(ang)+Math.sin(ang)*(c[1]-nS(c[0])),gh=B.twin?5.25:0,
-     /* domy 5 i 7 (inwestor): furtka w osi drzwi wejściowych (z rzutu: 7,9 m od ściany), po jej lewej brama 5 m w świetle; gL i gR = skrajne słupki */
-     fu=-B.w/2+7.9-kx,fs=fu-0.525,gL=B.twin?-gh:fs-5.15,gR=B.twin?gh:fu+0.525,osA=kx+fs-0.075-2.5;/* auto domu 7 jeździ środkiem bramy: mija słupki o co najmniej 0,6 m */
-   seg(SWp,NW);seg(NW,NE);seg(SWp,SEp,x=>x>gx+gL&&x<gx+gR)/* siatka i podmurówka dochodzą do słupka bramy */;if(k===PLOTS.length-1)seg(SEp,NE);
+     /* domy 5 i 7 (inwestor): brama 5 m w świetle w osi garażu, furtka w osi drzwi wejściowych (z rzutu: 7,9 m od ściany), między nimi zwykłe ogrodzenie;
+        gL, gB = słupki bramy, fs, gR = słupki furtki; auto domu 7 jeździ środkiem bramy */
+     fu=-B.w/2+7.9-kx,fs=fu-0.525,gB=lx-kx+2.575,gL=B.twin?-gh:lx-kx-2.575,gR=B.twin?gh:fu+0.525;
+   seg(SWp,NW);seg(NW,NE);seg(SWp,SEp,x=>x>gx+gL&&x<gx+gR&&(B.twin||x<gx+gB||x>gx+fs))/* siatka i podmurówka dochodzą do słupka bramy */;if(k===PLOTS.length-1)seg(SEp,NE);
    /* bliźniak: ogrodzenie między lokalami, z tyłu od ściany do granicy działki, z przodu od garażu do środkowego słupka bramy */
    if(B.twin){const os=z=>[c[0]+Math.sin(ang)*z,c[1]-Math.cos(ang)*z],a=os(-B.d/2),b=os(-B.d/2-1),m=(NE[1]-NW[1])/(NE[0]-NW[0]),t=(NW[1]+m*(a[0]-NW[0])-a[1])/((b[1]-a[1])-m*(b[0]-a[0]));
      seg(a,[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);seg(os(B.d/2+B.gp+0.05),[gx,nS(gx)])}
    /* stalowe słupki wg zdjęcia budynku 1. Bliźniak: furtka ok. 1 m, brama, szeroki słupek w osi, brama, furtka. Dom pojedynczy: brama i furtka od strony wejścia */
-   (B.twin?[[-5.25,0.15],[-4.2,0.15],[0,0.34],[4.2,0.15],[5.25,0.15]]:[[gL,0.15],[fs,0.15],[gR,0.15]]).forEach(([dx,w])=>{const x=gx+dx,p=BX(w,1.63,0.15,MS(0x262C36));p.position.set(x,0.3+0.815,-nS(x));scene.add(p)});
+   (B.twin?[[-5.25,0.15],[-4.2,0.15],[0,0.34],[4.2,0.15],[5.25,0.15]]:[[gL,0.15],[gB,0.15],[fs,0.15],[gR,0.15]]).forEach(([dx,w])=>{const x=gx+dx,p=BX(w,1.63,0.15,MS(0x262C36));p.position.set(x,0.3+0.815,-nS(x));scene.add(p)});
    /* bramy i furtki z poziomych profili (zamknięte), między słupkami */
-   (B.twin?[[-5.175,-4.275,-1],[-4.125,-0.17,0],[0.17,4.125,0],[4.275,5.175,1]]:[[gL+0.075,fs-0.075,0],[fs+0.075,gR-0.075,1]]).forEach(([a,b,f])=>{const x0=gx+a+0.03,x1=gx+b-0.03,xs=(x0+x1)/2,z0=-nS(x0),z1=-nS(x1),W=Math.hypot(x1-x0,z1-z0),g=new THREE.Group();
+   (B.twin?[[-5.175,-4.275,-1],[-4.125,-0.17,0],[0.17,4.125,0],[4.275,5.175,1]]:[[gL+0.075,gB-0.075,0],[fs+0.075,gR-0.075,1]]).forEach(([a,b,f])=>{const x0=gx+a+0.03,x1=gx+b-0.03,xs=(x0+x1)/2,z0=-nS(x0),z1=-nS(x1),W=Math.hypot(x1-x0,z1-z0),g=new THREE.Group();
      /* brama 3A jest dwuskrzydłowa i otwiera się na zewnątrz */
      if(ids[0]==='3A'&&a<-1&&!f){const kr=Math.atan2(z1-z0,x1-x0),w=W/2-0.01,H=PROF.n*(PROF.h+PROF.s)-PROF.s,sk=[[x0,z0,1],[x1,z1,-1]].map(([x,z,q])=>{const o=new THREE.Group(),s=new THREE.Group();o.position.set(x,0.34,z);o.rotation.y=-kr;o.add(s);
         for(let i=0;i<PROF.n;i++){const t=BX(w,PROF.h,0.03,PROF.m);t.position.set(q*w/2,0.07+PROF.h/2+i*(PROF.h+PROF.s),0);s.add(t)}
@@ -411,7 +412,7 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
        wyjazdStart(0.15+(xs-mx)*Math.cos(A)+(n-mn)*Math.sin(A),of,of-(zS-Math.min(zS-2.6,z+2.6)),sk);return}
      /* domy 5 i 7: brama przesuwna, jedno skrzydło; jedzie tuż za słupkami ogrodzenia, po szynie dolnej */
      const prz=!B.twin&&!f;if(prz){const zp=1/W,kx1=(x1-x0)*zp,kz1=(z1-z0)*zp,bz=(z0+z1)/2-0.15,sz=BX(W+0.1,0.12,0.07,PROF.m);sz.position.y=0.05;g.add(sz);g.userData.przesuwna=[W,Math.hypot(x0-SWp[0],z0+SWp[1])];const przesun=k=>g.position.set(xs-kx1*(W-0.1)*k,0.34,bz-kz1*(W-0.1)*k);
-       if(ids[0]==='Dom 7'){const {a:A,mx,mn}=ROAD,xa=gx+(osA-kx)*Math.cos(ang),n=nS(xa),z=B.d/2+B.gp+0.4,zS=c[1]-nS(gx),of=(xa-mx)*Math.sin(A)-(n-mn)*Math.cos(A);
+       if(ids[0]==='Dom 7'){const {a:A,mx,mn}=ROAD,xa=gx+(lx-kx)*Math.cos(ang),n=nS(xa),z=B.d/2+B.gp+0.4,zS=c[1]-nS(gx),of=(xa-mx)*Math.sin(A)-(n-mn)*Math.cos(A);
          wyjazdStart7((xa-mx)*Math.cos(A)+(n-mn)*Math.sin(A),of,of-(zS-Math.min(zS-2.6,z+2.6)),przesun)}}
      g.position.set(xs,0.34,(z0+z1)/2-(prz?0.15:0));g.rotation.y=-Math.atan2(z1-z0,x1-x0);
      for(let i=0;i<PROF.n;i++){const t=BX(W,PROF.h,0.03,PROF.m);t.position.y=0.07+PROF.h/2+i*(PROF.h+PROF.s);g.add(t)}
@@ -422,12 +423,10 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
    (B.twin?[-1,1]:[1]).forEach(sd=>{const x=gx+(sd>0?gR+2.2:gL-2.2),bs=BX(2.2,1.25,0.95,MS(0x4E5053));bs.position.set(x,0.3+0.62,-nS(x)-0.75);scene.add(bs);
     const lid=BX(2.3,0.08,1.05,osniez(MS(0x3a3b3e),0.95));lid.position.set(x,0.3+1.29,-nS(x)-0.75);scene.add(lid)});
    const zF=B.d/2+B.gp+0.4,zS=c[1]-nS(gx);
-   {/* przed ogrodzeniem kostka jest tak szeroka jak brama z furtką; wzór przechodzi przez linię bramy bez przerwy */
-    const kost=(xa,xb,za,zb,v)=>{const W=xb-xa,L=zb-za,tx=KOSTKA.clone();tx.needsUpdate=true;tx.repeat.set(W/2.4,L/2.4);tx.offset.set((xa-kL)/2.4,v/2.4);
-      const k=BX(W,0.07,L,new THREE.MeshLambertMaterial({map:tx}),false);k.position.set((xa+xb)/2,0.035,(za+zb)/2);k.userData.deco=1;grp.add(k)},
-     a=B.twin?kL:kx+gL-0.075,b=B.twin?kR:kx+gR+0.075,zK=zS+ROAD.ziel-0.06;
-    if(B.twin)kost(kL,kR,B.zs+0.9,zK,0);else{kost(kL,kR,B.zs+0.9,zS-0.02,0);kost(a,b,zS-0.02,zK,-(zK-zS+0.02))}
-    const sr=gx+((a+b)/2-kx)*Math.cos(ang);PODJ.push([(sr-ROAD.mx)*Math.cos(ROAD.a)+(nS(sr)-ROAD.mn)*Math.sin(ROAD.a),(b-a)/2])}/* jedna równa płaszczyzna od garażu do drogi */
+   {/* kostka tej samej szerokości przed ogrodzeniem i za nim; w domach 5 i 7 od lewego słupka bramy do prawego słupka furtki */
+    const a=B.twin?kL:kx+gL-0.075,b=B.twin?kR:kx+gR+0.075,W=b-a,za=B.zs+0.9,zb=zS+ROAD.ziel-0.06,L=zb-za,tx=KOSTKA.clone();tx.needsUpdate=true;tx.repeat.set(W/2.4,L/2.4);
+    const k=BX(W,0.07,L,new THREE.MeshLambertMaterial({map:tx}),false);k.position.set((a+b)/2,0.035,(za+zb)/2);k.userData.deco=1;grp.add(k);
+    const sr=gx+((a+b)/2-kx)*Math.cos(ang);PODJ.push([(sr-ROAD.mx)*Math.cos(ROAD.a)+(nS(sr)-ROAD.mn)*Math.sin(ROAD.a),W/2])}/* jedna równa płaszczyzna od garażu do drogi */
    /* zaparkowane auta na podjazdach (nie przy każdym domu) */
    (B.twin?[-1,1]:[0]).forEach((sd,j)=>{if((k+j)%3!==0||ids[0]==='Dom 7')return;const c=car(CARC[(k*2+j)%CARC.length]);c.rotation.y=Math.PI/2*(j?1:-1);
      c.position.set(lx+sd*(B.twin?1.55:0),0.07,Math.min(zS-2.6,zF+2.6));c.userData.deco=1;grp.add(c)});
