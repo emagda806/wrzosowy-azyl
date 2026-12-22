@@ -30,7 +30,13 @@ scene.fog=new THREE.Fog(0xEDEEEA,230,560);
 /* teren wokół: ortofotomapa Geoportalu (wiosna), odbarwiona i rozjaśniona do koloru tła planu */
 /* poziomy: działki i zieleń przy drodze 0,30 m, kostka i droga równo z podjazdami 0,37 m, pole 0,22 m. Bez schodka w bramach (inwestor) */
 const POZ={pole:0.22,dzialka:0.3,droga:0.37};
-const groundM=MS(0xEEF1E9);const ground=BX(1200,0.4,900,groundM,false);ground.position.y=POZ.pole-0.2;scene.add(ground);
+/* śnieg: osiada na tym, co zwrócone do góry (ile = jak gęsto kryje); jeden suwak dla wszystkich materiałów, przy 0 nic nie zmienia */
+const SNIEG={value:0},osniez=(m,ile=1)=>{const st=m.onBeforeCompile,wl=Object.prototype.hasOwnProperty.call(m,'onBeforeCompile');
+  m.onBeforeCompile=h=>{if(wl)st(h);h.uniforms.snieg=SNIEG;h.uniforms.snIle={value:ile};
+    h.vertexShader='varying float vSn;\n'+h.vertexShader.replace('#include <defaultnormal_vertex>','#include <defaultnormal_vertex>\nvSn=dot(normalize(transformedNormal),normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));');
+    h.fragmentShader='uniform float snieg,snIle;varying float vSn;\n'+h.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.16,1.2,1.26),snieg*snIle*smoothstep(0.2,0.6,vSn));')};
+  m.customProgramCacheKey=()=>'snieg'+(wl?st.toString():'');return m};
+const groundM=osniez(MS(0xEEF1E9),0.88);const ground=BX(1200,0.4,900,groundM,false);ground.position.y=POZ.pole-0.2;scene.add(ground);
 new THREE.TextureLoader().load('img/teren.webp'+WERSJA,tx=>{tx.anisotropy=ren.capabilities.getMaxAnisotropy();groundM.map=tx;groundM.color.copy(typeof PORA==='object'?PORA.pole:new THREE.Color(0xffffff));groundM.needsUpdate=true});
 
 
@@ -48,7 +54,7 @@ const LEDS=[],LEDM=new THREE.MeshBasicMaterial({color:0xFFE2A8}),LEDJ=new THREE.
 /* poświata listwy LED: pas wzdłuż skosu, od linii listwy w dół lub w górę; rz = [odległość, jasność 0-1] */
 function poswiata(p0,p1,z,rz){const pos=[],col=[],idx=[];rz.forEach(([d,j],i)=>{pos.push(p0[0],p0[1]+d,z,p1[0],p1[1]+d,z);for(let n=0;n<2;n++)col.push(j,j*0.74,j*0.4);if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}});
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('color',new THREE.Float32BufferAttribute(col,3));G.setIndex(idx);const m=new THREE.Mesh(G,POSW);m.visible=false;m.renderOrder=5;return m}
-const mats=wall=>({wall:M(wall),roof:M(C.roof,{map:ROOFTEX}),white:M(C.white),wood:M(0xffffff,{map:WOODTEX}),glass:M(C.glass),pv:M(C.pv),door:M(C.door),terr:M(0xffffff,{map:KOSTKA})});
+const mats=wall=>({wall:M(wall),roof:osniez(M(C.roof,{map:ROOFTEX}),0.94),white:M(C.white),wood:M(0xffffff,{map:WOODTEX}),glass:M(C.glass),pv:M(C.pv),door:M(C.door),terr:M(0xffffff,{map:KOSTKA})});
 
 /* bryła dwuspadowa, kalenica wzdłuż osi z (północ–południe). Szczyt: wystająca rama z tynku (rn/rs) i cofnięta ściana z drewna, jak na rzutach.
    e/e+r = wysokość okapu/kalenicy; ps = strona wspólnej ściany bliźniaka (-1/1), tam rama jest cieńsza */
@@ -95,7 +101,7 @@ P.forEach(([nr,b,ids,ll],pi)=>{
   const grp=new THREE.Group();grp.position.set(c[0],0.3,-c[1]);grp.rotation.y=ang;scene.add(grp);PLOTS.push({q,grp,B,ids,ang,c,cx,nN});
   const gz=B.gz,kk=B.r/(B.twin?B.w/4:B.w/2);
   if(B.twin){
-    ids.forEach((id,i)=>{const sd=i?1:-1;units[id]={pm:M(0xffffff,{transparent:false}),m:mats(C.gr),nr,b};
+    ids.forEach((id,i)=>{const sd=i?1:-1;units[id]={pm:osniez(M(0xffffff,{transparent:false}),0.93),m:mats(C.gr),nr,b};
       units[id].poly=clip(q,c,ex,sd);const pl=flat(units[id].poly,0.3,units[id].pm);pl.userData.ids=[id];picks.push(pl);scene.add(pl);
       const hw=B.w/2,h=gable({w:hw,d:B.d,e:B.e,r:B.r,m:units[id].m,pv:1,skylights:B.okna||0,rn:B.rn,rs:B.rs,ps:-sd});
       h.position.x=sd*hw/2;grp.add(h);units[id].house=h;units[id].sd=sd;
@@ -105,7 +111,7 @@ P.forEach(([nr,b,ids,ll],pi)=>{
     const gm=mats(C.gr);shared.push([ids,gm]);
     const gg=gable({w:B.gw,d:B.gl,e:B.ge,r:kk*B.gw/2,m:gm,garage:2,rn:0,rs:0.45});garWin(gg,B,[-1,1]);gg.position.z=gz;grp.add(gg);reg(gg,ids);
   }else{
-    const id=ids[0];units[id]={pm:M(0xffffff,{transparent:false}),m:mats(C.wallW),nr,b};
+    const id=ids[0];units[id]={pm:osniez(M(0xffffff,{transparent:false}),0.93),m:mats(C.wallW),nr,b};
     units[id].poly=q;const pl=flat(q,0.3,units[id].pm);pl.userData.ids=[id];picks.push(pl);scene.add(pl);
     const h=gable({w:B.w,d:B.d,e:B.e,r:B.r,m:units[id].m,pv:1,rn:B.rn,rs:B.rs});grp.add(h);reg(h,[id]);units[id].house=h;units[id].sd=0;
     const gx=-B.w/2+B.gw/2,gg=gable({w:B.gw,d:B.gl,e:B.ge,r:kk*B.gw/2,m:units[id].m,garage:1,rn:0,rs:0.55});garWin(gg,B,[1]);gg.position.set(gx,0,gz);grp.add(gg);reg(gg,[id]);
@@ -115,7 +121,7 @@ P.forEach(([nr,b,ids,ll],pi)=>{
 });
 const SEZ=[];let ROAD,TRAWA,PODSZYT;
 { /* od ogrodzenia: 2,5 m zieleni, 5 m drogi, 0,5 m wrzosów (wymiary od inwestora) */
-  const ZIEL=2.5,JEZD=5,WRZ=0.5,OS=ZIEL+JEZD/2;TRAWA=MS(0xA9B98C);
+  const ZIEL=2.5,JEZD=5,WRZ=0.5,OS=ZIEL+JEZD/2;TRAWA=osniez(MS(0xA9B98C),0.93);
   const a=Math.atan2(SE1[1]-SW0[1],SE1[0]-SW0[0]),L=Math.hypot(SE1[0]-SW0[0],SE1[1]-SW0[1]),mx=(SW0[0]+SE1[0])/2,mn=(SW0[1]+SE1[1])/2;
   /* droga kończy się równo z działką 1A; POCZ = odcinek przy stacji transformatorowej, na który nie wjeżdżają auta */
   const POCZ=5.2;ROAD={a,L,mx,mn,os:OS,ziel:ZIEL,pocz:POCZ};const put=(o,off)=>{o.position.set(mx+Math.sin(a)*off,o.position.y,-(mn-Math.cos(a)*off));o.rotation.y=a;scene.add(o)};
@@ -126,10 +132,10 @@ const SEZ=[];let ROAD,TRAWA,PODSZYT;
   const verge=BX(L,0.1,ZIEL,TRAWA,false);verge.position.y=POZ.dzialka-0.05;put(verge,ZIEL/2);
   /* jasny krawężnik między zielenią a drogą, jak na zdjęciu z budowy */
   {const D=L+3+ROAD.dalej,g=new THREE.Group(),k=BX(D,0.155,0.12,MS(0xDEDAD0),false);k.position.set((3+ROAD.dalej)/2,POZ.droga+0.008-0.0775,0);g.add(k);put(g,ZIEL-0.06)}
-  {const g=new THREE.Group(),lav=BX(L,0.12,WRZ,MS(0x7E8A72),false);lav.position.set(0,POZ.pole+0.06,0);g.add(lav);put(g,ZIEL+JEZD+WRZ/2)}
+  {const g=new THREE.Group(),lav=BX(L,0.12,WRZ,osniez(MS(0x7E8A72),0.9),false);lav.position.set(0,POZ.pole+0.06,0);g.add(lav);put(g,ZIEL+JEZD+WRZ/2)}
   /* stacja transformatorowa przy rogu działki 1A: stoi na pasie zieleni i ok. 0,6 m na drodze, dłuższym bokiem wzdłuż drogi, drzwiami do pola (inwestor);
      3,66 × 2,66 m, 1 m od granicy sąsiada (projekt dz. 207/7), jasne ściany i płaski ciemny dach (zdjęcie). z = odległość od ogrodzenia */
-  {const g=new THREE.Group(),t=new THREE.Group(),W=3.66,D=2.66,cx=1+W/2,cz=0.45+D/2,b=(w,h,d,c,x,y,z,cast=true)=>{const o=BX(w,h,d,MS(c),cast);o.position.set(x,y,z);t.add(o);return o};
+  {const g=new THREE.Group(),t=new THREE.Group(),W=3.66,D=2.66,cx=1+W/2,cz=0.45+D/2,b=(w,h,d,c,x,y,z,cast=true)=>{const o=BX(w,h,d,y>2?osniez(MS(c),0.94):MS(c),cast);o.position.set(x,y,z);t.add(o);return o};
    b(W+0.8,0.18,D+0.7,0xC3C0B8,cx,0.09,cz+0.05,false);
    b(W+0.02,0.2,D+0.02,0x9A9B98,cx,0.26,cz);b(W,2.25,D,0xEDEBE5,cx,1.47,cz);b(W+0.24,0.16,D+0.24,0x3F4347,cx,2.68,cz);b(W+0.1,0.05,D+0.1,0x54585C,cx,2.78,cz);
    const f=cz+D/2;[[-0.87,1.15],[0.75,1.5]].forEach(([x,w])=>{b(w,2.02,0.04,0x6A6E71,cx+x,1.38,f+0.01);b(0.02,2.02,0.02,0x3F4347,cx+x,1.38,f+0.035);for(let i=0;i<7;i++)b(w-0.24,0.03,0.03,0x4A4E51,cx+x,0.56+i*0.07,f+0.035,false);b(0.05,0.2,0.05,0x24272A,cx+x+0.1,1.42,f+0.05,false)});
@@ -138,7 +144,7 @@ const SEZ=[];let ROAD,TRAWA,PODSZYT;
   /* za lawendą samo pole: bez drugiej drogi i bez latarni */
 [[-70,0.8,0x2A2C29,1.78],[-69.1,1.2,0x6D4C6A,1.66],[-10,-1.2,0x62655F,1.72],[39,0.9,0x8B978A,1.7],[39.8,1.3,0xB9A27E,1.12],[70,-1,0x4E5A66,1.8]].forEach(([s,,c,h])=>{const g=new THREE.Group(),pp=person(h,c);pp.position.x=s;pp.userData.stoi=1;g.add(pp);g.position.y=POZ.dzialka;put(g,0.27)});/* stoją przy ogrodzeniu, poza ścieżkami pieszych i nie przed bramami */
   /* pas wrzosów: drobne kępki w 2 rzędach, z rozrzutem i kilkoma odcieniami (fiolet, róż, zieleń liści) */
-  const lg=new THREE.Group(),step=0.19,rows=2,cnt=Math.floor(L/step)*rows,lm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshLambertMaterial({flatShading:true}),cnt),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),col=new THREE.Color();
+  const lg=new THREE.Group(),step=0.19,rows=2,cnt=Math.floor(L/step)*rows,lm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),osniez(new THREE.MeshLambertMaterial({flatShading:true}),0.75),cnt),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),col=new THREE.Color();
   let sd=12345;const rn=()=>(sd=sd*16807%2147483647)/2147483647,HC=[0x9C7FB0,0xB58DB8,0x8A6E9E,0xC39BC0,0xA486B4,0x7F8C6E];
   for(let i=0;i<cnt;i++){const r=i%rows,k=(i/rows)|0,rad=0.1+rn()*0.05;v3.set(-L/2+k*step+(r%2)*step/2+(rn()-.5)*0.12,0.12+rad*0.55,-0.11+r*0.22+(rn()-.5)*0.06);
     s3.set(rad*(1+rn()*0.4),rad*0.75,rad*(1+rn()*0.4));q4.setFromAxisAngle(new THREE.Vector3(0,1,0),rn()*6.28);m4.compose(v3,q4,s3);lm.setMatrixAt(i,m4);lm.setColorAt(i,col.setHex(HC[(rn()*HC.length)|0]))}
@@ -181,7 +187,7 @@ GAT=[/* lipa */{l:[[150,0.69],[67,1.00],[15,1.73]].map(([n,w])=>korona([[0,4.3,0
 IGL=[/* sosna: wysoki rudy pień, nieregularna korona u góry */{l:korona([[0.2,9.6,0,1.5,0.8],[-0.9,8.3,0.5,1.5,0.6],[1.1,7.9,-0.3,1.45,0.6],[-0.4,6.9,-1,1.5,0.55],[0.7,6.3,0.9,1.35,0.55],[-1.2,5.6,0.1,1.15,0.55],[0.9,4.9,-0.7,1,0.55]],165,0.58,5,1),p:pien([[[0,-0.1,0],[0.1,4.5,0],0.24,0.18],[[0.1,4.4,0],[0.15,9.6,0],0.18,0.05],[[0.1,6,0],[-1,8.2,0.5],0.07,0.03],[[0.1,5.6,0],[1.1,7.8,-0.3],0.07,0.03],[[0.1,4.4,0],[0.9,4.9,-0.7],0.06,0.02],[[0.1,4.8,0],[-1.1,5.6,0.1],0.06,0.02]],[0.47,0.35,0.27]),k:[0x7F9A72,0x76916A,0x88A27B]},
  /* świerk: stożek od ziemi */{l:korona([[0,1.5,0,2.1,0.34],[0,2.7,0,1.85,0.36],[0,3.9,0,1.6,0.4],[0,5.1,0,1.33,0.46],[0,6.3,0,1.06,0.56],[0,7.5,0,0.78,0.75],[0,8.7,0,0.5,1.2],[0,10,0,0.2,3]],185,0.6,6,1),p:pien([[[0,-0.1,0],[0,9.6,0],0.2,0.03]],BR),k:[0x6A8870,0x62806A,0x739078]}],
 IGLASTE=[],KRZAK=korona([[0,0.1,0,0.85,0.8],[0.5,-0.05,0.25,0.6,0.8],[-0.45,0,-0.25,0.62,0.85],[0.05,-0.05,-0.5,0.55,0.8]],44,0.46,4),KRZAK3=korona([[0,0.1,0,0.9,0.8],[0.5,-0.05,0.2,0.6,0.8],[-0.45,0,-0.25,0.62,0.85]],11,0.9,7),DALEKIE=[],DALEKIEK=[];
-const LISP=LISM.clone();LISP.color.setHex(0x92AA78);LISP.onBeforeCompile=IGLM.onBeforeCompile=LISM.onBeforeCompile;
+const LISP=LISM.clone();LISP.color.setHex(0x92AA78);LISP.onBeforeCompile=IGLM.onBeforeCompile=LISM.onBeforeCompile;osniez(LISP,0.75);osniez(IGLM,0.7);
 /* odległość lewej granicy działki od osi budynku */
 const W0=({q,grp})=>-Math.min(...[q[0],q[1]].map(k=>grp.worldToLocal(new THREE.Vector3(k[0],0.3,-k[1])).x));
 function tree(x,z,s){DRZEWA.push([x,z,s])}
@@ -412,9 +418,9 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
      const H=PROF.n*(PROF.h+PROF.s)-PROF.s;(f||prz?[-1,1]:[-1,0,1]).forEach(k=>{const t=BX(0.07,H,0.05,PROF.m);t.position.set(k*(W/2-0.035),0.07+H/2,0);g.add(t)});
      if(f){const t=BX(0.04,0.22,0.05,MS(0xAEB2B3));t.position.set(-f*(W/2-0.07),0.95,0.03);g.add(t)}scene.add(g)});
    (B.twin?[[-1,ids[0]],[1,ids[1]]]:[[1,ids[0]]]).forEach(([sd,id])=>{const x=gx+(sd>0?gR+0.5:gL-0.5),pl=new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.3),plateM(num(id)));pl.position.set(x,1.27,-nS(x)+0.34);scene.add(pl)});
-   [[gx+gL-0.5,B.twin],[gx+gR+0.5,true]].forEach(([x,on])=>{if(!on)return;const mb=BX(0.42,0.5,0.26,MS(0x2A2C29));mb.position.set(x,1.25,-nS(x)+0.2);scene.add(mb)});
+   [[gx+gL-0.5,B.twin],[gx+gR+0.5,true]].forEach(([x,on])=>{if(!on)return;const mb=BX(0.42,0.5,0.26,osniez(MS(0x2A2C29),0.95));mb.position.set(x,1.25,-nS(x)+0.2);scene.add(mb)});
    (B.twin?[-1,1]:[1]).forEach(sd=>{const x=gx+(sd>0?gR+2.2:gL-2.2),bs=BX(2.2,1.25,0.95,MS(0x4E5053));bs.position.set(x,0.3+0.62,-nS(x)-0.75);scene.add(bs);
-    const lid=BX(2.3,0.08,1.05,MS(0x3a3b3e));lid.position.set(x,0.3+1.29,-nS(x)-0.75);scene.add(lid)});
+    const lid=BX(2.3,0.08,1.05,osniez(MS(0x3a3b3e),0.95));lid.position.set(x,0.3+1.29,-nS(x)-0.75);scene.add(lid)});
    const zF=B.d/2+B.gp+0.4,zS=c[1]-nS(gx);
    {/* przed ogrodzeniem kostka jest tak szeroka jak brama z furtką; wzór przechodzi przez linię bramy bez przerwy */
     const kost=(xa,xb,za,zb,v)=>{const W=xb-xa,L=zb-za,tx=KOSTKA.clone();tx.needsUpdate=true;tx.repeat.set(W/2.4,L/2.4);tx.offset.set((xa-kL)/2.4,v/2.4);
@@ -482,12 +488,12 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
   siej(-141,-300,10.5,(x,z)=>DALEKIE.push([x,z,1+R()*0.7,Math.floor(R()*3)]));siej(-140,-300,8.6,(x,z)=>DALEKIEK.push([x,z,1.1+R()*1.2,ZK[Math.floor(R()*4)]]));
   siej(-304,-418,9.2,(x,z)=>{if(x>-426+(z+7)*0.48)DALEKIE.push([x,z,1.8+R()*0.7,Math.floor(R()*2.3)])});
   /* zielone podłoże pod zaroślami, przez które widać zdjęcie lotnicze */
-  const sh=new THREE.Shape([[-104.2,15],[-300,11],[-302,22],[-428,20],[-404,-40],[-300,-33],[-103,-28]].map(([x,y])=>new THREE.Vector2(x,y))),po=PODSZYT=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshLambertMaterial({color:0x8FA470,transparent:true,opacity:0.5,depthWrite:false}));po.rotation.x=-Math.PI/2;po.position.y=POZ.pole+0.03;po.receiveShadow=true;scene.add(po)}
+  const sh=new THREE.Shape([[-104.2,15],[-300,11],[-302,22],[-428,20],[-404,-40],[-300,-33],[-103,-28]].map(([x,y])=>new THREE.Vector2(x,y))),po=PODSZYT=new THREE.Mesh(new THREE.ShapeGeometry(sh),osniez(new THREE.MeshLambertMaterial({color:0x8FA470,transparent:true,opacity:0.5,depthWrite:false}),0.85));po.rotation.x=-Math.PI/2;po.position.y=POZ.pole+0.03;po.receiveShadow=true;scene.add(po)}
  posadz();}
 
 /* ---------- PORY ROKU: tylko wygląd (liście, trawa, wrzosy); godziny słońca liczone są jak dotąd ----------
-   [dzień roku, ile liści, jesień 0–1, świeża zieleń 0–1, zima 0–1, kwitnienie wrzosów]; między wierszami przejście jest płynne, lato = dotychczasowy wygląd */
-const ROK=[[-10,0,1,0,1,-1],[45,0,0,0,1,-1],[70,0.2,0,1,0.7,-0.8],[80,0.33,0,1,0.6,-0.65],[98,0.6,0,1,0.15,-0.5],[118,1,0,0.9,0,-0.4],[172,1,0,0,0,0],[225,1,0,0,0,0.6],[250,1,0.45,0,0,1],[264,0.85,1,0,0,1],[295,0.75,1,0,0.15,0.5],[318,0.25,1,0,0.6,-0.4],[330,0,1,0,1,-1],[366,0,1,0,1,-1]],
+   [dzień roku, ile liści, jesień 0–1, świeża zieleń 0–1, zima 0–1, kwitnienie wrzosów, śnieg 0–1]; między wierszami przejście jest płynne, lato = dotychczasowy wygląd */
+const ROK=[[-10,0,1,0,1,-1,1],[45,0,0,0,1,-1,1],[60,0.05,0,1,0.9,-0.9,0],[70,0.2,0,1,0.7,-0.8,0],[80,0.33,0,1,0.6,-0.65,0],[98,0.6,0,1,0.15,-0.5,0],[118,1,0,0.9,0,-0.4,0],[172,1,0,0,0,0,0],[225,1,0,0,0,0.6,0],[250,1,0.45,0,0,1,0],[264,0.85,1,0,0,1,0],[295,0.75,1,0,0.15,0.5,0],[318,0.25,1,0,0.6,-0.4,0],[333,0,1,0,1,-1,0],[345,0,1,0,1,-1,1],[366,0,1,0,1,-1,1]],
   JESIEN=[0xE0AE3E,0xCF7A32,0xB4502F,0xD9BE4E,0xD68F35,0xC2612F].map(x=>new THREE.Color(x)),
   KOL=(...a)=>a.map(x=>new THREE.Color(x)),TR=KOL(0xB9C99C,0xB4D08C,0xB9C493,0xC2C7A6),PB=KOL(0xA9B98C,0xA6C27E,0xAAB483,0xB1B696),PO=KOL(0xffffff,0xF2FBE2,0xFBF5E4,0xF6F2E8),PS=KOL(0x8FA470,0x9CB872,0xB09A5C,0x9A917C),
   SWIEZY=new THREE.Color(0xB9D67C),GALAZ=new THREE.Color(0xB3A798),WRZK=new THREE.Color(0xA552B4),WRZZ=new THREE.Color(0x8A8068),PORA={trawnik:TR[0].clone(),pole:PO[0].clone(),dzien:0};
@@ -504,14 +510,14 @@ function konary(){const los=q=>()=>(q=q*16807%2147483647)/2147483647,O=new THREE
     for(let i=0;i<ile;i++){const f=i*2.39996+R()*0.5,k=i===0&&!krzak?0.06:kat*(0.7+0.5*R());galaz(new THREE.Vector3(krzak?Math.cos(f)*0.12:0,start+(krzak?0:i*0.16),krzak?Math.sin(f)*0.12:0),new THREE.Vector3(Math.cos(f)*Math.sin(k),Math.cos(k),Math.sin(f)*Math.sin(k)),dl*(i===0?1.12:0.85+0.2*R()),krzak?0.03:0.085,krzak?1:2)}
     return bufor(P,N,K,I)},
   G=[drzewo(6,1.75,0.8,2.1,[0.42,0.35,0.29],11),drzewo(6,1.7,1.0,1.7,[0.42,0.35,0.29],23),drzewo(6,1.6,0.5,2.3,[0.55,0.47,0.42],37)],K=drzewo(6,0.62,0.75,-0.45,[0.5,0.33,0.27],51,1);
-  const mt=PIENM.clone();mt.side=THREE.DoubleSide;KONARY=SEZ.filter(q=>q.blisko).map(({o,krzak,gat})=>{const m=new THREE.InstancedMesh(krzak?K:G[gat],mt,o.count);m.instanceMatrix=o.instanceMatrix;m.castShadow=true;m.frustumCulled=false;scene.add(m);return m})}
+  const mt=osniez(PIENM.clone(),0.6);mt.side=THREE.DoubleSide;KONARY=SEZ.filter(q=>q.blisko).map(({o,krzak,gat})=>{const m=new THREE.InstancedMesh(krzak?K:G[gat],mt,o.count);m.instanceMatrix=o.instanceMatrix;m.castShadow=true;m.frustumCulled=false;scene.add(m);return m})}
 /* opadłe liście pod drzewami w ogrodach i tuż za płotem */
 function opad(){const T=DRZEWA.filter(d=>Math.abs(d[1])<34&&d[0]>-108&&d[0]<118),na=34,m=new THREE.InstancedMesh(new THREE.CircleGeometry(0.11,5).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial(),T.length*na),M=new THREE.Matrix4();let q=77,n=0;const R=()=>(q=q*16807%2147483647)/2147483647;
   T.forEach(([x,z,s],i)=>{for(let k=0;k<na;k++){const f=R()*6.283,d=(0.3+2.6*Math.sqrt(R()))*s,a=x+Math.cos(f)*d,b=z+Math.sin(f)*d,w=0.7+0.8*R(),dz=Object.values(units).some(u=>pip([a,-b],u.poly));
     M.makeRotationY(R()*6.283).scale(new THREE.Vector3(w,1,w*0.75)).setPosition(a,(dz?POZ.dzialka:POZ.pole)+0.012,b);m.setMatrixAt(n,M);m.setColorAt(n++,JESIEN[(i+(R()*2.4|0))%6])}});m.receiveShadow=true;m.frustumCulled=false;scene.add(m);OPAD=m}
-function pora(D){if(D===PORA.dzien)return;PORA.dzien=D;let i=0;while(ROK[i+1][0]<D)i++;const A=ROK[i],B=ROK[i+1],f=(D-A[0])/(B[0]-A[0]),[,lis,jes,swi,zim,wrz]=A.map((a,k)=>a+(B[k]-a)*f),gole=lis<0.18,c=new THREE.Color(),
+function pora(D){if(D===PORA.dzien)return;PORA.dzien=D;let i=0;while(ROK[i+1][0]<D)i++;const A=ROK[i],B=ROK[i+1],f=(D-A[0])/(B[0]-A[0]),[,lis,jes,swi,zim,wrz,snieg]=A.map((a,k)=>a+(B[k]-a)*f),gole=lis<0.18,c=new THREE.Color(),
    mix=(o,t)=>o.copy(t[0]).lerp(t[1],swi).lerp(t[2],jes*(1-zim)).lerp(t[3],zim);
-  mix(PORA.trawnik,TR);mix(TRAWA.color,PB);mix(PORA.pole,PO);if(groundM.map)groundM.color.copy(PORA.pole);if(PODSZYT)mix(PODSZYT.material.color,PS);
+  SNIEG.value=snieg;mix(PORA.trawnik,TR);mix(TRAWA.color,PB);mix(PORA.pole,PO);if(groundM.map)groundM.color.copy(PORA.pole);if(PODSZYT)mix(PODSZYT.material.color,PS);
   /* krzewy w donicach na tarasach są zimozielone (LISP) */
   [LISM,LISD].forEach(m=>m.map=gole?GALAZKI:swi>0.5&&lis<0.7?PAKI:LISCIE);
   const rzadko=lis<0.7;if(rzadko&&!KONARY)konary();if(KONARY)KONARY.forEach(m=>m.visible=rzadko);
