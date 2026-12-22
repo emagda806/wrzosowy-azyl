@@ -44,7 +44,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - [x] Sterowanie jak w mapach, bez drugiej drogi i latarni
 - [x] Budynki 3, 4 i 6 wyższe od 1 i 2 o ok. 1 m (potwierdzone), okna dachowe także w 4 i 6
 - [x] Ogrodzenie panelowe 1,7 m z podmurówką, wokół wszystkich działek
-- [x] Kostka na szerokość do okienek przy wejściach, przy wszystkich domach
+- [x] Kostka do drzwi: kończy się przed okienkiem przy wejściu, przy wszystkich domach (wg zdjęcia)
 - [x] Auta zawracają na końcu ślepej drogi, nie jeżdżą po polu
 
 ## Punkty kontrolne
