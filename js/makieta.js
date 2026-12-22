@@ -50,7 +50,7 @@ const ROOFTEX=(()=>{const cv=document.createElement('canvas');cv.width=8;cv.heig
 const KOSTKA=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d'),K=['#8b8f92','#6f7478','#a3a19a','#565b60','#b3aea2','#7d8286'];let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;
   g.fillStyle='#4d5155';g.fillRect(0,0,256,256);for(let y=0;y<16;y++)for(let x=-1;x<8;x++){g.fillStyle=K[r()*K.length|0];g.fillRect(x*32+(y%2)*16+1,y*16+1,30,14)}
   const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=8;return tx})();
-const LEDS=[],LEDM=new THREE.MeshBasicMaterial({color:0xFFE2A8}),LEDJ=new THREE.MeshBasicMaterial({color:0xFFF3D2}),POSW=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+const LAMPKI=[],LUDZIE=[],LEDS=[],LEDM=new THREE.MeshBasicMaterial({color:0xFFE2A8}),LEDJ=new THREE.MeshBasicMaterial({color:0xFFF3D2}),POSW=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
 /* poświata listwy LED: pas wzdłuż skosu, od linii listwy w dół lub w górę; rz = [odległość, jasność 0-1] */
 function poswiata(p0,p1,z,rz){const pos=[],col=[],idx=[];rz.forEach(([d,j],i)=>{pos.push(p0[0],p0[1]+d,z,p1[0],p1[1]+d,z);for(let n=0;n<2;n++)col.push(j,j*0.74,j*0.4);if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}});
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('color',new THREE.Float32BufferAttribute(col,3));G.setIndex(idx);const m=new THREE.Mesh(G,POSW);m.visible=false;m.renderOrder=5;return m}
@@ -77,6 +77,8 @@ function gable({w,d,e,r,m,pv,garage=0,skylights=0,rn=0.4,rs=0.4,ps=0}){
   if(pv)[1,-1].forEach(sg=>{const L=1.9,c=(0.35+L/2)*Math.cos(a),z0=skylights?zn+(sg===ps?5:7.1):-d*0.36,z1=d*0.33,p=BX(L,0.06,z1-z0,m.pv);p.position.set(sg*c,y(c,0.18),(z0+z1)/2);p.rotation.z=-sg*a;g.add(p)});
   /* połać zewnętrzna: 3 okna (dwa w pokoju, jedno w łazience), od strony wspólnej ściany: 2; odległości od ściany ogrodowej z rzutu poddasza */
   if(skylights)[1.6,3.4,6.15].forEach((v,i)=>[-1,1].forEach(s=>{if(i===2&&s===ps)return;const sk=BX(1.4,0.08,0.78,m.glass,false);sk.position.set(s*2.37,y(2.37,0.15),zn+v);sk.rotation.z=-s*a;g.add(sk)}));
+  /* miejsce na zimowe lampki: krawędź dachu od ulicy */
+  LAMPKI.push({g,pts:[[-ax,y(ax,0.02)],[0,top+0.02],[ax,y(ax,0.02)]],z:d/2+0.07});
   g.userData.house=1;return g}
 
 const units={},picks=[],shared=[];
@@ -379,7 +381,7 @@ const PEOPLE=[0xC4553F,0x2F4A6B,0xD9B44A,0x6D4C6A,0x4F7F6A,0xB86B8A,0xE9E8E3,0x6
 function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0.66,sc=h/1.75;
   if(!sit){const lg=mesh(new THREE.CylinderGeometry(0.16*sc,0.13*sc,hb*0.48,10),MS(0x3B4252));lg.position.y=hb*0.24;g.add(lg)}
   const tb=sit?hb:hb*0.54,body=mesh(new THREE.CylinderGeometry(0.17*sc,0.19*sc,tb,10),m);body.position.y=(sit?0.45:hb*0.46)+tb/2;
-  const head=mesh(new THREE.SphereGeometry(0.115*h/1.75,12,10),MS(0xD8C7B4));head.position.y=(sit?0.45:0)+hb+0.16*h/1.75;g.add(body,head);return g}
+  const head=mesh(new THREE.SphereGeometry(0.115*h/1.75,12,10),MS(0xD8C7B4));head.position.y=(sit?0.45:0)+hb+0.16*h/1.75;g.add(body,head);LUDZIE.push({g,body,head,sc,k:m.color.getHex()});return g}
 /* ---------- INSPIRACJE Z WIZUALIZACJI: ogrodzenia, słupki z numerami, podjazdy, drzewa ---------- */
 {const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
  /* ogrodzenie panelowe wg zdjęcia z budowy: 1,7 m razem z podmurówką, panele z siatki ok. 2,5 m, cienkie grafitowe słupki */
@@ -514,6 +516,25 @@ function konary(){const los=q=>()=>(q=q*16807%2147483647)/2147483647,O=new THREE
 function opad(){const T=DRZEWA.filter(d=>Math.abs(d[1])<34&&d[0]>-108&&d[0]<118),na=34,m=new THREE.InstancedMesh(new THREE.CircleGeometry(0.11,5).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial(),T.length*na),M=new THREE.Matrix4();let q=77,n=0;const R=()=>(q=q*16807%2147483647)/2147483647;
   T.forEach(([x,z,s],i)=>{for(let k=0;k<na;k++){const f=R()*6.283,d=(0.3+2.6*Math.sqrt(R()))*s,a=x+Math.cos(f)*d,b=z+Math.sin(f)*d,w=0.7+0.8*R(),dz=Object.values(units).some(u=>pip([a,-b],u.poly));
     M.makeRotationY(R()*6.283).scale(new THREE.Vector3(w,1,w*0.75)).setPosition(a,(dz?POZ.dzialka:POZ.pole)+0.012,b);m.setMatrixAt(n,M);m.setColorAt(n++,JESIEN[(i+(R()*2.4|0))%6])}});m.receiveShadow=true;m.frustumCulled=false;scene.add(m);OPAD=m}
+/* zimowe ubrania: grubsze, ciemniejsze kurtki; w śniegu czapki i szaliki, a tarasy i ogrody pustoszeją */
+const KURTKI=[0x2F3E55,0x7A3238,0x3F5244,0x54463B,0x5E4362,0x8A5E33],WELNA=[0xC8453B,0xE8E2D2,0x3E6E8C,0xD9A441,0x7B4B86,0x4F7F6A];let CZAPKI=null;
+function ubierz(kurtka,mroz){if(mroz&&!CZAPKI){const cz=new THREE.SphereGeometry(0.128,12,5,0,6.2832,0,1.45),po=new THREE.SphereGeometry(0.04,6,5),sz=new THREE.TorusGeometry(0.105,0.04,5,12).rotateX(Math.PI/2);
+    CZAPKI=[];LUDZIE.forEach(({g,head,sc},i)=>{const m=MS(WELNA[i%6]),a=[[cz,m,0.015],[po,MS(0xF1EDE2),0.155],[sz,MS(WELNA[(i*5+2)%6]),-0.125]].map(([q,t,dy])=>{const o=mesh(q,t);o.scale.setScalar(sc);o.position.copy(head.position);o.position.y+=dy*sc;g.add(o);return o});CZAPKI.push(...a)})}
+  LUDZIE.forEach(({g,body,k},i)=>{body.material.color.setHex(kurtka?KURTKI[i%6]:k);body.scale.set(kurtka?1.15:1,1,kurtka?1.15:1);const jest=!(mroz&&g.userData.deco);g.children.forEach(o=>o.visible=jest)});
+  if(CZAPKI&&!mroz)CZAPKI.forEach(o=>o.visible=false)}
+/* grudniowe ozdoby: ciepłe lampki na krawędzi dachu od ulicy i jedna choinka w ogrodzie domu 5; powstają przy pierwszym wybraniu grudnia */
+let OZDOBY=false,CHOINKA=null;
+function lampki(){const K=new THREE.OctahedronGeometry(0.055,0),m=new THREE.MeshBasicMaterial({color:0xFFCF70}),M=new THREE.Matrix4();
+  /* lampka wewnątrz sąsiedniej bryły (garaż przed domem) odpada */
+  const wBryle=(L,x,y)=>LAMPKI.some(Q=>{if(Q===L||Q.g.parent!==L.g.parent)return false;const X=Math.abs(x+L.g.position.x-Q.g.position.x),z=L.z+L.g.position.z-Q.g.position.z,ax=Q.pts[2][0],t=Q.pts[1][1];return X<ax+0.12&&Math.abs(z)<Q.z&&y<t-(t-Q.pts[2][1])*X/ax+0.2});
+  LAMPKI.forEach(L=>{let T=[];for(let q=0;q<2;q++){const[a,b]=[L.pts[q],L.pts[q+1]],n=Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/0.36);for(let i=q;i<=n;i++)T.push([a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n-0.05*(i%2)])}
+    T=T.filter(([x,y])=>!wBryle(L,x,y));const o=L.o=new THREE.InstancedMesh(K,m,L.n=T.length);T.forEach(([x,y],i)=>o.setMatrixAt(i,M.makeTranslation(x,y,L.z)));o.frustumCulled=false;L.g.add(o);const w=L.g.children.find(c=>c.userData.ids);L.ids=w?w.userData.ids:[]});
+  const P=PLOTS.find(p=>p.ids[0]==='Dom 5'),H=0.36,G=IGL[IGL.length-1],g=CHOINKA=new THREE.Group(),c=new THREE.Color(),zS=P.c[1]-(P.q[1][1]+P.q[2][1])/2;g.position.set(-8.6,0,zS-3.6);g.userData.deco=1;
+  [[G.l,IGLM,IGLD],[G.p,PIENM]].forEach(([q,t,dep])=>{const o=new THREE.InstancedMesh(q,t,1);o.setMatrixAt(0,M.makeScale(H,H,H));if(dep){o.setColorAt(0,c.setHex(G.k[0]));o.customDepthMaterial=dep}o.castShadow=true;g.add(o)});
+  const n=64,b=new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.05,0),m,n);for(let i=0;i<n;i++){const t=(i+0.5)/n,y=(0.9+9.3*t)*H,q=(1.95*(1-t)+0.2)*H,f=i*1.13;b.setMatrixAt(i,M.makeTranslation(Math.cos(f)*q,y,Math.sin(f)*q))}
+  const gw=new THREE.Mesh(new THREE.OctahedronGeometry(0.16,0),m);gw.position.y=11.3*H;gw.scale.set(1,1.3,1);g.add(b,gw);P.grp.add(g)}
+function ozdoby(){if(OZDOBY&&!CHOINKA)lampki();if(!CHOINKA)return;/* ukrywane liczbą lampek i dziećmi grupy, bo widocznością rządzą też tryb budowy i wnętrza */
+  LAMPKI.forEach(L=>L.o.count=OZDOBY&&(!L.ids.length||L.ids.some(vis))?L.n:0);CHOINKA.children.forEach(o=>o.visible=OZDOBY)}
 function pora(D){if(D===PORA.dzien)return;PORA.dzien=D;let i=0;while(ROK[i+1][0]<D)i++;const A=ROK[i],B=ROK[i+1],f=(D-A[0])/(B[0]-A[0]),[,lis,jes,swi,zim,wrz,snieg]=A.map((a,k)=>a+(B[k]-a)*f),gole=lis<0.18,c=new THREE.Color(),
    mix=(o,t)=>o.copy(t[0]).lerp(t[1],swi).lerp(t[2],jes*(1-zim)).lerp(t[3],zim);
   SNIEG.value=snieg;mix(PORA.trawnik,TR);mix(TRAWA.color,PB);mix(PORA.pole,PO);if(groundM.map)groundM.color.copy(PORA.pole);if(PODSZYT)mix(PODSZYT.material.color,PS);
@@ -529,8 +550,8 @@ function pora(D){if(D===PORA.dzien)return;PORA.dzien=D;let i=0;while(ROK[i+1][0]
       else if(gole)c.lerp(GALAZ,0.92);
       else{const j=JESIEN[(k*7+n*5)%6];if(swi)c.lerp(SWIEZY,swi*0.7);if(jes)c.lerp(j,jes*(krzak?0.75:0.96))}
       c.toArray(a,k*3)}o.instanceColor.needsUpdate=true});
-  trawniki()}
-const trawniki=()=>{for(const id in units)units[id].pm.color.copy(id===sel?new THREE.Color('#E7DEE5'):vis(id)?MODES[cmode].col(U[id]):new THREE.Color('#E9EAE5'))};
+  ubierz(zim>0.25,snieg>0.3);OZDOBY=D>=340||D<=6;trawniki()}
+const trawniki=()=>{ozdoby();for(const id in units)units[id].pm.color.copy(id===sel?new THREE.Color('#E7DEE5'):vis(id)?MODES[cmode].col(U[id]):new THREE.Color('#E9EAE5'))};
 
 /* ---------- KOLOROWANIE, FILTRY, INFO ---------- */
 const vis=id=>{const u=U[id];return(fs==='all'||u.s==='d')&&(ft==='all'||u.t===ft)};
