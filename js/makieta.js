@@ -171,7 +171,9 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
    if(num){const pl=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.4),plateM(num));pl.position.set(x,1.55,-n+0.26);scene.add(pl)}};
  const order=['1A','1B','2A','2B','3A','3B','4A','4B','Dom 5','6A','6B','Dom 7'],num=id=>String(order.indexOf(id)+1).padStart(2,'0');
  PLOTS.forEach(({q,grp,B,ids,ang,c,cx,nN},k)=>{const[NW,SWp,SEp,NE]=q,nS=x=>SWp[1]+(SEp[1]-SWp[1])*(x-SWp[0])/(SEp[0]-SWp[0]);
-   const lx=B.twin?0:-B.w/2+B.gw/2,gx=c[0]+lx*Math.cos(ang)+(B.stal?Math.sin(ang)*(c[1]-nS(c[0])):0),gh=B.stal?5.25:B.gw/2+0.55;
+   const lx=B.twin?0:-B.w/2+B.gw/2;
+   /* kostka: bliźniak od okienka do okienka, dom pojedynczy od garażu do okienka przy wejściu (krawędzie okien z rzutów); wjazd w ogrodzeniu tej samej szerokości */
+   const kL=B.twin?-6.5:-B.w/2,kR=B.twin?6.5:4.36,kx=(kL+kR)/2,gx=c[0]+kx*Math.cos(ang)+Math.sin(ang)*(c[1]-nS(c[0])),gh=B.stal?5.25:(kR-kL)/2+0.25;
    seg(SWp,NW);seg(NW,NE);seg(SWp,SEp,x=>Math.abs(x-gx)<gh+0.3);if(k===PLOTS.length-1)seg(SEp,NE);
    if(B.twin)seg([cx,c[1]+B.d/2+3.4],[cx,nN]);
    if(B.stal){/* stalowe słupki: furtka ok. 1 m, brama, szeroki słupek w osi, brama, furtka */
@@ -181,19 +183,18 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
    [[gx-gh-0.5,B.twin],[gx+gh+0.5,true]].forEach(([x,on])=>{if(!on)return;const mb=BX(0.42,0.5,0.26,MS(0x2A2C29));mb.position.set(x,1.25,-nS(x)+0.2);scene.add(mb)});
    {const x=gx+gh+2.2,bs=BX(2.2,1.25,0.95,MS(0x4E5053));bs.position.set(x,0.3+0.62,-nS(x)-0.75);scene.add(bs);
     const lid=BX(2.3,0.08,1.05,MS(0x3a3b3e));lid.position.set(x,0.3+1.29,-nS(x)-0.75);scene.add(lid)}
-   const zF=B.d/2+B.gp+0.4,zS=c[1]-nS(gx),dw=BX(B.gw+0.6,0.06,Math.max(0.5,zS-zF),MS(0xD3D1CB),false);dw.position.set(lx,0.03,(zF+zS)/2);
-   /* kostka na szerokość do okienek przy wejściach (zewnętrzna krawędź 6,45 m od osi) i aż do ulicy */
-   if(B.stal){const W=13,z0=B.zs+0.9,kost=(h,y,za,zb)=>{const L=zb-za,tx=KOSTKA.clone();tx.needsUpdate=true;tx.repeat.set(W/2.4,L/2.4);
-       const k=BX(W,h,L,new THREE.MeshLambertMaterial({map:tx}),false);k.position.set(0,y,(za+zb)/2);k.userData.deco=1;grp.add(k)};
-     kost(0.07,0.035,z0,zS);kost(0.1,-0.2,zS,zS+1.02)}else grp.add(dw);
+   const zF=B.d/2+B.gp+0.4,zS=c[1]-nS(gx);
+   {const W=kR-kL,kost=(h,y,za,zb)=>{const L=zb-za,tx=KOSTKA.clone();tx.needsUpdate=true;tx.repeat.set(W/2.4,L/2.4);
+      const k=BX(W,h,L,new THREE.MeshLambertMaterial({map:tx}),false);k.position.set(kx,y,(za+zb)/2);k.userData.deco=1;grp.add(k)};
+    kost(0.07,0.035,B.zs+0.9,zS+0.08);kost(0.3,-0.12,zS+0.02,zS+0.08);kost(0.1,-0.2,zS,zS+1.02)}
    /* zaparkowane auta na podjazdach (nie przy każdym domu) */
    (B.twin?[-1,1]:[0]).forEach((sd,j)=>{if((k+j)%3!==0)return;const c=car(CARC[(k*2+j)%CARC.length]);c.rotation.y=Math.PI/2*(j?1:-1);
      c.position.set(lx+sd*(B.twin?1.55:0),0.03,Math.min(zS-2.6,zF+2.6));c.userData.deco=1;grp.add(c)});
    /* chodniki, wejścia, zadaszenia */
    const lm=(w,h,d,col,x,y,z,cast=true)=>{const o=BX(w,h,d,MS(col),cast);o.position.set(x,y,z);grp.add(o);return o},zf=B.d/2,PAV=0xD3D1CB;
    if(B.twin)[-1,1].forEach(sd=>{const x0=B.gw/2,x1=B.w/2;
-     const gl=B.stal?0.9:1.5;lm(x1-x0,0.06,gl,PAV,sd*(x0+x1)/2,0.03,B.zs+gl/2,false)});
-   else{const x0=lx+B.gw/2,x1=B.w/2;lm(x1-x0,0.06,1.5,PAV,(x0+x1)/2,0.03,B.zs+0.75,false)}
+     lm(x1-x0,0.06,0.9,PAV,sd*(x0+x1)/2,0.03,B.zs+0.45,false)});
+   else{const x0=lx+B.gw/2,x1=B.w/2;lm(x1-x0,0.06,0.9,PAV,(x0+x1)/2,0.03,B.zs+0.45,false)}
    /* krzewy i trawy ozdobne przy ogrodzeniu */
    const zN=-(nN-c[1])+1.1,half=B.twin?13.5:13.5,SH=[0x8FA673,0x9DB37F,0x7F9866,0xA9B98C];
    for(let i=0;i<14;i++){const r=0.45+rnd()*0.5,sx=-half+rnd()*2*half,sz=i<9?zN+rnd()*1.2:-2+rnd()*8,side=i<9?sx:(rnd()<.5?-1:1)*(B.w/2+3.2+rnd()*2);
