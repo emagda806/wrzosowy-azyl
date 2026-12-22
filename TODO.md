@@ -21,6 +21,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Domy 5 i 7 są jednorodzinne: jedna brama i jedna furtka.
 - W bliźniakach każdy lokal ma swój śmietnik i ogrodzenie od sąsiada: z tyłu od ściany do granicy, z przodu od garażu do środkowego słupka bramy.
 - Tarasy z tej samej kostki co podjazdy.
+- Oświetlenie LED: pod skosami dachu i w górnej belce ramy przy tarasie, świeci w dół o zmroku.
 - Nad wejściami nie ma daszków, we wszystkich domach.
 - Za Domem 7 będzie jeszcze 7 działek z takimi samymi domami. Celowo nie pokazujemy ich na makiecie, jest tylko dłuższa droga i ogrodzenie z tyłu i między działkami, bez frontu (szerokości działek przyjęte jak w pierwszych siedmiu).
 

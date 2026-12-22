@@ -511,7 +511,12 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),h=o.h
   /* portal wokół okien bocznych: wystaje 0,5 m, w środku okładzina z drewna */
   if(B.por){const[p0,p1]=B.por,L=(p1-p0)*sz,z0=Z(p0),z1=Z(p1),pm=B.twin?o.m.white:M(C.gr);(B.twin?[o.sd]:[-1,1]).forEach(q=>{const x=q*(w/2+0.25);
     [z0+0.25,z1-0.25].forEach(z=>{const c=add(BX(0.5,3.1,0.5,pm));c.position.set(x,1.55,z);c.userData.occ=1});const c=add(BX(0.5,0.45,L,pm));c.position.set(x,2.88,(z0+z1)/2);c.userData.occ=1;
-    const wd=add(mesh(new THREE.BoxGeometry(0.03,2.65,L-1),o.m.wood,false));wd.position.set(q*(w/2+0.015),1.33,(z0+z1)/2);})}});
+    const wd=add(mesh(new THREE.BoxGeometry(0.03,2.65,L-1),o.m.wood,false));wd.position.set(q*(w/2+0.015),1.33,(z0+z1)/2);
+    /* LED w górnej belce portalu: listwa, światło w dół po ścianie i na taras */
+    const zc=(z0+z1)/2,H=L/2-0.5,led=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.06,2*H),LEDJ);led.position.set(q*(w/2+0.2),2.63,zc);
+    const sw=poswiata([-H,2.65],[H,2.65],0,[[0,0.62],[-0.3,0.42],[-0.9,0.2],[-1.8,0.07],[-2.5,0]]);sw.rotation.y=Math.PI/2;sw.position.set(q*(w/2+0.12),0,zc);
+    const pod=poswiata([-H,0],[H,0],0,[[0,0.26],[0.8,0.16],[2,0]]);pod.geometry.rotateX(-Math.PI/2);pod.rotation.y=-q*Math.PI/2;pod.position.set(q*(w/2+0.1),0.185,zc);
+    [led,sw,pod].forEach(m=>{m.visible=false;h.add(m);LEDS.push(m)})})}});
 /* taras boczny (z meblami) przesunięty na wprost największego okna salonu, jak na rzucie zagospodarowania */
 Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),t2=o.terr&&o.terr[1]&&o.terr[1][1];if(!PL||!t2)return;
   /* wymiary z rzutów: bliźniaki – taras 7,9 m kończy się na linii wiatrołapu; dom 175 – 3 × 8,4 m (25 m²) */
