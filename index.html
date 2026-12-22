@@ -2095,10 +2095,10 @@ const WOOD=0xB08A60,CUSH=0xEDEBE4,CONC=0xCFCDC6;
 function furniture(kind){const g=new THREE.Group(),b=(w,h,d,c,x,y,z)=>{const o=BX(w,h,d,MS(c));o.position.set(x,y,z);g.add(o)};
   if(kind==='lounge'){b(2.0,0.3,0.8,WOOD,0,0.15,0);b(1.9,0.18,0.72,CUSH,0,0.39,0.02);b(1.9,0.45,0.16,CUSH,0,0.62,0.33);
     /* małe fotele naprzeciw siebie, po obu stronach niskiego stolika (do rozmowy) */
-    [-1,1].forEach(s=>{b(0.75,0.3,0.75,WOOD,s*1.08,0.15,-1.1);b(0.66,0.16,0.68,CUSH,s*1.05,0.38,-1.1);b(0.14,0.4,0.68,CUSH,s*1.38,0.58,-1.1)});
-    b(0.8,0.32,0.5,WOOD,0,0.16,-1.1)}
+    [-1,1].forEach(s=>{b(0.75,0.3,0.75,WOOD,s*1.08,0.15,-0.95);b(0.66,0.16,0.68,CUSH,s*1.05,0.38,-0.95);b(0.14,0.4,0.68,CUSH,s*1.38,0.58,-0.95)});
+    b(0.8,0.32,0.5,WOOD,0,0.16,-0.95)}
   else if(kind==='dining'){b(1.6,0.06,0.8,WOOD,0,0.74,0);[[-.7,-.3],[.7,-.3],[-.7,.3],[.7,.3]].forEach(([x,z])=>b(0.06,0.72,0.06,0x3a3b3e,x,0.36,z));
-    [-1,1].forEach(s=>[-0.45,0.45].forEach(x=>{b(0.45,0.45,0.45,0x3a3b3e,x,0.22,s*0.75);b(0.45,0.4,0.06,0x3a3b3e,x,0.65,s*0.95)}))}
+    [-1,1].forEach(s=>[-0.45,0.45].forEach(x=>{b(0.45,0.45,0.45,0x3a3b3e,x,0.22,s*0.6);b(0.45,0.4,0.06,0x3a3b3e,x,0.65,s*0.8)}))}
   else if(kind==='planter'){b(0.7,0.55,0.7,CONC,0,0.27,0);const sh=mesh(new THREE.IcosahedronGeometry(0.55,0),new THREE.MeshLambertMaterial({color:0x7F9866,flatShading:true}));sh.position.y=1.0;g.add(sh)}
   else if(kind==='lounger'){b(0.7,0.25,1.9,WOOD,0,0.13,0);b(0.64,0.08,1.3,CUSH,0,0.3,0.25);const bk=BX(0.64,0.08,0.7,MS(CUSH));bk.position.set(0,0.5,-0.6);bk.rotation.x=-0.6;g.add(bk)}
   return g}
@@ -2140,14 +2140,15 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
      const sh=mesh(new THREE.IcosahedronGeometry(r,0),new THREE.MeshLambertMaterial({color:SH[i%4],flatShading:true}));sh.position.set(side,r*0.7,sz);grp.add(sh)}
    /* tarasy: meble + ludzie */
    const put2=(o,x,z,ry=0)=>{o.position.set(x,o.position.y+0.16,z);o.rotation.y=ry;o.userData.deco=1;grp.add(o);return o};
-   if(B.twin)[-1,1].forEach((sd,j)=>{const hw=B.w/2,tz=-B.d/2-1.6,uid=ids[j];
-     put2(furniture((k+j)%2?'dining':'lounge'),sd*hw/2,tz-0.1,Math.PI);put2(furniture('planter'),sd*(hw-0.7),tz+0.3);
+   /* komplet na środku tarasu, ok. 0,5 m od elewacji (okładzina wystaje 0,45 m poza oś -B.d/2) */
+   if(B.twin)[-1,1].forEach((sd,j)=>{const hw=B.w/2,tz=-B.d/2-1.6,uid=ids[j],din=(k+j)%2,fz=tz-(din?0.25:0.7);
+     put2(furniture(din?'dining':'lounge'),sd*hw/2,fz,Math.PI);put2(furniture('planter'),sd*(hw-0.7),tz+0.3);
      put2(furniture('lounger'),sd*(B.w/2+1.25),-1.5+j*0.3,0);
-     if((k+j)%3===0)put2(person(1.7,PEOPLE[(k*2+j)%6],true),sd*hw/2-0.6,tz+0.6,Math.PI);
+     if((k+j)%3===0)put2(person(1.7,PEOPLE[(k*2+j)%6],true),sd*hw/2-(din?0.45:1.05),fz+(din?0.6:0.95),Math.PI);
      if((k+j)%3===1){put2(person(1.75,PEOPLE[(k+j+2)%6]),sd*(hw/2+2.4),tz-2.6);put2(person(1.15,PEOPLE[(k+4)%6]),sd*(hw/2+1.2),tz-5.5)}
      if((k+j)%4===2)put2(person(1.68,PEOPLE[(k+1)%6]),sd*(B.w/2+1.0),zf+0.2)});
-   else{const tz=-B.d/2-1.7;put2(furniture('lounge'),-1.5,tz-0.1,Math.PI);put2(furniture('dining'),-B.w/2-1.6,-1.2,Math.PI/2);put2(furniture('planter'),4.6,tz+0.3);
-     put2(person(1.72,PEOPLE[k%6],true),-1.0,tz+0.55,Math.PI);put2(person(1.66,PEOPLE[(k+3)%6]),3,tz-4.5)}
+   else{const tz=-B.d/2-1.7;put2(furniture('lounge'),-1.5,tz-0.7,Math.PI);put2(furniture('dining'),-B.w/2-1.6,-1.2,Math.PI/2);put2(furniture('planter'),4.6,tz+0.3);
+     put2(person(1.72,PEOPLE[k%6],true),-2.55,tz+0.25,Math.PI);put2(person(1.66,PEOPLE[(k+3)%6]),3,tz-4.5)}
    const tw=(lxx,lz,s)=>{const v=grp.localToWorld(new THREE.Vector3(lxx,0,lz));tree(v.x,v.z,s)};
    if(B.twin){tw(-B.w/2-4,-B.d/2-5.5,0.62);tw(B.w/2+4,-B.d/2-5.5,0.7)}else{tw(B.w/2+4.5,-B.d/2-5,0.75);tw(-B.w/2-5,B.d/2-2,0.55)}});
  const fm=new THREE.InstancedMesh(new THREE.BoxGeometry(0.05,1.3,0.05),MS(0x4E5053),SL.length),mx=new THREE.Matrix4();
