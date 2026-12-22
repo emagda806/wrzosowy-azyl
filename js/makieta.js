@@ -305,7 +305,7 @@ function animStep(dt){wyjazdKrok(dt);for(const m of MOV){
     else{m.t=Math.min(1,m.t+dt/3.6);const f=m.t*Math.PI;s=m.dir*(lim+ZAW*Math.sin(f));m.off=ROAD.os+m.dir*ZAW*Math.cos(f);kat+=f;if(m.t>=1){m.lim=0;m.dir=-m.dir;m.t=-1}}
     m.o.rotation.y=ROAD.a+kat;onRoad(m.o,s,m.off);m.o.position.y=0.14;continue}
   if(WYJ&&WYJ.stop){const a=Math.abs(m.s-WYJ.sg),b=Math.abs(m.s+m.dir*m.v*dt-WYJ.sg);if(b<a&&a>=WY.strefa&&b<WY.strefa){m.o.position.y=0.1;continue}} /* pieszy czeka, aż brama się zamknie */
-  if(MOV.some(q=>{if(q===m||q.kind!=='walk')return false;const d=(q.u-m.u+PI_P)%PI_P;return d>0.3&&d<1.2})){m.o.position.y=0.1;continue} /* ktoś stoi tuż przed nim: czeka */
+  if(MOV.some(q=>{if(q===m||q.kind!=='walk')return false;const d=(q.u-m.u+PI_P)%PI_P;return d>0.3&&d<1.7})){m.o.position.y=0.1;continue} /* ktoś stoi tuż przed nim: czeka */
   m.u=(m.u+m.v*dt)%PI_P;pieszy(m);onRoad(m.o,m.s,m.off);
   m.ph+=dt*7;m.o.position.y=0.1+Math.abs(Math.sin(m.ph))*0.04}}
 /* ---------- MEBLE TARASOWE I SYLWETKI LUDZI (styl wizualizacji: drewno + białe poduszki) ---------- */
