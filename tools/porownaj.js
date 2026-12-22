@@ -1,12 +1,16 @@
 /* Te same ujęcia każdego domu w dwóch wersjach makiety + proste testy brył.
-   node tools/porownaj.js <stary.html> <nowy.html> <katalog na zrzuty> */
-const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
+   node tools/porownaj.js <stary.html> <nowy.html> <katalog na zrzuty>
+   Każda wersja musi leżeć w swoim katalogu razem z js/, img/ i fonts/. BEZ_TERENU=1 pomija podkład mapy. */
+const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),{spawn}=require('child_process');
 const [,,A,B,OUT]=process.argv;
-(async()=>{const br=await chromium.launch();let bad=0;
-  const run=async(n,f)=>{const p=await br.newPage({viewport:{width:640,height:480}});
+/* lokalny serwer, bo z pliku przeglądarka nie wczyta podkładu do 3D */
+const PORT={stara:8191,nowa:8192},srv=[['stara',A],['nowa',B]].map(([n,f])=>spawn(process.execPath,[path.join(__dirname,'serwer.js'),PORT[n],path.dirname(path.resolve(f))]));process.on('exit',()=>srv.forEach(x=>x.kill()));
+(async()=>{await new Promise(r=>setTimeout(r,600));const br=await chromium.launch();let bad=0;
+  const run=async(n,f)=>{const p=await br.newPage({viewport:{width:800,height:600}});
     p.on('pageerror',e=>{bad++;console.log(n,'BŁĄD JS',e.message)});
     p.on('console',m=>{if(m.text().startsWith('USUNIETE'))console.log(n,m.text())});
-    await p.goto('file://'+path.resolve(f));await p.waitForTimeout(1500);
+    await p.goto(`http://127.0.0.1:${PORT[n]}/${path.basename(f)}`);await p.evaluate(()=>window.uruchomMakiete&&uruchomMakiete());await p.waitForFunction(()=>groundM.map);await p.waitForTimeout(500);
+    if(process.env.BEZ_TERENU)await p.evaluate(()=>{groundM.map=null;groundM.needsUpdate=true});
     const t=await p.evaluate(()=>{document.documentElement.requestFullscreen=undefined;document.getElementById('fsBtn').click();
       document.querySelectorAll('.hud,.sunbar,#info,#labels,#legend').forEach(e=>e.style.display='none');ctl.minDistance=1;const out=[];
       Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],g=o.house.parent,pl=PLANS[U[id].t];
