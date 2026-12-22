@@ -25,6 +25,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Tarasy z tej samej kostki co podjazdy.
 - Oświetlenie LED: pod skosami dachu i w górnej belce ramy przy tarasie, świeci w dół o zmroku.
 - Piesi: 6 idących (było 8), ruch prawostronny, każdy na swojej ścieżce i w jednym tempie; `tools/sprawdz.js` pilnuje, żeby w siebie nie wchodzili. Stojący są przy ogrodzeniu, nie przed bramami.
+- Pory roku (gałąź `pory-roku`, niepublikowane), krok 1: liście, trawa i wrzosy zmieniają się z datą, lato bez zmian. Godziny słońca liczone jak dotąd, z liśćmi. Dalej: śnieg, potem ubrania i lampki.
 - Domy 5 i 7: brama przesuwna 5 m w świetle, furtka w osi drzwi wejściowych. Przyjęte bez potwierdzenia: kostka przed ogrodzeniem ma szerokość bramy z furtką, za ogrodzeniem bez zmian.
 - Wjazdy płaskie, bez schodka w bramie: podjazd, droga i zieleń na jednym poziomie z działkami; bramy 4 cm nad kostką (przyjęte bez potwierdzenia).
 - Na telefonie etykiety nad domami i w rogu makiety mówią słowem „sprzedany” / „rezerwacja”, 2A i 2B mają jedną wspólną. Na komputerze zostaje kropka i legenda.
