@@ -379,7 +379,7 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
    const lx=B.twin?0:-B.w/2+B.gw/2;
    /* kostka wg zdjęcia z budowy: kończy się między drzwiami a okienkiem przy wejściu (krawędzie okien z rzutów), okienko jest już poza kostką */
    const kL=B.twin?-5.7:-B.w/2,kR=B.twin?5.7:3.5,kx=(kL+kR)/2,gx=c[0]+kx*Math.cos(ang)+Math.sin(ang)*(c[1]-nS(c[0])),gh=B.twin?5.25:(kR-kL)/2+0.1;
-   seg(SWp,NW);seg(NW,NE);seg(SWp,SEp,x=>Math.abs(x-gx)<gh+0.3);if(k===PLOTS.length-1)seg(SEp,NE);
+   seg(SWp,NW);seg(NW,NE);seg(SWp,SEp,x=>Math.abs(x-gx)<gh)/* siatka i podmurówka dochodzą do słupka bramy */;if(k===PLOTS.length-1)seg(SEp,NE);
    /* bliźniak: ogrodzenie między lokalami, z tyłu od ściany do granicy działki, z przodu od garażu do środkowego słupka bramy */
    if(B.twin){const os=z=>[c[0]+Math.sin(ang)*z,c[1]-Math.cos(ang)*z],a=os(-B.d/2),b=os(-B.d/2-1),m=(NE[1]-NW[1])/(NE[0]-NW[0]),t=(NW[1]+m*(a[0]-NW[0])-a[1])/((b[1]-a[1])-m*(b[0]-a[0]));
      seg(a,[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);seg(os(B.d/2+B.gp+0.05),[gx,nS(gx)])}
