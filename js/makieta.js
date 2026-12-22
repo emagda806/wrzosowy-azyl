@@ -130,7 +130,7 @@ let ROAD;
    const sh=new THREE.Shape();sh.moveTo(-0.16,-0.1);sh.lineTo(0.16,-0.1);sh.lineTo(0,0.19);const zn=new THREE.Mesh(new THREE.ShapeGeometry(sh),MS(0xF2C200));zn.position.set(cx-1.15,1.98,f+0.04);t.add(zn);
    t.position.x=-L/2;g.add(t);put(g,0);ROAD.trafo=t}
   /* za lawendą samo pole: bez drugiej drogi i bez latarni */
-[[-70,0.8,0x2A2C29,1.78],[-69.1,1.2,0x6D4C6A,1.66],[-10,-1.2,0x62655F,1.72],[39,0.9,0x8B978A,1.7],[39.8,1.3,0xB9A27E,1.12],[70,-1,0x4E5A66,1.8]].forEach(([s,,c,h])=>{const g=new THREE.Group(),pp=person(h,c);pp.position.x=s;pp.userData.stoi=1;g.add(pp);g.position.y=0.1;put(g,0.35)});/* stoją przy ogrodzeniu, poza ścieżkami pieszych i nie przed bramami */
+[[-70,0.8,0x2A2C29,1.78],[-69.1,1.2,0x6D4C6A,1.66],[-10,-1.2,0x62655F,1.72],[39,0.9,0x8B978A,1.7],[39.8,1.3,0xB9A27E,1.12],[70,-1,0x4E5A66,1.8]].forEach(([s,,c,h])=>{const g=new THREE.Group(),pp=person(h,c);pp.position.x=s;pp.userData.stoi=1;g.add(pp);g.position.y=0.1;put(g,0.27)});/* stoją przy ogrodzeniu, poza ścieżkami pieszych i nie przed bramami */
   /* pas wrzosów: drobne kępki w 2 rzędach, z rozrzutem i kilkoma odcieniami (fiolet, róż, zieleń liści) */
   const lg=new THREE.Group(),step=0.19,rows=2,cnt=Math.floor(L/step)*rows,lm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshLambertMaterial({flatShading:true}),cnt),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),col=new THREE.Color();
   let sd=12345;const rn=()=>(sd=sd*16807%2147483647)/2147483647,HC=[0x9C7FB0,0xB58DB8,0x8A6E9E,0xC39BC0,0xA486B4,0x7F8C6E];
@@ -261,7 +261,7 @@ const ZAW=1.2,LIMZ=-(ROAD.L/2-ROAD.pocz-3.6),LIMW=ROAD.L/2+ROAD.dalej-0.6,LIMP=R
    u = droga przebyta w pętli: tam, zawrotka półkolem, z powrotem, zawrotka. Pary idą obok siebie */
 const PI_V=1.25,PI_OS=1.55,PI_Z=2.6*PI_V,PI_P=2*(2*LIMP+PI_Z);
 function pieszy(m){const A=2*LIMP,d=m.u<A+PI_Z?1:-1,q=d>0?m.u:m.u-A-PI_Z,f=Math.max(0,q-A)/PI_Z*Math.PI;m.dir=d;m.s=d*(Math.min(q,A)-LIMP+m.x*Math.sin(f));m.off=PI_OS+d*m.x*Math.cos(f)}
-[[-40,0.3,1,0xC4553F,1.66],[-40,0.75,1,0x2F4A6B,1.8],[-90,0.45,1,0x6B8CA6,1.74],[25,0.45,-1,0xD9B44A,1.72],[80,0.3,-1,0xB86B8A,1.68],[80,0.75,-1,0x4F7F6A,1.15]].forEach(([s,x,dir,c,h],i)=>{const o=person(h,c);scene.add(o);const m={o,x,u:dir>0?s+LIMP:3*LIMP+PI_Z-s,v:PI_V,kind:'walk',ph:i*1.7};pieszy(m);MOV.push(m)});
+[[-40,0.27,1,0xC4553F,1.66],[-40,0.79,1,0x2F4A6B,1.8],[-90,0.45,1,0x6B8CA6,1.74],[25,0.45,-1,0xD9B44A,1.72],[80,0.27,-1,0xB86B8A,1.68],[80,0.79,-1,0x4F7F6A,1.15]].forEach(([s,x,dir,c,h],i)=>{const o=person(h,c);scene.add(o);const m={o,x,u:dir>0?s+LIMP:3*LIMP+PI_Z-s,v:PI_V,kind:'walk',ph:i*1.7};pieszy(m);MOV.push(m)});
 /* brama 3A: dwa auta na zmianę. To, które stoi, wyjeżdża tyłem na drogę, a zaraz po nim na jego miejsce wjeżdża drugie (na początku czerwone sportowe); po chwili zamiana i tak w kółko.
    w.m = auto, które teraz stoi albo manewruje przy bramie, w.inny = drugie z pary.
    Kolejność: czeka na lukę w ruchu, piesi zatrzymują się przed bramą, skrzydła otwierają się na zewnątrz (105°), auto wyjeżdża, drugie wjeżdża, brama się zamyka.
