@@ -159,7 +159,7 @@ P.forEach(([nr,b,ids,ll],pi)=>{
     [t1,t2].forEach(o=>{o.userData.ids=[id];o.userData.grp=grp;picks.push(o)});
     label(id,new THREE.Vector3(0,B.e+B.r+2.4,0),grp)}
 });
-const SEZ=[];let ROAD,TRAWA,PODSZYT;
+const SEZ=[],OPASKI=[];/* opaski układane po ustawieniu tarasów */let ROAD,TRAWA,PODSZYT;
 { /* od ogrodzenia: 2,5 m zieleni, 5 m drogi, 0,5 m wrzosów (wymiary od inwestora) */
   const ZIEL=2.5,JEZD=5,WRZ=0.5,KR=0.15,OS=ZIEL+JEZD/2;TRAWA=osniez(MS(0xA9B98C),0.93);
   const a=Math.atan2(SE1[1]-SW0[1],SE1[0]-SW0[0]),L=Math.hypot(SE1[0]-SW0[0],SE1[1]-SW0[1]),mx=(SW0[0]+SE1[0])/2,mn=(SW0[1]+SE1[1])/2;
@@ -483,17 +483,26 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
     const lid=BX(2.3,0.08,1.05,osniez(MS(0x3a3b3e),0.95));lid.position.set(x,0.3+1.29,-nS(x)-0.75);scene.add(lid)});
    const zF=B.d/2+B.gp+0.4,zS=c[1]-nS(gx);
    {/* kostka tej samej szerokości przed ogrodzeniem i za nim; w domach 5 i 7 od lewego słupka bramy do prawego słupka furtki */
-    const a=B.twin?kL:kx+gL-0.075,b=B.twin?kR:kx+gR+0.075,W=b-a,za=B.zs+0.9,zb=zS+ROAD.ziel-0.06,L=zb-za,tx=KOSTKA.clone();tx.needsUpdate=true;tx.repeat.set(W/2.4,L/2.4);
+    const a=B.twin?kL:kx+gL-0.075,b=B.twin?kR:kx+gR+0.075,W=b-a,za=B.zs+0.02,zb=zS+ROAD.ziel-0.06,L=zb-za,tx=KOSTKA.clone();tx.needsUpdate=true;tx.repeat.set(W/2.4,L/2.4);
     const k=BX(W,0.07,L,new THREE.MeshLambertMaterial({map:tx}),false);k.position.set((a+b)/2,0.035,(za+zb)/2);k.userData.deco=1;grp.add(k);
     const sr=gx+((a+b)/2-kx)*Math.cos(ang);PODJ.push([(sr-ROAD.mx)*Math.cos(ROAD.a)+(nS(sr)-ROAD.mn)*Math.sin(ROAD.a),W/2])}/* jedna równa płaszczyzna od garażu do drogi */
    /* zaparkowane auta na podjazdach (nie przy każdym domu) */
    (B.twin?[-1,1]:[0]).forEach((sd,j)=>{if((k+j)%3!==0||ids[0]==='Dom 7')return;const c=car(CARC[(k*2+j)%CARC.length]);c.rotation.y=Math.PI/2*(j?1:-1);
      c.position.set(lx+sd*(B.twin?1.55:0),0.07,Math.min(zS-2.6,zF+2.6));c.userData.deco=1;grp.add(c)});
-   /* chodniki, wejścia, zadaszenia */
-   const lm=(w,h,d,col,x,y,z,cast=true)=>{const o=BX(w,h,d,MS(col),cast);o.position.set(x,y,z);grp.add(o);return o},zf=B.d/2,PAV=0xD3D1CB;
-   if(B.twin)[-1,1].forEach(sd=>{const x0=B.gw/2,x1=B.w/2;
-     lm(x1-x0,0.06,0.9,PAV,sd*(x0+x1)/2,0.03,B.zs+0.45,false)});
-   else{const x0=lx+B.gw/2,x1=B.w/2;lm(x1-x0,0.06,0.9,PAV,(x0+x1)/2,0.03,B.zs+0.45,false)}
+   /* chodniki, wejścia */
+   const lm=(w,h,d,col,x,y,z,cast=true)=>{const o=BX(w,h,d,MS(col),cast);o.position.set(x,y,z);grp.add(o);return o},zf=B.d/2;
+   /* opaska z kostki wokół domu (zdjęcia z budowy): 0,6 m przy ścianach bocznych, 1,2 m przed ramą od wejścia, z ciemnym obrzeżem; kończy się przy tarasach i przy żwirze pod pompą.
+      Tylko wierzch i bok od trawnika, w tej samej kostce i siatce co podjazd */
+   OPASKI.push(()=>{const OP=0.6,PR=1.2,PL=planOf(ids[0]),sz=B.len/PL.D,zt=B.zn-B.tn,zf0=B.d/2+PR,zg=B.d/2+B.gp,u0=B.twin?kL:kx+gL-0.075,v0=zS+ROAD.ziel-0.06,kR2=B.twin?kR:kx+gR+0.075,
+     K={p:[],u:[],i:[]},O={p:[],u:[],i:[]},cz=(D,q)=>{const n=D.p.length/3;q.forEach(([x,y,z])=>{D.p.push(x,y,z);D.u.push((x-u0)/2.4,(v0-z)/2.4)});D.i.push(n,n+1,n+2,n,n+2,n+3)},
+     plac=(D,x0,x1,z0,z1,y)=>cz(D,[[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0]]),
+     /* obrzeże 6 cm wzdłuż z (przy x) albo wzdłuż x (przy z); q = strona, po której jest trawa */
+     obZ=(x,z0,z1,q)=>{plac(O,Math.min(x,x-q*0.06),Math.max(x,x-q*0.06),z0,z1,0.075);cz(O,q>0?[[x,0,z1],[x,0,z0],[x,0.075,z0],[x,0.075,z1]]:[[x,0,z0],[x,0,z1],[x,0.075,z1],[x,0.075,z0]])},
+     obX=(z,x0,x1)=>{plac(O,x0,x1,z-0.06,z,0.075);cz(O,[[x0,0,z],[x1,0,z],[x1,0.075,z],[x0,0.075,z]])},
+     bok=(q,z0,z1,dziury)=>{let a=z0;[...dziury,[z1,z1]].forEach(([d0,d1])=>{if(d0-a>0.05){const x=q*(B.w/2+OP);plac(K,Math.min(q*B.w/2,x),Math.max(q*B.w/2,x),a,d0,0.07);obZ(x,a,d0,q)}a=Math.max(a,d1)})},
+     zp=B.twin?(B.zn+B.por[1]*sz+B.zs)/2:6,tar=[B.zn+B.ts[0]*sz,B.zn+B.ts[1]*sz],pom=[zp-0.94,zp+0.94],wej=q=>{const a=q*kR2,b=q*(B.w/2+OP);plac(K,Math.min(a,b),Math.max(a,b),B.zs+0.02,zf0,0.07);obX(zf0,Math.min(a,b),Math.max(a,b));obZ(b,B.d/2,zf0,q)};
+    if(B.twin)[-1,1].forEach(q=>{bok(q,zt,B.d/2,[tar,pom]);wej(q)});else{bok(-1,zt,zg,[tar,pom]);bok(1,zt,B.d/2,[]);wej(1)}
+    [[K,new THREE.MeshLambertMaterial({map:KOSTKA})],[O,MS(0x45494D)]].forEach(([D,m],i)=>{const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(D.p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(D.u,2));G.setIndex(D.i);G.computeVertexNormals();const o=mesh(G,m,false);o.userData.deco=1;if(!i)o.userData.opaska=ids[0];grp.add(o)})});
    /* krzewy: kępy wzdłuż tylnego ogrodzenia i w tylnych rogach, z dala od tarasów i od płotu między lokalami; miejsce liczone od granic działki */
    const SH=[0x9FB684,0xABC08E,0x92AA78,0xB6C69A],R4=q.map(k=>grp.worldToLocal(new THREE.Vector3(k[0],0.3,-k[1]))),[nw,sw,se,ne]=R4,
      tyl=x=>nw.z+(ne.z-nw.z)*(x-nw.x)/(ne.x-nw.x),W2=(ne.x-nw.x)/2,sr=(ne.x+nw.x)/2;
@@ -904,6 +913,7 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),t2=o.
   const lb=bx.clone().applyMatrix4(inv),dz=zc-t2.position.z,L0=t2.geometry.parameters.depth,W0=t2.geometry.parameters.width,sx0=Math.sign(t2.position.x)||-1,xin=t2.position.x-sx0*W0/2;
   grp.children.forEach(c=>{if(c.userData.deco&&c.position.x>=lb.min.x&&c.position.x<=lb.max.x&&c.position.z>=lb.min.z&&c.position.z<=lb.max.z)c.position.z+=dz});
   t2.position.x=xin+sx0*TS[2]/2;t2.scale.x=TS[2]/W0;t2.position.z=zc;t2.scale.z=L/L0});
+OPASKI.forEach(f=>f());
 /* pompy ciepła (wg zdjęcia inwestora): przy bocznej ścianie, między ramą tarasu a przednim narożnikiem; w domach jednorodzinnych od strony pom. technicznego */
 {const PC=MS(0xC9CDCF),PD=MS(0x1E2124),PB=MS(0xB9BBB8),PS=MS(0x8E9396),
   /* wygląd wg zdjęcia: okrągła kratka z promieni i pierścieni, jasny środek; żwir z obrzeżem */
