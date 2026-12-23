@@ -45,6 +45,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 **Droga i otoczenie**
 - Od ogrodzenia: 2,5 m zieleni, 5 m drogi, 0,5 m wrzosów. Droga z szarego behatonu, krawężniki drogowe po obu brzegach (wzór ze zdjęcia z budowy). Kończy się równo z działką 1A.
 - Stacja transformatorowa: 3,66 × 2,66 m, przy rogu działki 1A, na pasie zieleni i trochę na drodze, drzwi od strony pola (inwestor; w projekcie dz. 207/7 była obrócona i w pasie drogi).
+- Złącza kablowe i światłowód (inwestor, zdjęcie): cztery zestawy na pasie zieleni tuż przy płocie, na granicach działek 1/2, 3/4, 5/6 i za Domem 7. Tabliczki „DOM 1 | ZK | DOM 2 | ŚWIATŁOWÓD” itd. Przyjęte bez potwierdzenia: wymiary ze zdjęcia (1,1 × 1,55 m i 0,43 × 0,95 m), drzwiczki do drogi, ZK bez numeru.
 - Za Domem 7 będzie jeszcze 7 działek z takimi samymi domami. Celowo nie pokazujemy ich na makiecie, jest tylko dłuższa droga i ogrodzenie z tyłu i między działkami, bez frontu (szerokości działek przyjęte jak w pierwszych siedmiu).
 - Cała działka po lewej od 1A zarośnięta drzewami i krzakami aż do obwodnicy, przy płocie gęsty pas sosen i świerków (inwestor, zdjęcie lotnicze). Ich cień jest wliczony w godziny słońca: 1A czerwiec ok. 9,2 h, marzec ok. 6,2 h.
 - Krzewy: kępy przy tylnym ogrodzeniu i w tylnych rogach, nigdy przed tarasami.
