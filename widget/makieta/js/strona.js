@@ -24,11 +24,11 @@ const BUD={
 2:{twin:true,w:16,d:17.93,e:3.4,r:2.25,gw:6.94,gp:4.2,rn:0.8,rs:0.83,ge:3.66,tn:1.9,ts:[5.35,13.25,1.8],por:[5.35,13.25],gwin:[1.62,3.22]},
 3:{twin:true,w:15,d:18.0,e:4.6,r:2.17,gw:6.94,gp:4.13,rn:0.78,rs:0.82,ge:3.66,tn:2.0,ts:[5.45,13.35,2.5],por:[5.45,13.35],gwin:[1.55,3.15],attic:true,okna:2},
 4:{twin:true,w:15,d:18.0,e:4.6,r:2.17,gw:6.94,gp:4.13,rn:0.78,rs:0.82,ge:3.66,tn:2.0,ts:[5.45,13.35,2.5],por:[5.45,13.35],gwin:[1.55,3.15],okna:2},
-5:{twin:false,w:11,d:16.2,e:4.08,r:3.17,gw:6.7,gp:6.3,rn:0.5,rs:0.5,ge:4.08,tn:2.5,ts:[1.65,10.05,3.0],por:[1.65,10.05],gwin:[3.55,5.15]},
+5:{twin:false,w:11,d:16.2,e:4.08,r:3.17,gw:6.7,gp:6.3,rn:0.5,rs:0.5,ge:4.08,tn:2.5,ts:[1.65,10.05,3.0],por:[1.65,10.05],gwin:[3.55,5.15],pompa:13.45},
 6:{twin:true,w:15,d:18.0,e:4.6,r:2.17,gw:6.94,gp:4.13,rn:0.78,rs:0.82,ge:3.66,tn:2.0,ts:[5.45,13.35,2.5],por:[5.45,13.35],gwin:[1.55,3.15],okna:2},
-7:{twin:false,w:11,d:16.2,e:4.08,r:3.17,gw:6.7,gp:6.3,rn:0.5,rs:0.5,ge:4.08,tn:2.0,ts:[1.65,10.05,3.0],por:[1.65,10.05],gwin:[3.55,5.15]}};
+7:{twin:false,w:11,d:16.2,e:4.08,r:3.17,gw:6.7,gp:6.3,rn:0.5,rs:0.5,ge:4.08,tn:2.0,ts:[1.65,10.05,3.0],por:[1.65,10.05],gwin:[3.55,5.15],pompa:6}};
 /* rn/rs: cofnięcie ściany szczytowej za ramę (N/S), ge: okap garażu, tn: głębokość tarasu płn., ts: taras boczny [v0,v1,głębokość],
-   por: portal okienny [v0,v1], gwin: okno garażu [od, do] od czoła garażu; v liczone od lica ściany północnej */
+   por: portal okienny [v0,v1], gwin: okno garażu [od, do] od czoła garażu; pompa: odległość pompy ciepła od środka domu w stronę ulicy (5: przy narożniku garażu, projekt dz. 207/11); v liczone od lica ściany północnej */
 Object.values(BUD).forEach(B=>{B.zn=-B.d/2+B.rn;B.zs=B.d/2-B.rs;B.len=B.zs-B.zn;B.gl=B.gp+B.rs;B.gz=B.d/2+B.gp-B.gl/2});
 /* Działki ULDK (NW, SW, SE, NE) */
 const P=[

@@ -536,7 +536,7 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
      obZ=(x,z0,z1,q)=>{plac(O,Math.min(x,x-q*0.06),Math.max(x,x-q*0.06),z0,z1,0.075);cz(O,q>0?[[x,0,z1],[x,0,z0],[x,0.075,z0],[x,0.075,z1]]:[[x,0,z0],[x,0,z1],[x,0.075,z1],[x,0.075,z0]])},
      obX=(z,x0,x1)=>{plac(O,x0,x1,z-0.06,z,0.075);cz(O,[[x0,0,z],[x1,0,z],[x1,0.075,z],[x0,0.075,z]])},
      bok=(q,z0,z1,dziury)=>{let a=z0;[...dziury,[z1,z1]].forEach(([d0,d1])=>{if(d0-a>0.05){const x=q*(B.w/2+OP);plac(K,Math.min(q*B.w/2,x),Math.max(q*B.w/2,x),a,d0,0.07);obZ(x,a,d0,q)}a=Math.max(a,d1)})},
-     zp=B.twin?(B.zn+B.por[1]*sz+B.zs)/2:6,tar=[B.zn+B.ts[0]*sz,B.zn+B.ts[1]*sz],pom=[zp-0.94,zp+0.94],wej=q=>{const a=q*kR2,b=q*(B.w/2+OP);plac(K,Math.min(a,b),Math.max(a,b),B.zs+0.02,zf0,0.07);obX(zf0,Math.min(a,b),Math.max(a,b));obZ(b,B.d/2,zf0,q)};
+     zp=B.twin?(B.zn+B.por[1]*sz+B.zs)/2:B.pompa,tar=[B.zn+B.ts[0]*sz,B.zn+B.ts[1]*sz],pom=[zp-0.94,zp+0.94],wej=q=>{const a=q*kR2,b=q*(B.w/2+OP);plac(K,Math.min(a,b),Math.max(a,b),B.zs+0.02,zf0,0.07);obX(zf0,Math.min(a,b),Math.max(a,b));obZ(b,B.d/2,zf0,q)};
     if(B.twin)[-1,1].forEach(q=>{bok(q,zt,B.d/2,[tar,pom]);wej(q)});else{bok(-1,zt,zg+OP,[tar,pom]);/* wokół narożnika garażu do podjazdu */plac(K,-B.w/2,u0,zg-0.55,zg+OP,0.07);obX(zg+OP,-B.w/2-OP,u0);bok(1,zt,B.d/2,[]);wej(1)}
     [[K,new THREE.MeshLambertMaterial({map:KOSTKA})],[O,MS(0x45494D)]].forEach(([D,m],i)=>{const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(D.p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(D.u,2));G.setIndex(D.i);G.computeVertexNormals();const o=mesh(G,m,false);o.userData.deco=1;if(!i)o.userData.opaska=ids[0];grp.add(o)})});
    /* krzewy: kępy wzdłuż tylnego ogrodzenia i w tylnych rogach, z dala od tarasów i od płotu między lokalami; miejsce liczone od granic działki */
@@ -994,7 +994,7 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),h=o.h
   d(G.sk,PC,0.5,0.76,0);d(G.gora,PS,0.5,1.185,0);d(G.ram,PC,0.71,0.76,0.16,false);d(G.kr,krata,0.7225,0.76,0.16,false).rotation.y=q*Math.PI/2;
   for(let i=0;i<7;i++)d(G.lam,PS,0.704,0.62+i*0.05,-0.39,false);d(G.lam,PD,0.704,1.08,-0.39,false);
   [-1,1].forEach(e=>{for(let i=0;i<10;i++)d(G.bok,PD,0.5,0.45+i*0.065,e*0.563,false)});
-  scal(p);p.position.set(h.position.x+q*w/2,0,B.twin?(B.zn+B.por[1]*B.len/PL.D+B.zs)/2:6);p.userData.deco=1;p.userData.pompa=id;h.parent.add(p)})}
+  scal(p);p.position.set(h.position.x+q*w/2,0,B.twin?(B.zn+B.por[1]*B.len/PL.D+B.zs)/2:B.pompa);p.userData.deco=1;p.userData.pompa=id;h.parent.add(p)})}
 /* tarasy z tej samej kostki co podjazdy, w tej samej skali */
 Object.values(units).forEach(o=>(o.terr||[]).forEach(([,m])=>{const g=m.geometry.parameters,uv=m.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*g.width*m.scale.x/2.4,uv.getY(i)*g.depth*m.scale.z/2.4)}));
 const FLOOR={l:0xDCC29A,s:0xE6D3B2,h:0xE6E2D9,w:0xDDE3E3,t:0xD6D4CD};

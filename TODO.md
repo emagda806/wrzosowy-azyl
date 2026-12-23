@@ -7,7 +7,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - [ ] Projekty zagospodarowania działek 207/8–207/10, 207/12 i 207/13: ustawienie budynków 2–4, 6 i 7 jest z ogólnego planu osiedla (budynki 1 i 5 już wg swoich projektów)
 - [ ] Dom 5: na projekcie zagospodarowania dom ma 10 m szerokości, na rzucie parteru i dachu 11 m. W makiecie jest 11 m, odległość od wschodniej granicy z projektu, a ogród od zachodu wychodzi o ok. 1 m węższy
 - [ ] Dom 5: projekt pokazuje dwa miejsca postojowe na lewo od podjazdu. Czy je dodać
-- [ ] Dom 7: przyjęty taki sam jak 5 (ten sam typ, projektu brak)
+- [ ] Dom 7: różni się od 5 (inwestor), czeka na swój projekt. Na razie pokazany jak 5, z pompą w połowie ściany
 - [ ] Wysokość budynków 3–7 (odczytana z wizualizacji). Potrzebne zdjęcie od frontu, przekrój albo elewacja
 - [ ] Budynki 4 i 6: cena. Wnętrze jest już jak w 3 (parter 111,53 m² i poddasze), a w makiecie i na rspinwestycje.pl zostaje 1 129 000 zł, w 3 jest 1 299 000 zł. Na rspinwestycje.pl do poprawienia też metraż i łazienki (jest 116,57 m² i 2)
 - [ ] Poddasze 3, 4 i 6: rzut z 12.2026 ma w tabeli 34,45 m² powierzchni użytkowej, a strona inwestora podaje 33,15 m² (nieużytkowe)
@@ -16,7 +16,6 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - [ ] Budynek 2: czy też ma dwie łazienki zamiast łazienki i WC
 - [ ] Panele: na 5 i 7 też po 10 na połaci (przyjęte)
 - [ ] Okna dachowe w 3, 4 i 6 przesunięte o 14 cm w dół połaci, żeby panele 2 m zmieściły się nad nimi w jednym rzędzie
-- [ ] Domy 5 i 7: w projekcie dz. 207/11 pompa ciepła stoi od zachodu przy samym przednim narożniku garażu, w makiecie dalej w połowie ściany (wg wcześniejszej decyzji inwestora)
 
 **Wjazdy i droga**
 - [ ] Domy 5 i 7: ok. 1,3 m ogrodzenia między bramą a furtką, furtka 90 cm w świetle, brama odsuwa się w lewo, patrząc od ulicy
@@ -40,7 +39,8 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Nad wejściami nie ma daszków, we wszystkich domach.
 - Tarasy z tej samej kostki co podjazdy.
 - Oświetlenie LED: pod skosami dachu i w górnej belce ramy przy tarasie, świeci w dół o zmroku.
-- Pompy ciepła: przy bocznej ścianie, między ramą tarasu a przednim narożnikiem (decyzja inwestora, w projekcie dz. 207/7 są przy samym narożniku); wygląd ze zdjęcia: okrągła kratka, czarne podstawy, żwir z obrzeżem.
+- Pompa ciepła przy domu 5: przy przednim narożniku garażu, jak w projekcie (decyzja inwestora).
+- Pompy ciepła w bliźniakach: przy bocznej ścianie, między ramą tarasu a przednim narożnikiem (decyzja inwestora, w projekcie dz. 207/7 są przy samym narożniku); wygląd ze zdjęcia: okrągła kratka, czarne podstawy, żwir z obrzeżem.
 
 **Ogrodzenie i wjazdy**
 - Ogrodzenie panelowe z każdej strony, także od ulicy, 1,7 m razem z podmurówką. Ciemne stalowe słupki jak przy budynku 1. Bramy i furtki z poziomych profili (wzór: ogrodzenialublin.pl).
