@@ -980,21 +980,30 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
   const w=B.twin?B.w/2:B.w,d=B.len,e=B.e,sx=w/PL.W,sz=d/PL.D,ox=B.twin?-o.sd*w/2:-w/2,dir=B.twin?o.sd:1;
   const X=u=>ox+dir*u*sx,Z=v=>B.zn+v*sz,g=new THREE.Group();g.position.copy(hs.position);hs.parent.add(g);hs.visible=false;
   /* dachy sąsiada i garażu w pobliżu chowamy, żeby nie zasłaniały wnętrza */
-  {const c0=new THREE.Vector3();hs.getWorldPosition(c0);    Object.values(units).forEach(u=>{if(u.house&&u.house!==hs&&u.house.visible){const p=new THREE.Vector3();u.house.getWorldPosition(p);if(Math.hypot(p.x-c0.x,p.z-c0.z)<14){u.house.visible=false;HIDDEN.push(u.house)}}})}
+  {const c0=new THREE.Vector3();hs.getWorldPosition(c0);    Object.values(units).forEach(u=>{if(u.house&&u.house!==hs&&u.house.visible){const p=new THREE.Vector3();u.house.getWorldPosition(p);if(Math.hypot(p.x-c0.x,p.z-c0.z)<14){u.house.visible=false;HIDDEN.push(u.house)}}});
+   hs.parent.children.forEach(c=>{if(c.userData.house&&c!==hs&&c.visible){c.visible=false;HIDDEN.push(c)}})}
   const wallM=MS(0xF3F1EC),cutM=MS(0x2A2C29),glassM=new THREE.MeshLambertMaterial({color:0xBFD3DA,transparent:true,opacity:0.28});
   const box=(u0,u1,v0,v1,y0,y1,m,cast=true)=>{const a=Math.min(X(u0),X(u1)),b=Math.max(X(u0),X(u1)),o2=BX(b-a,y1-y0,(v1-v0)*sz,m,cast);o2.position.set((a+b)/2,(y0+y1)/2,(Z(v0)+Z(v1))/2);if(m===wallM)o2.userData.sciana=1;g.add(o2);return o2};
   const T=0.32,tu=T/sx,tv=T/sz,ti=0.12;
+  /* garaż wg rzutu (układ jak wnętrze: u, v): GU zewnętrzne lico ściany bocznej, VB płaszczyzna bramy, VL lico ściany z bramą, VE koniec ramy; w bliźniaku pomieszczenie wchodzi w bryłę domu */
+  const zv=z=>(z-B.zn)/sz,zE=B.d/2+B.gp,zL=zE-(B.twin?0.45:0.55),GU=B.gw/(B.twin?2:1)/sx,VE=zv(zE),VL=zv(zL),VB=zv(zL-0.4),GH=Math.min(e,B.ge),BU=(B.twin?1.62:B.gw/2)/sx,BP=(B.twin?2.5:4.9)/2/sx,DT=3.9;
   /* ściany zewnętrzne z otworami okiennymi */
   const sides={v0:[0,PL.W],v1:[0,PL.W],u0:[0,PL.D],u1:[0,PL.D]};
   Object.entries(sides).forEach(([s,[A,Bn]])=>{const ws=PL.win.filter(x=>x[0]===s).sort((p,q)=>p[1]-q[1]);let cur=A;
+    if(s==='v1'){if(B.twin)cur=GU-tu;else{ws.unshift([s,DT-0.45,DT+0.45,0,2.05]);ws[0].drzwi=1}}
     const piece=(a,b,y0,y1,m=wallM)=>{if(b-a<0.01||y1-y0<0.01)return;
       if(s==='v0')box(a,b,0,tv,y0,y1,m);else if(s==='v1')box(a,b,PL.D-tv,PL.D,y0,y1,m);else if(s==='u0')box(0,tu,a,b,y0,y1,m);else box(PL.W-tu,PL.W,a,b,y0,y1,m)};
-    ws.forEach(([,a,b,sill=0.05,head=2.25])=>{piece(cur,a,0,e);piece(a,b,0,sill);piece(a,b,head,e);const gl=piece(a,b,sill,head,glassM);cur=b});piece(cur,Bn,0,e)});
+    ws.forEach(q=>{const[,a,b,sill=0.05,head=2.25]=q;piece(cur,a,0,e);piece(a,b,0,sill);piece(a,b,head,e);if(!q.drzwi)piece(a,b,sill,head,glassM);cur=b});piece(cur,Bn,0,e)});
+  /* ściany garażu przed domem: wspólna (bok), zewnętrzna z oknem i ta z bramą */
+  if(B.twin&&e-GH>0.01)box(0,GU-tu,PL.D-tv,PL.D,GH,e,wallM);
+  box(0,tu,PL.D,VE,0,GH,wallM);
+  {const[a,b]=B.gwin,p=zv(zE-b),q=zv(zE-a);[[PL.D-tv,p,0,GH],[q,VE,0,GH],[p,q,0,1.7],[p,q,2.25,GH]].forEach(k=>box(GU-tu,GU,...k,wallM));box(GU-tu,GU,p,q,1.7,2.25,glassM)}
+  box(tu,BU-BP,VB,VL,0,GH,wallM);box(BU+BP,GU-tu,VB,VL,0,GH,wallM);box(BU-BP,BU+BP,VB,VL,2.25,GH,wallM);
   /* ściany działowe (z przejściem 0,9 m) i podłogi */
   /* klatka schodowa (poddasze): otwarta na hol, od kuchni pełna ściana */
   /* PL.open: fragmenty bez ściany (pokój w kształcie litery L zapisany jako dwa prostokąty, drugi bez nazwy) */
   const OPEN=(PL.open||[]).concat(PL.attic?[['u',PL.attic.s[1],PL.attic.s[2],PL.attic.s[3]]]:[]),SOLID=PL.attic?[['v',PL.attic.s[3],0,PL.attic.s[1]+0.2]]:[];
-  const GAPS=[],seen=new Set(),edge=(axis,c,a,b)=>{for(const[ax,oc,oa,ob]of OPEN)if(ax===axis&&Math.abs(oc-c)<0.01&&ob>a&&oa<b){if(oa>a)edge(axis,c,a,oa);if(ob<b)edge(axis,c,ob,b);return}
+  const GAPS=B.twin?[]:[['v',PL.D-tv/2,DT,0.9]],seen=new Set(),edge=(axis,c,a,b)=>{for(const[ax,oc,oa,ob]of OPEN)if(ax===axis&&Math.abs(oc-c)<0.01&&ob>a&&oa<b){if(oa>a)edge(axis,c,a,oa);if(ob<b)edge(axis,c,ob,b);return}
     const k=axis+c.toFixed(2)+':'+a.toFixed(2)+':'+b.toFixed(2);if(seen.has(k))return;seen.add(k);
     const solid=SOLID.some(([ax,oc,oa,ob])=>ax===axis&&Math.abs(oc-c)<0.01&&a>=oa-0.01&&b<=ob+0.01);
     const L=(b-a)*(axis==='u'?sz:sx),gap=solid?0:L>1.6?0.9:0,mid=(a+b)/2,hg=gap/2/(axis==='u'?sz:sx);
@@ -1003,8 +1012,8 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
     if(PL.doors){segs=[];let cur=a;PL.doors.filter(q=>q[0]===axis&&Math.abs(q[1]-c)<0.03&&q[2]>a&&q[2]<b).sort((p,q)=>p[2]-q[2]).forEach(([, ,m,wd=0.9])=>{segs.push([cur,m-wd/2]);cur=m+wd/2;GAPS.push([axis,c,m,wd])});segs.push([cur,b])}
     segs.forEach(([p,q])=>{if(q-p<=0)return;if(axis==='u')box(c-ti/2/sx,c+ti/2/sx,p,q,0,2.75,wallM);else box(p,q,c-ti/2/sz,c+ti/2/sz,0,2.75,wallM)})};
   const ext=(axis,c)=>axis==='u'?(c<0.05||c>PL.W-0.05):(c<0.05||c>PL.D-0.05);
-  PL.rooms.forEach(([n,a,u0,u1,v0,v1,k])=>{const f=box(u0,u1,v0,v1,0.02,0.07,MS(FLOOR[k]),false);f.userData.room=n?ROOMEL.length:ROOMEL.length-1;
-    [['u',u0,v0,v1],['u',u1,v0,v1],['v',v0,u0,u1],['v',v1,u0,u1]].forEach(([ax,c,p,q])=>{if(!ext(ax,c))edge(ax,c,p,q)});if(!n)return;
+  (B.twin?PL.rooms:PL.rooms.concat([['Garaż',36.24,0.35,6.35,PL.D-0.05,PL.D,'t']])).forEach(([n,a,u0,u1,v0,vk,k])=>{const v1=n==='Garaż'?VB:vk,f=box(u0,u1,v0,v1,0.02,n==='Garaż'?0.11/* nad kostką */:0.07,MS(FLOOR[k]),false);f.userData.room=n?ROOMEL.length:ROOMEL.length-1;
+    if(v0<PL.D-0.1)[['u',u0,v0,vk],['u',u1,v0,vk],['v',v0,u0,u1],['v',vk,u0,u1]].forEach(([ax,c,p,q])=>{if(!ext(ax,c))edge(ax,c,p,q)});if(!n)return;
     const el=document.createElement('div');el.className='room';el.innerHTML=`${n}${a?`<span>${String(a).replace('.',',')} m²</span>`:''}`;labels.appendChild(el);const north=!!PL.attic&&v1<=PL.attic.v1+0.01;
     const pw=new THREE.Vector3((X(u0)+X(u1))/2,0.4,(Z(v0)+Z(v1))/2);g.updateMatrixWorld(true);ROOMEL.push({el,p:g.localToWorld(pw),lvl:0,north})});
   /* przekrój jak na rzucie: widoczne ściany ucięte na 1,3 m z ciemną krawędzią cięcia;
@@ -1124,6 +1133,11 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
     else if(k==='t'&&n!=='Garaż'){bx(0.5,1.9,d*0.8,0xD9D6CE,xa+0.25,0.95,cz);if(n.startsWith('Pom')){bx(0.6,0.85,0.6,WHITE,xb-0.3,0.42,zb-0.3);bx(0.55,1.8,0.55,WHITE,xb-0.3,0.9,za+0.3)}}
   };
   PL.rooms.forEach(ROOM=>{const i0=g.children.length;urzadz(ROOM);zwolnij(g.children.slice(i0),ROOM)});
+  /* garaż: brama (ucięta jak ściany), regał przy ścianie domu; bez aut, stoją już na podjazdach */
+  {const bw2=2*BP*sx,zb=Z(VB),br=BX(bw2,CUT,0.05,MS(C.door));br.position.set(X(BU),CUT/2,zb+0.03);const kr=BX(bw2,0.03,0.052,cutM,false);kr.position.set(X(BU),CUT+0.015,zb+0.03);
+   const cb=BX(bw2,2.25-CUT,0.05,hideM);cb.receiveShadow=false;cb.position.set(X(BU),(2.25+CUT)/2,zb+0.03);g.add(br,kr,cb);g.userData.brama=br;
+   const st=box(0,GU,PL.D,VE,GH,GH+0.1,hideM);st.receiveShadow=false;
+   const zt=Z(B.twin?PL.rooms.find(q=>q[0]==='Garaż')[4]:PL.D);if(B.twin)bx(1.5,1.2,0.4,0xD9D6CE,X(1.12/sx),0.6,zt+0.28);}
   /* poddasze (tylko b111p): strop, pokoje, schody */
   let att=null;
   if(PL.attic){const A=PL.attic,[s0,s1,sv0,sv1]=A.s,woodM=MS(0xCDB08A),ag=new THREE.Group();g.add(ag);att=ag;
@@ -1205,7 +1219,7 @@ const kindOf=c=>c.userData.rynna?'roof':c.userData.swietlik||c.userData.moduly?'
 function stageOf(b,m){const[s,r,d]=BUILD[b];if(m<s)return[0,'Przed startem',`start ${mLabel(s)}`];if(m<r)return[1+(m-s)/(r-s),'Budowa w toku',`stan surowy ${mLabel(r)}`];
   if(m<d)return[2,'Stan surowy zamknięty',`odbiór ${mLabel(d)}`];return[3,'Stan deweloperski','gotowe'] }
 function applyBuild(){PLOTS.forEach(p=>{const bn=P.find(x=>x[2]===p.ids)[1],[st]=buildOn?stageOf(bn,buildM):[3];
-  p.houses.forEach(h=>{const f=h.userData.found;f.visible=buildOn&&st>=1&&st<3;h.visible=st>=1.15&&!(INT&&INT.house===h);const k=st>=2?1:Math.max(0.12,(st-1.15)/0.6);h.scale.y=Math.min(1,k);
+  p.houses.forEach(h=>{const f=h.userData.found;f.visible=buildOn&&st>=1&&st<3;h.visible=st>=1.15&&!(INT&&(INT.house===h||HIDDEN.includes(h)));const k=st>=2?1:Math.max(0.12,(st-1.15)/0.6);h.scale.y=Math.min(1,k);
     h.children.forEach(c=>{const kd=kindOf(c);c.visible=kd==='roof'?st>=1.8:kd==='wood'||kd==='pv'||kd==='led'?(kd==='led'?c.visible&&st>=3:st>=3):true})});
   p.grp.children.forEach(c=>{if(c.userData.deco)c.visible=st>=3});
   p.ids.forEach(id=>units[id].terr.forEach(([,m])=>m.visible=st>=3))});
