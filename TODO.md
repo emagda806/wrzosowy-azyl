@@ -9,7 +9,6 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - [ ] Budynki 4 i 6: opis na stronie nadal mówi „parterowy 116 m²”, 2 łazienki i cena 1 129 000 zł. Potrzebne aktualne metraże, liczba łazienek i cena. Gotowe wnętrza jak w 3 razem z opisem i ceną jak w 3 są w zapisie `833371d`, odłożone na prośbę inwestora
 - [ ] Poddasze 3A i 3B: z rzutu wychodzi 34,45 m², a strona inwestora podaje 33,15 m² (nieużytkowe)
 - [ ] Położenie okien i drzwi w każdym typie domu; antresola i schody w 3A/3B
-- [ ] Zimą schować rośliny w donicach na tarasach (później)
 - [ ] Panele: na 5 i 7 też po 10 na połaci (przyjęte)
 - [ ] Okna dachowe w 3, 4 i 6 przesunięte o 14 cm w dół połaci, żeby panele 2 m zmieściły się nad nimi w jednym rzędzie
 - [ ] Domy 5 i 7: po której stronie jest pomieszczenie techniczne, czyli pompa ciepła
@@ -62,6 +61,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 **Ruch, pory roku, etykiety**
 - Brama 3A: dwa auta na zmianę, granatowe i czerwone sportowe, zamiana mniej więcej co minutę. Skrzydła otwierają się na zewnątrz, auta czekają na lukę w ruchu, a piesi stają przed bramą. Przy domu 7 auto wyjeżdża, zawraca za osiedlem i wraca. Pozostałe bramy są zamknięte.
 - Auta jadą ok. 15 km/h i zawracają na końcu ślepej drogi. Piesi: 6 idących, każdy na swojej ścieżce; stojący są przy ogrodzeniu, nie przed bramami. `tools/sprawdz.js` pilnuje, żeby nikt się nie zderzał.
+- Tarasy zimą (od połowy listopada do połowy marca): bez donic, leżaków, krzeseł i foteli; stół zostaje, sofa stoi pod jasnym pokrowcem. Meble w domu bez zmian.
 - Pory roku zmieniają się z datą, lato i godziny słońca bez zmian. Marzec: młode listki. Wrzesień: kolorowe liście. Połowa grudnia do połowy lutego: śnieg, gołe gałęzie, zimowe ubrania, puste tarasy. 6 grudnia do 6 stycznia: lampki na dachach od ulicy i choinka w ogrodzie domu 5.
 - Na telefonie etykiety nad domami i w rogu makiety mówią słowem „sprzedany” / „rezerwacja”, 2A i 2B mają jedną wspólną. Na komputerze zostaje kropka i legenda.
 

@@ -6,7 +6,7 @@
     USTAWIENIA=['dom','widok','miesiac','godzina','start','przyciski','slonce','pasek','budowa','opisy','linki','kolor','tlo'];
   function wstaw(el){if(el.dataset.gotowe)return;el.dataset.gotowe='1';
     const f=document.createElement('iframe'),tel=matchMedia('(max-width:760px)').matches;
-    const q=new URLSearchParams({v:/*wersja*/'9da84d8d'});USTAWIENIA.forEach(k=>el.dataset[k]&&q.set(k,el.dataset[k]));f.src=ADRES+'?'+q;f.title='Makieta 3D osiedla Wrzosowy Azyl';f.loading='lazy';f.allow='fullscreen';f.allowFullscreen=true;
+    const q=new URLSearchParams({v:/*wersja*/'9448d519'});USTAWIENIA.forEach(k=>el.dataset[k]&&q.set(k,el.dataset[k]));f.src=ADRES+'?'+q;f.title='Makieta 3D osiedla Wrzosowy Azyl';f.loading='lazy';f.allow='fullscreen';f.allowFullscreen=true;
     const ZWYKLY=`display:block;box-sizing:border-box;width:100%;max-width:none;min-width:0;margin:0;padding:0;border:0;height:${tel?'min(76vh,660px)':'min(88vh,900px)'}`;
     const zwykly=()=>{f.style.cssText=ZWYKLY;if(el.dataset.wysokosc)f.style.height=el.dataset.wysokosc};zwykly();
     let pelny=false,html='',body='';

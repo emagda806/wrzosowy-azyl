@@ -123,7 +123,7 @@ function gable({w,d,e,r,m,pv,garage=0,skylights=0,rn=0.4,rs=0.4,ps=0}){
   [[1,rs],[-1,rn]].forEach(([sd,rec])=>{if(rec<=0)return;
     const fr=mesh(ext(shape([[-w/2,0],[-xl,0],[-xl,y(xl,IN)],[0,top+IN],[xr,y(xr,IN)],[xr,0],[w/2,0],[w/2,e],[0,top],[-w/2,e]]),rec),m.white);fr.position.z=sd>0?zs:-d/2;fr.userData.occ=1;fr.userData.rama=1;g.add(fr);
     /* biała jest tylko od frontu: zewnętrzny bok ramy ma kolor ściany bocznej (zdjęcia z budowy); 5 cm zakładki, żeby na styku nie było szczeliny */
-    {const A=fr.geometry.attributes,W=[[],[]],F=[[],[]];for(let i=0;i<A.position.count;i+=3){const bok=[0,1,2].every(j=>Math.abs(Math.abs(A.position.getX(i+j))-w/2)<1e-4),T=bok?W:F;for(let j=0;j<3;j++){T[0].push(A.position.getX(i+j),A.position.getY(i+j),A.position.getZ(i+j)+(bok?fr.position.z+(sd>0?(A.position.getZ(i+j)<0.01?-0.05:0):A.position.getZ(i+j)>rec-0.01?0.05:0):0));T[1].push(A.normal.getX(i+j),A.normal.getY(i+j),A.normal.getZ(i+j))}}
+    {const A=fr.geometry.attributes,W=[[],[]],F=[[],[]];for(let i=0;i<A.position.count;i+=3){const bok=[0,1,2].every(j=>Math.abs(Math.abs(A.position.getX(i+j))-w/2)<1e-4),T=bok?W:F;if(bok&&ps&&Math.sign(A.position.getX(i))===ps)continue;/* bok przy drugim lokalu jest niewidoczny, a rysował kreskę na styku */for(let j=0;j<3;j++){T[0].push(A.position.getX(i+j),A.position.getY(i+j),A.position.getZ(i+j)+(bok?fr.position.z+(sd>0?(A.position.getZ(i+j)<0.01?-0.05:0):A.position.getZ(i+j)>rec-0.01?0.05:0):0));T[1].push(A.normal.getX(i+j),A.normal.getY(i+j),A.normal.getZ(i+j))}}
      const G=([p,n])=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(p,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));return q};fr.geometry=wsun(G(F),-sd);body.geometry=zlacz([body.geometry,G(W)])}
     const wd=mesh(ext(shape([...(sd>0?wneki(-xl,xr):[[-xl,0],[xr,0]]),[xr,y(xr,IN)],[0,top+IN],[-xl,y(xl,IN)]]),0.04),m.wood,false);wd.position.z=sd>0?zs:zn-0.04;g.add(wd);
     if(sd>0)BR.forEach(x=>{const dr=BX(bw,BH,0.04,m.door,false),zb=zs-GL;dr.position.set(x,BH/2,zb+0.02);g.add(dr);
@@ -192,7 +192,7 @@ P.forEach(([nr,b,ids,ll],pi)=>{
     [t1,t2].forEach(o=>{o.userData.ids=[id];o.userData.grp=grp;picks.push(o)});
     label(id,new THREE.Vector3(0,B.e+B.r+2.4,0),grp)}
 });
-const SEZ=[],OPASKI=[];/* opaski układane po ustawieniu tarasów */let ROAD,TRAWA,PODSZYT;
+const SEZ=[],MEBLE=[],OPASKI=[];/* opaski układane po ustawieniu tarasów */let ROAD,TRAWA,PODSZYT;
 { /* od ogrodzenia: 2,5 m zieleni, 5 m drogi, 0,5 m wrzosów (wymiary od inwestora) */
   const ZIEL=2.5,JEZD=5,WRZ=0.5,KR=0.15,OS=ZIEL+JEZD/2;TRAWA=osniez(MS(0xA9B98C),0.93);
   const a=Math.atan2(SE1[1]-SW0[1],SE1[0]-SW0[0]),L=Math.hypot(SE1[0]-SW0[0],SE1[1]-SW0[1]),mx=(SW0[0]+SE1[0])/2,mn=(SW0[1]+SE1[1])/2;
@@ -455,17 +455,20 @@ function animStep(dt){BRAMY.forEach(w=>wyjazdKrok(dt,w));for(const m of MOV){
   m.ph+=dt*7;m.o.position.y=ziemia(m.s)+Math.abs(Math.sin(m.ph))*0.04}}
 /* ---------- MEBLE TARASOWE I SYLWETKI LUDZI (styl wizualizacji: drewno + białe poduszki) ---------- */
 const WOOD=0xB08A60,CUSH=0xEDEBE4,CONC=0xCFCDC6;
-function furniture(kind){const g=new THREE.Group(),b=(w,h,d,c,x,y,z)=>{const o=BX(w,h,d,MS(c));o.position.set(x,y,z);g.add(o)};
-  if(kind==='lounge'){b(2.0,0.3,0.8,WOOD,0,0.15,0);b(1.9,0.18,0.72,CUSH,0,0.39,0.02);b(1.9,0.45,0.16,CUSH,0,0.62,0.33);
+/* na zimę: donice, leżaki, krzesła i fotele znikają (lato=1), stół zostaje, sofa stoi pod pokrowcem (zima=1) */
+function furniture(kind){const g=new THREE.Group(),b=(w,h,d,c,x,y,z,lato=1)=>{const o=BX(w,h,d,MS(c));o.position.set(x,y,z);if(lato)o.userData.lato=1;g.add(o)};
+  if(kind==='lounge'){b(2.0,0.3,0.8,WOOD,0,0.15,0,0);b(1.9,0.18,0.72,CUSH,0,0.39,0.02);b(1.9,0.45,0.16,CUSH,0,0.62,0.33);
     /* małe fotele naprzeciw siebie, po obu stronach niskiego stolika; tarasy mają 1,8–2,5 m, więc komplet jest płytki (1,44 m) */
     [-1,1].forEach(s=>{b(0.75,0.3,0.75,WOOD,s*1.5,0.15,-0.65);b(0.66,0.16,0.68,CUSH,s*1.47,0.38,-0.65);b(0.14,0.4,0.68,CUSH,s*1.8,0.58,-0.65)});
-    b(0.8,0.32,0.4,WOOD,0,0.16,-0.78)}
-  else if(kind==='bistro'){b(1.3,0.06,0.8,WOOD,0,0.74,0);[[-.55,-.3],[.55,-.3],[-.55,.3],[.55,.3]].forEach(([x,z])=>b(0.06,0.72,0.06,0x3a3b3e,x,0.36,z));
+    b(0.8,0.32,0.4,WOOD,0,0.16,-0.78);
+    const G=new THREE.BoxGeometry(2.1,0.76,0.92),A=G.attributes.position;for(let i=0;i<A.count;i++)if(A.getY(i)>0){A.setX(i,A.getX(i)*0.95);if(A.getZ(i)<0)A.setXYZ(i,A.getX(i),0.06,-0.4);else A.setZ(i,0.42)}G.computeVertexNormals();
+    const po=mesh(G,MS(0xC2BBAD));po.position.set(0,0.52,0.02);po.userData.zima=1;po.visible=false;g.add(po)}
+  else if(kind==='bistro'){b(1.3,0.06,0.8,WOOD,0,0.74,0,0);[[-.55,-.3],[.55,-.3],[-.55,.3],[.55,.3]].forEach(([x,z])=>b(0.06,0.72,0.06,0x3a3b3e,x,0.36,z,0));
     [-1,1].forEach(s=>{b(0.45,0.45,0.45,0x3a3b3e,s*0.9,0.22,0);b(0.06,0.4,0.45,0x3a3b3e,s*1.1,0.65,0)})}
-  else if(kind==='dining'){b(1.6,0.06,0.8,WOOD,0,0.74,0);[[-.7,-.3],[.7,-.3],[-.7,.3],[.7,.3]].forEach(([x,z])=>b(0.06,0.72,0.06,0x3a3b3e,x,0.36,z));
+  else if(kind==='dining'){b(1.6,0.06,0.8,WOOD,0,0.74,0,0);[[-.7,-.3],[.7,-.3],[-.7,.3],[.7,.3]].forEach(([x,z])=>b(0.06,0.72,0.06,0x3a3b3e,x,0.36,z,0));
     [-1,1].forEach(s=>[-0.45,0.45].forEach(x=>{b(0.45,0.45,0.45,0x3a3b3e,x,0.22,s*0.6);b(0.45,0.4,0.06,0x3a3b3e,x,0.65,s*0.8)}))}
-  else if(kind==='planter'){b(0.7,0.55,0.7,CONC,0,0.27,0);const sh=mesh(KRZAK,LISP);sh.customDepthMaterial=LISD;sh.scale.setScalar(0.5);sh.position.y=0.95;g.add(sh)}
-  else if(kind==='lounger'){b(0.7,0.25,1.9,WOOD,0,0.13,0);b(0.64,0.08,1.3,CUSH,0,0.3,0.25);const bk=BX(0.64,0.08,0.7,MS(CUSH));bk.position.set(0,0.5,-0.6);bk.rotation.x=-0.6;g.add(bk)}
+  else if(kind==='planter'){b(0.7,0.55,0.7,CONC,0,0.27,0);const sh=mesh(KRZAK,LISP);sh.customDepthMaterial=LISD;sh.scale.setScalar(0.5);sh.position.y=0.95;sh.userData.lato=1;g.add(sh)}
+  else if(kind==='lounger'){b(0.7,0.25,1.9,WOOD,0,0.13,0);b(0.64,0.08,1.3,CUSH,0,0.3,0.25);const bk=BX(0.64,0.08,0.7,MS(CUSH));bk.position.set(0,0.5,-0.6);bk.rotation.x=-0.6;bk.userData.lato=1;g.add(bk)}
   return g}
 const PEOPLE=[0xC4553F,0x2F4A6B,0xD9B44A,0x6D4C6A,0x4F7F6A,0xB86B8A,0xE9E8E3,0x6B8CA6];
 function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0.66,sc=h/1.75;
@@ -543,7 +546,7 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
    [[-1,0.92,1.1],[-1,0.8,1.0],[-1,0.93,2.6],[-1,0.5,1.0],[-1,0.41,1.2],[-1,0.32,0.95],[-1,0.94,4.3],[1,0.92,1.1],[1,0.81,1.0],[1,0.93,2.7],[1,0.52,1.0],[1,0.43,1.2],[1,0.34,0.95],[1,0.94,4.4]].forEach(([st,u,t],i)=>{
      const r=0.45+rnd()*0.5,x=sr+st*u*W2+(rnd()-0.5)*0.4,z=tyl(x)+t+(rnd()-0.5)*0.2;if(i>8){rnd();rnd()}const v=grp.localToWorld(new THREE.Vector3(x,r*0.7,z));krzew(v.x,v.y,v.z,r,SH[i%4])});
    /* tarasy: meble + ludzie */
-   const put2=(o,x,z,ry=0)=>{o.position.set(x,o.position.y+0.16,z);o.rotation.y=ry;o.userData.deco=1;grp.add(o);return o};
+   const put2=(o,x,z,ry=0)=>{o.position.set(x,o.position.y+0.16,z);o.rotation.y=ry;o.userData.deco=1;MEBLE.push(...o.children.filter(m=>m.userData.lato||m.userData.zima));grp.add(o);return o};
    /* komplet odsunięty od ściany (0,3–0,6 m, zależnie od głębokości tarasu) */
    const loz=B.zn-Math.min(0.6,B.tn-1.485)-1.025;
    if(B.twin)[-1,1].forEach((sd,j)=>{const hw=B.w/2,tz=B.zn-1.2,din=(k+j)%2,fz=din?B.zn-B.tn/2:loz;
@@ -637,7 +640,7 @@ function ozdoby(){if(OZDOBY&&!CHOINKA)lampki();if(!CHOINKA)return;/* ukrywane li
 function pora(D){if(D===PORA.dzien)return;PORA.dzien=D;let i=0;while(ROK[i+1][0]<D)i++;const A=ROK[i],B=ROK[i+1],f=(D-A[0])/(B[0]-A[0]),[,lis,jes,swi,zim,wrz,snieg]=A.map((a,k)=>a+(B[k]-a)*f),gole=lis<0.18,c=new THREE.Color(),
    mix=(o,t)=>o.copy(t[0]).lerp(t[1],swi).lerp(t[2],jes*(1-zim)).lerp(t[3],zim);
   SNIEG.value=snieg;mix(PORA.trawnik,TR);mix(TRAWA.color,PB);mix(PORA.pole,PO);if(groundM.map)groundM.color.copy(PORA.pole);if(PODSZYT)mix(PODSZYT.material.color,PS);
-  /* krzewy w donicach na tarasach są zimozielone (LISP) */
+  /* krzewy w donicach na tarasach są zimozielone (LISP); na zimę donice znikają */
   [LISM,LISD].forEach(m=>m.map=gole?GALAZKI:swi>0.5&&lis<0.7?PAKI:LISCIE);
   const rzadko=lis<0.7;if(rzadko&&!KONARY)konary();if(KONARY)KONARY.forEach(m=>m.visible=rzadko);
   const lisc=jes>0.7&&zim<0.8;if(lisc&&!OPAD)opad();if(OPAD)OPAD.visible=lisc;
@@ -649,6 +652,7 @@ function pora(D){if(D===PORA.dzien)return;PORA.dzien=D;let i=0;while(ROK[i+1][0]
       else if(gole)c.lerp(GALAZ,0.92);
       else{const j=JESIEN[(k*7+n*5)%6];if(swi)c.lerp(SWIEZY,swi*0.7);if(jes)c.lerp(j,jes*(krzak?0.75:0.96))}
       c.toArray(a,k*3)}o.instanceColor.needsUpdate=true});
+  {const z=zim>0.65;/* od połowy listopada do połowy marca */MEBLE.forEach(m=>m.visible=m.userData.zima?z:!z)}
   ubierz(zim>0.25,snieg>0.3);OZDOBY=D>=340||D<=6;trawniki()}
 const trawniki=()=>{ozdoby();for(const id in units)units[id].pm.color.copy(id===sel?new THREE.Color('#E7DEE5'):vis(id)?MODES[cmode].col(U[id]):new THREE.Color('#E9EAE5'))};
 
