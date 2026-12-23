@@ -16,6 +16,7 @@ const U={
 '6B':{t:'b116',pl:'b111p',a:116.57,p:512.29,s:'d',c:1129000,m:9685.17,r:'3 · 2',g:'1 auto',h:T3},
 'Dom 7':{t:'w175',a:175.26,p:1036,s:'s',r:'4 · 2',g:'2 auta',h:T7}};
 /* Układ i szerokości: rzuty z rspinwestycje.pl. Wysokości e, r, ge (okap, kalenica, garaż) i wysokość portali: odczytane z wizualizacji, DO POTWIERDZENIA z przekrojem.
+   Domy 5 i 7: okap +4,01, kalenica +7,18, garaż +5,94 wg projektu dz. 207/11 (podłoga w makiecie jest na 0,07).
    Budynki 1 i 2: wysokość dachu zmierzona ze zdjęcia z budowy (22.12.2026, dokładność ok. 10 cm). */
 /* Bryły (m): w szerokość, d głębokość bryły głównej, e okap, r wzniesienie dachu, gw/gp garaż szer./wysunięcie */
 const BUD={
@@ -23,9 +24,9 @@ const BUD={
 2:{twin:true,w:16,d:17.93,e:3.4,r:2.25,gw:6.94,gp:4.2,rn:0.8,rs:0.83,ge:3.66,tn:1.9,ts:[5.35,13.25,1.8],por:[5.35,13.25],gwin:[1.62,3.22]},
 3:{twin:true,w:15,d:18.0,e:4.6,r:2.17,gw:6.94,gp:4.13,rn:0.78,rs:0.82,ge:3.66,tn:2.0,ts:[5.45,13.35,2.5],por:[5.45,13.35],gwin:[1.55,3.15],attic:true,okna:2},
 4:{twin:true,w:15,d:18.0,e:4.6,r:2.17,gw:6.94,gp:4.13,rn:0.78,rs:0.82,ge:3.66,tn:2.0,ts:[5.45,13.35,2.5],por:[5.45,13.35],gwin:[1.55,3.15],okna:2},
-5:{twin:false,w:11,d:16.2,e:4.0,r:3.17,gw:6.7,gp:6.3,rn:0.5,rs:0.5,ge:4.0,tn:2.5,ts:[1.65,10.05,3.0],por:[1.65,10.05],gwin:[3.55,5.15]},
+5:{twin:false,w:11,d:16.2,e:4.08,r:3.17,gw:6.7,gp:6.3,rn:0.5,rs:0.5,ge:4.08,tn:2.5,ts:[1.65,10.05,3.0],por:[1.65,10.05],gwin:[3.55,5.15]},
 6:{twin:true,w:15,d:18.0,e:4.6,r:2.17,gw:6.94,gp:4.13,rn:0.78,rs:0.82,ge:3.66,tn:2.0,ts:[5.45,13.35,2.5],por:[5.45,13.35],gwin:[1.55,3.15],okna:2},
-7:{twin:false,w:11,d:16.2,e:4.0,r:3.17,gw:6.7,gp:6.3,rn:0.5,rs:0.5,ge:4.0,tn:2.0,ts:[1.65,10.05,3.0],por:[1.65,10.05],gwin:[3.55,5.15]}};
+7:{twin:false,w:11,d:16.2,e:4.08,r:3.17,gw:6.7,gp:6.3,rn:0.5,rs:0.5,ge:4.08,tn:2.0,ts:[1.65,10.05,3.0],por:[1.65,10.05],gwin:[3.55,5.15]}};
 /* rn/rs: cofnięcie ściany szczytowej za ramę (N/S), ge: okap garażu, tn: głębokość tarasu płn., ts: taras boczny [v0,v1,głębokość],
    por: portal okienny [v0,v1], gwin: okno garażu [od, do] od czoła garażu; v liczone od lica ściany północnej */
 Object.values(BUD).forEach(B=>{B.zn=-B.d/2+B.rn;B.zs=B.d/2-B.rs;B.len=B.zs-B.zn;B.gl=B.gp+B.rs;B.gz=B.d/2+B.gp-B.gl/2});
@@ -41,7 +42,7 @@ const P=[
 const fmtPLN=v=>v.toLocaleString('pl-PL').replace(/\s/g,'\u00A0')+'\u00A0zł',SITE='https://rspinwestycje.pl/inwestycje/wrzosowy-azyl/',slug=id=>(id.startsWith('Dom')?'':'lokal-')+id.toLowerCase().replace(' ','-'); /* format linków jak na stronie: ?dom=lokal-1a */
 const LAT=51.2372,LON=22.4419,LAT0=51.23720,LON0=22.44192,NORTH_SETBACK=8.5,
   /* odległość ściany północnej od tylnej granicy działki, per budynek, wg planu osiedla na stronie (SVG, podziałka 20 m); budynek 1: 8,12 m wg projektu zagospodarowania dz. 207/7 */
-  SETB={1:8.12,2:9.7,3:8.9,4:8.75,5:7.2,6:8.2,7:6.7},EAST_GAP=6.9;
+  SETB={1:8.12,2:9.7,3:8.9,4:8.75,5:6.36,6:8.2,7:6.7},EAST_GAP={5:6.4,7:6.9};
 const toXN=([lo,la])=>[(lo-LON0)*69760,(la-LAT0)*111250];
 let sel='1A',fs='all',ft='all',cmode='trawnik';
 const f1=x=>x.toLocaleString('pl-PL',{maximumFractionDigits:1});

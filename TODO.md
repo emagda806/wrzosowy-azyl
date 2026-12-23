@@ -4,7 +4,10 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 
 ## Do potwierdzenia
 **Budynki**
-- [ ] Projekty zagospodarowania działek 207/8–207/13: ustawienie budynków 2–7 jest z ogólnego planu osiedla (budynek 1 przesunięty o 1,1 m wg projektu)
+- [ ] Projekty zagospodarowania działek 207/8–207/10, 207/12 i 207/13: ustawienie budynków 2–4, 6 i 7 jest z ogólnego planu osiedla (budynki 1 i 5 już wg swoich projektów)
+- [ ] Dom 5: na projekcie zagospodarowania dom ma 10 m szerokości, na rzucie parteru i dachu 11 m. W makiecie jest 11 m, odległość od wschodniej granicy z projektu, a ogród od zachodu wychodzi o ok. 1 m węższy
+- [ ] Dom 5: projekt pokazuje dwa miejsca postojowe na lewo od podjazdu. Czy je dodać
+- [ ] Dom 7: przyjęty taki sam jak 5 (ten sam typ, projektu brak)
 - [ ] Wysokość budynków 3–7 (odczytana z wizualizacji). Potrzebne zdjęcie od frontu, przekrój albo elewacja
 - [ ] Budynki 4 i 6: cena. Wnętrze jest już jak w 3 (parter 111,53 m² i poddasze), a w makiecie i na rspinwestycje.pl zostaje 1 129 000 zł, w 3 jest 1 299 000 zł. Na rspinwestycje.pl do poprawienia też metraż i łazienki (jest 116,57 m² i 2)
 - [ ] Poddasze 3, 4 i 6: rzut z 12.2026 ma w tabeli 34,45 m² powierzchni użytkowej, a strona inwestora podaje 33,15 m² (nieużytkowe)
@@ -13,7 +16,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - [ ] Budynek 2: czy też ma dwie łazienki zamiast łazienki i WC
 - [ ] Panele: na 5 i 7 też po 10 na połaci (przyjęte)
 - [ ] Okna dachowe w 3, 4 i 6 przesunięte o 14 cm w dół połaci, żeby panele 2 m zmieściły się nad nimi w jednym rzędzie
-- [ ] Domy 5 i 7: po której stronie jest pomieszczenie techniczne, czyli pompa ciepła
+- [ ] Domy 5 i 7: w projekcie dz. 207/11 pompa ciepła stoi od zachodu przy samym przednim narożniku garażu, w makiecie dalej w połowie ściany (wg wcześniejszej decyzji inwestora)
 
 **Wjazdy i droga**
 - [ ] Domy 5 i 7: ok. 1,3 m ogrodzenia między bramą a furtką, furtka 90 cm w świetle, brama odsuwa się w lewo, patrząc od ulicy
@@ -53,7 +56,9 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Świetliki tunelowe w bliźniakach (inwestor, rzut): 2 na lokal, nad kuchnią, 2,54 m od wspólnej ściany, 8,86 i 11,1 m od ściany ogrodowej. Panele: 20 na lokal, po 10 na połaci, na wszystkich domach w jednym rzędzie przy kalenicy (potwierdzone), rozsunięte wokół świetlików. Moduł 1,13 × 2 m (inwestor). Na 3, 4 i 6 rząd leży nad oknami dachowymi.
 - Budynek 1 (1A, 1B): wnętrze wg rzutu zamiennego od inwestora. Zamiast łazienki i WC są dwie łazienki: 5,97 m² z wanną i 4,89 m² z prysznicem. Ściany, drzwi i meble z rysunku.
 - Słońce we wnętrzach nie przechodzi już za ściany: cienie są liczone dokładniej dla oglądanego domu.
-- Wnętrza: garaż jest częścią rzutu we wszystkich domach (wg rzutów ze strony inwestora). W bliźniakach wchodzi w bryłę domu, w 5 i 7 ma 36,24 m² i drzwi z pom. technicznego. Dach garażu znika razem z dachem domu. Po jednym aucie stoi tylko w garażach 2A i domu 5.
+- Domy 5 i 7 wg projektu dz. 207/11 (12.2024): okap 4,01 m, kalenica 7,18 m, garaż 5,94 m, białe portale, rury spustowe, wyłaz na dachu garażu, okno tarasowe na trzy części, wnętrze z meblami z rysunku. Dom 5 ustawiony wg projektu zagospodarowania.
+- Duże okna 4 m i 3 m są dzielone na trzy części, 1,8 m na dwie (projekty budynków 3 i 5).
+- Wnętrza: garaż jest częścią rzutu we wszystkich domach (wg rzutów ze strony inwestora). W bliźniakach wchodzi w bryłę domu, w 5 i 7 ma 36,42 m² i drzwi z pom. technicznego. Dach garażu znika razem z dachem domu. Po jednym aucie stoi tylko w garażach 2A i domu 5.
 - Bramy garażowe cofnięte o 0,4 m w głąb elewacji, boki i góra wnęk w drewnie (inwestor, zdjęcie). Głębokość potwierdzona.
 - Zapas ciężaru sceny jest mały: w marcu 159,4 tys. z limitu 160 tys. trójkątów. Przed większym dodatkiem trzeba coś uprościć (np. drzewa z tyłu).
 - Okna: ramy szare jak drzwi (potwierdzone), firany i odbicie nieba zależne od kąta patrzenia, wieczorem przygasa. Do ustalenia: podział dużych okien na skrzydła (na razie dwa, gdy okno ma ponad 1,5 m).
