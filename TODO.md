@@ -5,7 +5,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 ## Do potwierdzenia
 **Budynki**
 - [ ] Projekty zagospodarowania działek 207/8–207/10 i 207/12: ustawienie budynków 2–4 i 6 jest z ogólnego planu osiedla (budynki 1, 5 i 7 już wg swoich projektów)
-- [ ] Dom 5: na projekcie zagospodarowania dom ma 10 m szerokości, na rzucie parteru i dachu 11 m. W makiecie jest 11 m, odległość od wschodniej granicy z projektu, a ogród od zachodu wychodzi o ok. 1 m węższy
+- [ ] Dom 5: odległości od granic (6,46 m od pola, 6,97 m od wschodu) i pompa są z wcześniejszej, elektronicznej wersji projektu zagospodarowania. Porównać z wersją złożoną w starostwie
 - [ ] Domy 5 i 7, miejsca postojowe: w projektach zagospodarowania (PZT) dz. 207/11 i 207/13 są po dwa na lewo od podjazdu. W makiecie ich nie ma. Decyzja, czy je pokazać: otwarta, do tego czasu nie dodawać
 - [ ] Wysokość budynków 3–7 (odczytana z wizualizacji). Potrzebne zdjęcie od frontu, przekrój albo elewacja
 - [ ] Budynki 4 i 6: cena. Wnętrze jest już jak w 3 (parter 111,53 m² i poddasze), a w makiecie i na rspinwestycje.pl zostaje 1 129 000 zł, w 3 jest 1 299 000 zł. Na rspinwestycje.pl do poprawienia też metraż i łazienki (jest 116,57 m² i 2)
@@ -56,6 +56,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Budynek 1 (1A, 1B): wnętrze wg rzutu zamiennego od inwestora. Zamiast łazienki i WC są dwie łazienki: 5,97 m² z wanną i 4,89 m² z prysznicem. Ściany, drzwi i meble z rysunku.
 - Słońce we wnętrzach nie przechodzi już za ściany: cienie są liczone dokładniej dla oglądanego domu.
 - Domy 5 i 7 wg projektu dz. 207/11 (12.2024): okap 4,01 m, kalenica 7,18 m, garaż 5,94 m, białe portale, rury spustowe, wyłaz na dachu garażu, okno tarasowe na trzy części, wnętrze z meblami z rysunku. Dom 5 ustawiony wg projektu zagospodarowania.
+- Dom 5 ma 11 m szerokości (potwierdzone): tak jest na rzucie i w wersji projektu zagospodarowania złożonej w starostwie. 10 m było we wcześniejszej wersji elektronicznej, nieaktualne.
 - Dom 7 wg projektu dz. 207/13 (10–12.2024): bryła i wnętrze jak w 5, ale ściany boczne szare RAL 9006 (w 5 białe), portale białe. Ustawiony wg projektu zagospodarowania.
 - Cienie na zewnątrz zaczynają się przy samej krawędzi ramy (wcześniej ok. 28 cm od niej, stąd jasny pasek pod dachem i nad bramą). Na telefonie są bardziej miękkie.
 - Kominów nie ma (decyzja inwestora), choć w projektach domów 5 i 7 komin wentylacyjny przy garażu jest na przekroju i rzucie dachu. Nie dodawać.
