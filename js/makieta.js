@@ -63,7 +63,33 @@ const LAMPKI=[],LUDZIE=[],LEDS=[],LEDM=new THREE.MeshBasicMaterial({color:0xFFE2
 /* poświata listwy LED: pas wzdłuż skosu, od linii listwy w dół lub w górę; rz = [odległość, jasność 0-1] */
 function poswiata(p0,p1,z,rz){const pos=[],col=[],idx=[];rz.forEach(([d,j],i)=>{pos.push(p0[0],p0[1]+d,z,p1[0],p1[1]+d,z);for(let n=0;n<2;n++)col.push(j,j*0.74,j*0.4);if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k)}});
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('color',new THREE.Float32BufferAttribute(col,3));G.setIndex(idx);const m=new THREE.Mesh(G,POSW);m.visible=false;m.renderOrder=5;return m}
-const mats=wall=>({wall:M(wall),roof:osniez(M(C.roof,{map:ROOFTEX}),0.94),white:M(C.white),wood:M(0xffffff,{map:WOODTEX}),glass:M(C.glass),pv:M(C.pv),door:M(C.door),terr:M(0xffffff,{map:KOSTKA})});
+/* okna: rama, skrzydła, ciemne wnętrze z firaną i odbicie nieba, które zmienia się z kątem patrzenia.
+   Wszystkie rozmiary są w jednym obrazku (100 px na metr), więc okna nie dokładają trójkątów. Drugi obrazek mówi, gdzie jest szyba (odbija), a gdzie rama (nie odbija) */
+const OKNA={N:1024,mat:[],poz:new Map(),x:4,y:4,h:0};
+{const pl=tlo=>{const c=document.createElement('canvas');c.width=c.height=OKNA.N;const g=c.getContext('2d');g.fillStyle=tlo;g.fillRect(0,0,OKNA.N,OKNA.N);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return[g,t]};
+ [OKNA.g,OKNA.map]=pl('#34393d');[OKNA.s,OKNA.lsn]=pl('#000');
+ /* otoczenie odbijane w szybach: niebo z chmurami, pas drzew i pole; horyzont nieco niżej, bo na makietę patrzy się z góry */
+ const N=128,bok=k=>{const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');let s=k*97+13;const r=()=>(s=s*16807%2147483647)/2147483647;
+   if(k===2||k===3){g.fillStyle=k===2?'#7fa6cc':'#8f9886';g.fillRect(0,0,N,N);return c}
+   const w=g.createLinearGradient(0,0,0,N);[[0,'#7fa6cc'],[0.45,'#b9d0e2'],[0.62,'#e6ecec'],[0.625,'#76806f'],[0.67,'#8a9480'],[1,'#8f9886']].forEach(([a,b])=>w.addColorStop(a,b));g.fillStyle=w;g.fillRect(0,0,N,N);
+   for(let i=0;i<16;i++){g.fillStyle=`rgba(255,255,255,${0.12+r()*0.2})`;g.beginPath();g.ellipse(r()*N,N*(0.12+r()*0.42),8+r()*20,2+r()*4,0,0,7);g.fill()}
+   g.fillStyle='#5f6b5a';for(let i=0;i<26;i++){g.beginPath();g.arc(r()*N,N*0.63,1.5+r()*3.5,0,7);g.fill()}return c};
+ OKNA.niebo=new THREE.CubeTexture([0,1,2,3,4,5].map(bok));OKNA.niebo.needsUpdate=true}
+/* rysunek okna o wymiarach w × h m: n skrzydeł (0 = sama szyba), firany przy bokach; zwraca miejsce w obrazku */
+function okno(w,h,n,firany){const k=[w.toFixed(1),h.toFixed(1),n,firany].join();if(OKNA.poz.has(k))return OKNA.poz.get(k);const O=OKNA,W=Math.round(w*100),H=Math.round(h*100);
+  if(O.x+W+4>O.N){O.x=4;O.y+=O.h+6;O.h=0}const x=O.x,y=O.y,{g,s}=O;O.x+=W+6;O.h=Math.max(O.h,H);
+  if(y+H>O.N)console.error('okna: brak miejsca w obrazku');
+  g.fillStyle='#34393d';g.fillRect(x-2,y-2,W+4,H+4);const q=n||1,f=n?7:0,sl=n?5:0,L=(W-2*f-(q-1)*sl)/q;
+  for(let i=0;i<q;i++){const a=x+f+i*(L+sl),b=y+f,l=L,d=H-2*f,t=g.createLinearGradient(0,b,0,b+d);t.addColorStop(0,'#171b1e');t.addColorStop(0.6,'#2b3033');t.addColorStop(1,'#45443f');g.fillStyle=t;g.fillRect(a,b,l,d);
+    if(n){/* skrzydło: jaśniejsza krawędź i cień ramy na szybie */g.strokeStyle='#4e555a';g.lineWidth=1.5;g.strokeRect(a-1,b-1,l+2,d+2);g.fillStyle='rgba(0,0,0,.4)';g.fillRect(a,b,l,5);g.fillRect(a,b,3,d)}
+    if(firany){const fw=Math.min(W*0.2,45),pas=z=>{for(let u=0;u<fw;u+=5){const j=150+((u*7)%30);g.fillStyle=`rgba(${j},${j-4},${j-12},.55)`;g.fillRect(z<0?a+u:a+l-u-5,b,4.5,d)}};if(i===0)pas(-1);if(i===q-1)pas(1)}
+    s.fillStyle='#fff';s.fillRect(a,b,l,d)}
+  O.map.needsUpdate=O.lsn.needsUpdate=true;const r=[x/O.N,1-(y+H)/O.N,(x+W)/O.N,1-y/O.N];O.poz.set(k,r);return r}
+/* nakłada okno na dwie największe ściany płytki; boki dostają kolor ramy */
+function oszklij(o,w,h,n,firany){const [u0,v0,u1,v1]=okno(w,h,n,firany),U=o.geometry.attributes.uv,N=o.geometry.attributes.normal,p=o.geometry.parameters,m=Math.min(p.width,p.height,p.depth),os=m===p.width?'getX':m===p.height?'getY':'getZ';
+  for(let i=0;i<U.count;i++){const c=Math.abs(N[os](i))>0.5;U.setXY(i,c?u0+(u1-u0)*U.getX(i):u0-1/OKNA.N,c?v0+(v1-v0)*U.getY(i):v0-1/OKNA.N)}return o}
+const szklo=()=>{const m=M(0xffffff,{map:OKNA.map,specularMap:OKNA.lsn,envMap:OKNA.niebo,combine:THREE.MixOperation,reflectivity:0.5});OKNA.mat.push(m);return m};
+const mats=wall=>({wall:M(wall),roof:osniez(M(C.roof,{map:ROOFTEX}),0.94),white:M(C.white),wood:M(0xffffff,{map:WOODTEX}),glass:szklo(),pv:M(C.pv),door:M(C.door),terr:M(0xffffff,{map:KOSTKA})});
 
 /* bryła dwuspadowa, kalenica wzdłuż osi z (północ–południe). Szczyt: wystająca rama z tynku (rn/rs) i cofnięta ściana z drewna, jak na rzutach.
    e/e+r = wysokość okapu/kalenicy; ps = strona wspólnej ściany bliźniaka (-1/1), tam rama jest cieńsza */
@@ -88,7 +114,7 @@ function gable({w,d,e,r,m,pv,garage=0,skylights=0,rn=0.4,rs=0.4,ps=0}){
   /* fotowoltaika: jeden pas przy kalenicy; okna dachowe w osi wg rzutu poddasza */
   if(pv)[1,-1].forEach(sg=>{const L=1.9,c=(0.35+L/2)*Math.cos(a),z0=skylights?zn+(sg===ps?5:7.1):-d*0.36,z1=d*0.33,p=BX(L,0.06,z1-z0,m.pv);p.position.set(sg*c,y(c,0.18),(z0+z1)/2);p.rotation.z=-sg*a;g.add(p)});
   /* połać zewnętrzna: 3 okna (dwa w pokoju, jedno w łazience), od strony wspólnej ściany: 2; odległości od ściany ogrodowej z rzutu poddasza */
-  if(skylights)[1.6,3.4,6.15].forEach((v,i)=>[-1,1].forEach(s=>{if(i===2&&s===ps)return;const sk=BX(1.4,0.08,0.78,m.glass,false);sk.position.set(s*2.37,y(2.37,0.15),zn+v);sk.rotation.z=-s*a;g.add(sk)}));
+  if(skylights)[1.6,3.4,6.15].forEach((v,i)=>[-1,1].forEach(s=>{if(i===2&&s===ps)return;const sk=oszklij(BX(1.4,0.08,0.78,m.glass,false),1.4,0.78,1);sk.position.set(s*2.37,y(2.37,0.15),zn+v);sk.rotation.z=-s*a;g.add(sk)}));
   /* miejsce na zimowe lampki: krawędź dachu od ulicy */
   LAMPKI.push({g,pts:[[-ax,y(ax,0.02)],[0,top+0.02],[ax,y(ax,0.02)]],z:d/2+0.07});
   g.userData.house=1;return g}
@@ -104,7 +130,7 @@ function label(id,local,grp){const el=document.createElement('div'),s=U[id].s,A=
 function slab(w,d,x,z,m,grp){const s=BX(w,0.16,d,m,false);s.position.set(x,0.08,z);grp.add(s);return s}
 
 /* okna garażu 160 cm, wysoko pod okapem (hp 170) */
-function garWin(gg,B,sides){if(B.gwin)sides.forEach(sd=>{const[a,b]=B.gwin,o=BX(0.06,0.55,b-a,MS(C.glass),false);o.position.set(sd*(B.gw/2+0.02),1.97,B.gl/2-(a+b)/2);gg.add(o)})}
+function garWin(gg,B,sides,m){if(B.gwin)sides.forEach(sd=>{const[a,b]=B.gwin,o=oszklij(BX(0.06,0.55,b-a,m,false),b-a,0.55,1);o.position.set(sd*(B.gw/2+0.02),1.97,B.gl/2-(a+b)/2);gg.add(o)})}
 let SW0,SE1;const PLOTS=[];
 P.forEach(([nr,b,ids,ll],pi)=>{
   const q=ll.map(toXN),[NW,SWp,SEp,NE]=q;if(!pi)SW0=SWp;if(pi===6)SE1=SEp;
@@ -123,12 +149,12 @@ P.forEach(([nr,b,ids,ll],pi)=>{
       units[id].terr=[['północny',t1],[sd<0?'zachodni':'wschodni',t2]];reg(h,[id]);[t1,t2].forEach(o=>{o.userData.ids=[id];o.userData.grp=grp;picks.push(o)});
       label(id,new THREE.Vector3(sd*hw/2,B.e+B.r+2.4,0),grp)});
     const gm=mats(C.gr);shared.push([ids,gm]);
-    const gg=gable({w:B.gw,d:B.gl,e:B.ge,r:kk*B.gw/2,m:gm,garage:2,rn:0,rs:0.45});garWin(gg,B,[-1,1]);gg.position.z=gz;grp.add(gg);reg(gg,ids);
+    const gg=gable({w:B.gw,d:B.gl,e:B.ge,r:kk*B.gw/2,m:gm,garage:2,rn:0,rs:0.45});garWin(gg,B,[-1,1],gm.glass);gg.position.z=gz;grp.add(gg);reg(gg,ids);
   }else{
     const id=ids[0];units[id]={pm:osniez(M(0xffffff,{transparent:false}),0.93),m:mats(C.wallW),nr,b};
     units[id].poly=q;const pl=flat(q,0.3,units[id].pm);pl.userData.ids=[id];picks.push(pl);scene.add(pl);
     const h=gable({w:B.w,d:B.d,e:B.e,r:B.r,m:units[id].m,pv:1,rn:B.rn,rs:B.rs});grp.add(h);reg(h,[id]);units[id].house=h;units[id].sd=0;
-    const gx=-B.w/2+B.gw/2,gg=gable({w:B.gw,d:B.gl,e:B.ge,r:kk*B.gw/2,m:units[id].m,garage:1,rn:0,rs:0.55});garWin(gg,B,[1]);gg.position.set(gx,0,gz);grp.add(gg);reg(gg,[id]);
+    const gx=-B.w/2+B.gw/2,gg=gable({w:B.gw,d:B.gl,e:B.ge,r:kk*B.gw/2,m:units[id].m,garage:1,rn:0,rs:0.55});garWin(gg,B,[1],units[id].m.glass);gg.position.set(gx,0,gz);grp.add(gg);reg(gg,[id]);
     const t1=slab(B.w,B.tn,0,B.zn-B.tn/2,units[id].m.terr,grp),t2=slab(3,8.4,-B.w/2-1.5,-1.2,units[id].m.terr,grp);units[id].terr=[['północny',t1],['zachodni',t2]];
     [t1,t2].forEach(o=>{o.userData.ids=[id];o.userData.grp=grp;picks.push(o)});
     label(id,new THREE.Vector3(0,B.e+B.r+2.4,0),grp)}
@@ -631,7 +657,7 @@ function setSun(){pora(+doy.value);const D=+doy.value,h=+hour.value,off=(D>=87&&
   if(!window.SunCalc)return;
   const p=SunCalc.getPosition(dt,LAT,LON),tm=SunCalc.getTimes(new Date(base+10*36e5),LAT,LON),alt=p.altitude,az=p.azimuth,ea=Math.max(alt,0.03),R=340;
   sun.position.set(-Math.sin(az)*Math.cos(ea)*R,Math.sin(ea)*R,Math.cos(az)*Math.cos(ea)*R+2);
-  LEDS.forEach(m=>m.visible=alt<0.16);const f=Math.max(0,Math.sin(alt));sun.intensity=alt>0?0.28+0.42*Math.min(1,f*1.6):0;hemi.intensity=alt>0?0.66:0.45;sun.color.set(alt<0.18?0xffcf9a:0xfff4e2);
+  LEDS.forEach(m=>m.visible=alt<0.16);OKNA.mat.forEach(m=>m.reflectivity=0.05+0.45*Math.min(1,Math.max(0,(alt+0.08)/0.3)));/* wieczorem szyby gasną razem z niebem */const f=Math.max(0,Math.sin(alt));sun.intensity=alt>0?0.28+0.42*Math.min(1,f*1.6):0;hemi.intensity=alt>0?0.66:0.45;sun.color.set(alt<0.18?0xffcf9a:0xfff4e2);
   const dir=['północy','północnym wschodzie','wschodzie','południowym wschodzie','południu','południowym zachodzie','zachodzie','północnym zachodzie'][Math.round(((az*180/Math.PI+180)%360)/45)%8];
   document.getElementById('sunInfo').textContent=`Wschód ${fmt(tm.sunrise)} · zachód ${fmt(tm.sunset)} · `+(alt>0?`słońce na ${dir}, ${Math.round(alt*180/Math.PI)}° nad horyzontem`:'słońce pod horyzontem')}
 doy.oninput=setSun;hour.oninput=setSun;
@@ -856,9 +882,9 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),h=o.h
   PL.win.forEach(([s,a,b,sill=0.05,head=2.25])=>{const door=sill<0.02&&head<2.2,m=door?o.m.door:o.m.glass,H=head-sill,y=(sill+head)/2;let pn;
     if(s[0]==='v'){const x0=X(a),x1=X(b);pn=BX(Math.abs(x1-x0),H,0.06,m,false);pn.position.set((x0+x1)/2,y,s==='v0'?B.zn-0.06:B.zs+0.06)}
     else{const L=(b-a)*sz,sg=(s==='u1'?1:-1)*(B.twin?o.sd:1);pn=BX(0.06,H,L,m,false);pn.position.set(sg*(w/2+0.06),y,(Z(a)+Z(b))/2)}
-    add(pn);
+    if(!door){const W=s[0]==='v'?pn.geometry.parameters.width:pn.geometry.parameters.depth;oszklij(pn,W,H,W>1.5?2:1,1)}add(pn);
     /* drzwi wejściowe: pionowy pasek szkła */
-    if(door&&s==='v1'){const sz1=add(BX(0.16,1.6,0.02,o.m.glass,false));sz1.position.set(pn.position.x,1.15,pn.position.z+0.04)}});
+    if(door&&s==='v1'){const sz1=add(oszklij(BX(0.16,1.6,0.02,o.m.glass,false),0.16,1.6,0));sz1.position.set(pn.position.x,1.15,pn.position.z+0.04)}});
   /* nad wejściami nie ma daszków (potwierdzone przez inwestora) */
   /* portal wokół okien bocznych: wystaje 0,5 m, w środku okładzina z drewna */
   if(B.por){const[p0,p1]=B.por,L=(p1-p0)*sz,z0=Z(p0),z1=Z(p1),pm=B.twin?o.m.white:M(C.gr);(B.twin?[o.sd]:[-1,1]).forEach(q=>{const x=q*(w/2+0.25);
@@ -1132,7 +1158,7 @@ const MRZ=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'],mLabel
 let buildOn=false,buildM=0;const FOUND=[];
 PLOTS.forEach(p=>{p.houses=p.grp.children.filter(c=>c.userData.house);p.houses.forEach(h=>{const bb=h.children[0].geometry.boundingBox||(h.children[0].geometry.computeBoundingBox(),h.children[0].geometry.boundingBox);
   const f=BX(bb.max.x-bb.min.x+0.4,0.35,bb.max.z-bb.min.z+0.4,MS(0xB8B6AE),false);f.position.set(h.position.x,-0.02,h.position.z);f.visible=false;p.grp.add(f);FOUND.push(f);h.userData.found=f})});
-const kindOf=c=>c.material===LEDJ||c.material===POSW?'led':c.userData.occ?(c.material.color&&c.material.color.getHex()===C.roof?'roof':'body'):c.material.map?'wood':c.material.color.getHex()===C.pv?'pv':'other';
+const kindOf=c=>c.material.envMap?'other':c.material===LEDJ||c.material===POSW?'led':c.userData.occ?(c.material.color&&c.material.color.getHex()===C.roof?'roof':'body'):c.material.map?'wood':c.material.color.getHex()===C.pv?'pv':'other';
 function stageOf(b,m){const[s,r,d]=BUILD[b];if(m<s)return[0,'Przed startem',`start ${mLabel(s)}`];if(m<r)return[1+(m-s)/(r-s),'Budowa w toku',`stan surowy ${mLabel(r)}`];
   if(m<d)return[2,'Stan surowy zamknięty',`odbiór ${mLabel(d)}`];return[3,'Stan deweloperski','gotowe'] }
 function applyBuild(){PLOTS.forEach(p=>{const bn=P.find(x=>x[2]===p.ids)[1],[st]=buildOn?stageOf(bn,buildM):[3];
