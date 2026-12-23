@@ -338,7 +338,7 @@ const AUTO={
     bryla([[2.05,0.68,0.88,0.42,0.5],[2.2,0.68,0.88,0.4,0.48]],8,20),bryla([[2.0,0.4,0.56,0.74,0.68],[2.195,0.42,0.55,0.66,0.6]],8,20)]),
   /* listwy grilla i osłona pod zderzakiem */
   listwy:zlacz([0.735,0.78,0.825].map(y=>{const G=new THREE.BoxGeometry(0.02,0.012,0.84);G.translate(2.2,y,0);return G}).concat(bryla([[2.05,0.33,0.39,0.5,0.52],[2.17,0.36,0.4,0.46,0.48]],8,16))),
-  nadkole:new THREE.CylinderGeometry(0.45,0.45,0.22,28),kolo:new THREE.CylinderGeometry(0.38,0.38,0.22,28),felga:new THREE.CylinderGeometry(0.26,0.26,0.02,20),
+  /* nadkole tylko nad kołem: pełny walec wystawał 4 cm pod koło i chował jego dół w kostce */nadkole:new THREE.CylinderGeometry(0.45,0.45,0.22,18,1,false,1.35,3.583),kolo:new THREE.CylinderGeometry(0.38,0.38,0.22,28),felga:new THREE.CylinderGeometry(0.26,0.26,0.02,20),
   /* reflektory: pas zawinięty na róg nadwozia */
   reflektor:zlacz([1,-1].map(z=>plat((a,b)=>{const P=[[2.2,0.54],[2.205,0.68],[2.2,0.775],[2.17,0.815],[2.12,0.86],[2.04,0.892]],[x,w]=P[Math.round(a*5)];return [x,lm(0.79+0.03*a,0.87+0.015*a,b),z*w]},5,1,z>0))),lusterko:bryla([[-0.07,-0.06,0.07,0.085,0.075],[-0.055,-0.075,0.085,0.1,0.09],[0.03,-0.065,0.075,0.09,0.08],[0.075,-0.035,0.045,0.06,0.05]],5,16),tablica:new THREE.BoxGeometry(0.03,0.11,0.5),
   mSz:MS(0x23282C),mG:MS(0x1B1D1B),mF:MS(0xAEB2B3),mT:MS(0xA32A22),mTa:MS(0xE9E8E3)};
@@ -380,7 +380,7 @@ function sportowe(){const RED=0xC4121A,CZ=0x15171A,SZ=0x1B2024,V=(x,y,z)=>new TH
   [-1,1].forEach(z=>{L.push([KU,RED,0.56,0.885,z*0.9,[0,z*0.2,0],[0.075,0.055,0.11]],[B(0.08,0.03,0.36),RED,0.57,0.815,z*0.73,[z*-0.35,0,0]]);
     K.push([KU,CZ,-0.72,0.6,z*0.855,[0,z*0.06,-0.35],[0.27,0.13,0.07]],[KU,CZ,2.27,0.315,z*0.24,[0,0,0],[0.035,0.045,0.17]],
      ...[0.31,0.49].flatMap(q=>[[C(0.075,0.03),0xD0241C,-2.282,0.685,z*q,[0,0,HP]],[C(0.03,0.034,10),0xF0A79A,-2.283,0.685,z*q,[0,0,HP]]]),[C(0.05,0.12,12),0xB9BDBE,-2.23,0.325,z*0.3,[0,0,HP]],[C(0.036,0.124,12),CZ,-2.232,0.325,z*0.3,[0,0,HP]]);
-    [-1.36,1.36].forEach(x=>K.push([C(x>0?0.375:0.4,0.2,24),0x1B1D1B,x,0.37,z*0.852,[HP,0,0]],[C(0.345,0.22,24),0x1B1D1B,x,0.345,z*0.86,[HP,0,0]],[C(0.25,0.02,20),0xAEB2B3,x,0.345,z*0.968,[HP,0,0]]))});
+    [-1.36,1.36].forEach(x=>K.push([new THREE.CylinderGeometry(x>0?0.375:0.4,x>0?0.375:0.4,0.2,16,1,false,1.35,3.583),0x1B1D1B,x,0.37,z*0.852,[HP,0,0]],[C(0.345,0.22,24),0x1B1D1B,x,0.345,z*0.86,[HP,0,0]],[C(0.25,0.02,20),0xAEB2B3,x,0.345,z*0.968,[HP,0,0]]))});
   const g=new THREE.Group(),lak=new THREE.MeshPhongMaterial({vertexColors:true,specular:0x5A5A5A,shininess:60}),mat=new THREE.MeshLambertMaterial({vertexColors:true});g.add(siatka(L,lak),siatka(K,mat));
   [-1,1].forEach(z=>{const o=mesh(KU,LEDM);o.position.set(1.84,0.655,z*0.64);o.scale.set(0.2,0.03,0.05);o.rotation.set(0,z*0.35,-0.42);g.add(o)});return g}
 /* ruch: auta na drodze i spacerowicze wzdłuż drogi; pozycja liczona wzdłuż osi drogi */
