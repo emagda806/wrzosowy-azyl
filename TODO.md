@@ -102,6 +102,7 @@ Sama makieta do wklejenia na innej stronie: folder `widget`, opis w `widget/INST
 - [x] Ogrodzenie panelowe 1,7 m z podmurówką, wokół wszystkich działek
 - [x] Kostka do drzwi: kończy się przed okienkiem przy wejściu, przy wszystkich domach (wg zdjęcia)
 - [x] Auta zawracają na końcu ślepej drogi, nie jeżdżą po polu
+- [x] Koła aut stoją na kostce (nadkola wchodziły w nią na 3–4 cm)
 
 ## Punkty kontrolne
 Każdy typ domu ma osobny zapis, więc można go poprawić lub cofnąć oddzielnie.
