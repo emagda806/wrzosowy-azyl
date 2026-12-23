@@ -52,6 +52,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Elewacje (inwestor, zdjęcia): biała rama szczytu tylko od frontu i od ogrodu, bok w całości w kolorze ściany bocznej. Dach równo ze ścianą, wzdłuż okapów ciemne rynny (rury spustowe pominięte).
 - Świetliki tunelowe w bliźniakach (inwestor, rzut): 2 na lokal, nad kuchnią, 2,54 m od wspólnej ściany, 8,86 i 11,1 m od ściany ogrodowej. Panele: 20 na lokal, po 10 na połaci, na wszystkich domach w jednym rzędzie przy kalenicy (potwierdzone), rozsunięte wokół świetlików. Moduł 1,13 × 2 m (inwestor). Na 3, 4 i 6 rząd leży nad oknami dachowymi.
 - Budynek 1 (1A, 1B): wnętrze wg rzutu zamiennego od inwestora. Zamiast łazienki i WC są dwie łazienki: 5,97 m² z wanną i 4,89 m² z prysznicem. Ściany, drzwi i meble z rysunku.
+- Słońce we wnętrzach nie przechodzi już za ściany: cienie są liczone dokładniej dla oglądanego domu.
 - Wnętrza: garaż jest częścią rzutu we wszystkich domach (wg rzutów ze strony inwestora). W bliźniakach wchodzi w bryłę domu, w 5 i 7 ma 36,24 m² i drzwi z pom. technicznego. Dach garażu znika razem z dachem domu. Po jednym aucie stoi tylko w garażach 2A i domu 5.
 - Bramy garażowe cofnięte o 0,4 m w głąb elewacji, boki i góra wnęk w drewnie (inwestor, zdjęcie). Głębokość potwierdzona.
 - Zapas ciężaru sceny jest mały: w marcu 159,4 tys. z limitu 160 tys. trójkątów. Przed większym dodatkiem trzeba coś uprościć (np. drzewa z tyłu).

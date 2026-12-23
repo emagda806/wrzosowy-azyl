@@ -708,6 +708,13 @@ cam.position.set(...CAMS.ptak[0]);ctl.target.set(...CAMS.ptak[1]);ctl.update();
 /* ---------- SŁOŃCE (SunCalc, czas Europe/Warsaw) ---------- */
 const doy=document.getElementById('doy'),hour=document.getElementById('hour'),MON=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
 const fmt=d=>d&&!isNaN(d)?d.toLocaleTimeString('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit'}):'—';
+/* cienie liczone są dla całego osiedla; we wnętrzu (z bliska) tylko dla 90 m wokół oglądanego domu, inaczej światło przeciekało ok. 30 cm za cienkie ściany */
+const CIEN={klucz:'',m:new THREE.Matrix4(),x:new THREE.Vector3(),y:new THREE.Vector3(),z:new THREE.Vector3(),c:new THREE.Vector3()};
+function zasiegCieni(){const sc=sun.shadow.camera,p=sun.position,bl=INT&&(walking||cam.position.distanceTo(ctl.target)<(CIEN.klucz[0]==='b'?75:65)),k=bl?'b'+INT.id+p.x.toFixed(1)+p.y.toFixed(1)+p.z.toFixed(1):'o';if(k===CIEN.klucz)return;CIEN.klucz=k;
+  if(bl){CIEN.m.lookAt(p,sun.target.position,sc.up).extractBasis(CIEN.x,CIEN.y,CIEN.z);INT.g.getWorldPosition(CIEN.c).sub(sun.target.position);const x=CIEN.c.dot(CIEN.x),y=CIEN.c.dot(CIEN.y),d=340-CIEN.c.dot(CIEN.z);
+    Object.assign(sc,{left:x-45,right:x+45,top:y+45,bottom:y-45,near:d-100,far:d+100});sun.shadow.bias=-0.0002}
+  else{Object.assign(sc,{left:-130,right:130,top:70,bottom:-70,near:1,far:700});sun.shadow.bias=-0.0004}
+  sc.updateProjectionMatrix();ren.shadowMap.needsUpdate=true}
 function setSun(){pora(+doy.value);const D=+doy.value,h=+hour.value,off=(D>=87&&D<=303)?2:1,base=Date.UTC(2027,0,1)+(D-1)*864e5,dt=new Date(base+(h-off)*36e5),day=new Date(base);
   document.getElementById('dOut').textContent=day.getUTCDate()+' '+MON[day.getUTCMonth()];
   document.getElementById('hOut').textContent=Math.floor(h)+':'+String(Math.round((h%1)*60)).padStart(2,'0');
@@ -810,7 +817,7 @@ MOB.addEventListener('change',syncTouch);new MutationObserver(syncTouch).observe
 new ResizeObserver(()=>{cam.aspect=wrap.clientWidth/H();cam.updateProjectionMatrix();ren.setSize(wrap.clientWidth,H())}).observe(wrap);
 const v=new THREE.Vector3(),cp=document.getElementById('compass');
 let widac=true;new IntersectionObserver(e=>{widac=e[e.length-1].isIntersecting}).observe(wrap);
-let nrK=1;requestAnimationFrame(function loop(t){requestAnimationFrame(loop);if(!widac&&!document.body.classList.contains('is-full'))return;walkStep(t||0);if(!walking)ctl.update();/* cienie co drugą klatkę: oko tego nie widzi, a to najcięższa część rysowania */ren.shadowMap.autoUpdate=!(nrK=++nrK%2);ren.render(scene,cam);ren.shadowMap.autoUpdate=true;cp.style.transform=`rotate(${ctl.getAzimuthalAngle()}rad)`;
+let nrK=1;requestAnimationFrame(function loop(t){requestAnimationFrame(loop);if(!widac&&!document.body.classList.contains('is-full'))return;walkStep(t||0);if(!walking)ctl.update();zasiegCieni();/* cienie co drugą klatkę: oko tego nie widzi, a to najcięższa część rysowania */ren.shadowMap.autoUpdate=!(nrK=++nrK%2);ren.render(scene,cam);ren.shadowMap.autoUpdate=true;cp.style.transform=`rotate(${ctl.getAzimuthalAngle()}rad)`;
   const W=wrap.clientWidth,Hh=H();const ZAJ=[];for(const id in units){const o=units[id];v.copy(MOB.matches&&o.srodek||o.anchor).project(cam);o.el.style.display=v.z>1?'none':'';if(v.z>1)continue;
     /* telefon: gdy etykiety by się zakryły, druga idzie wyżej */
     if(!MOB.matches){o.el.style.left=(v.x+1)/2*W+'px';o.el.style.top=(1-v.y)/2*Hh+'px';o.lw=0;continue}if(o.zA)continue;
@@ -1032,10 +1039,10 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
     const pw=new THREE.Vector3((X(u0)+X(u1))/2,0.4,(Z(v0)+Z(v1))/2);g.updateMatrixWorld(true);ROOMEL.push({el,p:g.localToWorld(pw),lvl:0,north})});
   /* przekrój jak na rzucie: widoczne ściany ucięte na 1,3 m z ciemną krawędzią cięcia;
      pełna wysokość zostaje jako niewidoczna bryła rzucająca cień (słońce wpada tylko oknami) */
-  const CUT=1.3,shadowM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
+  const CUT=1.3,shadowM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,shadowSide:THREE.DoubleSide});
   g.children.slice().forEach(m=>{if(m.material!==wallM&&m.material!==glassM)return;const P=m.geometry.parameters,y0=m.position.y-P.height/2,y1=m.position.y+P.height/2;
     if(m.material===glassM)m.castShadow=false; /* szyba nie rzuca cienia */
-    if(y1<=CUT+0.01)return;if(m.material===wallM){const sh=m.clone();sh.material=shadowM;sh.castShadow=true;sh.receiveShadow=false;g.add(sh)}
+    if(y1<=CUT+0.01)return;if(m.material===wallM){const sh=m.clone();sh.material=shadowM;sh.castShadow=true;sh.receiveShadow=false;/* cienkie ściany rzucają cień środkiem grubości, żeby za nimi nie zostawała kreska światła */const gr=Math.min(P.width,P.depth);if(gr<0.2)sh.scale[P.width<P.depth?'x':'z']=0.04/gr;g.add(sh)}
     if(y0>=CUT){m.visible=false;return}
     const h=y1-y0,nh=CUT-y0;m.scale.y=nh/h;m.position.y=y0+nh/2;
     if(m.material===wallM){const cap=BX(P.width+0.002,0.03,P.depth+0.002,cutM,false);cap.position.set(m.position.x,CUT+0.015,m.position.z);g.add(cap)}});
@@ -1260,6 +1267,8 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
     ag.visible=false}
   /* niewidoczny strop: zasłania słońce z góry, więc światło wpada tylko przez okna */
   const lid=box(0,PL.W,0,PL.D,e,e+0.15,hideM);lid.castShadow=true; /* na poddaszu zastępuje go połać z oknami */
+  /* dywany i inne cienkie płaty bez własnego cienia: robiły się na nich prążki */
+  g.traverse(m=>{if(m.userData.mebel&&m.geometry&&m.geometry.parameters.height<0.04)m.castShadow=false});
   g.traverse(m=>{if(m.isMesh){m.userData.ids=[id];m.userData.grp=o.house.parent;picks.push(m)}});
   INT={id,g,house:hs,att,lid,level:0,gaps:GAPS.concat((PL.open||[]).filter(q=>q[0]==='v'&&q[3]-q[2]<1.6&&PL.rooms.some(m=>m[6]==='h'&&Math.abs(m[5]-q[1])<0.03&&m[2]<=q[2]+0.03&&m[3]>=q[3]-0.03)).map(([ax,c,a2,b2])=>[ax,c,(a2+b2)/2,b2-a2])).map(([ax,c,m,wd])=>ax==='u'?[X(c),Z(m),wd,'x']:[X(m),Z(c),wd,'z'])};setLevel(0);g.updateMatrixWorld(true);computeWindowSun();
   const c=g.localToWorld(new THREE.Vector3(0,0,0)),off=new THREE.Vector3(B.twin?o.sd*9:10,24,22);flyTo(c.clone().add(off),c)}
