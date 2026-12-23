@@ -1133,11 +1133,12 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
     else if(k==='t'&&n!=='Garaż'){bx(0.5,1.9,d*0.8,0xD9D6CE,xa+0.25,0.95,cz);if(n.startsWith('Pom')){bx(0.6,0.85,0.6,WHITE,xb-0.3,0.42,zb-0.3);bx(0.55,1.8,0.55,WHITE,xb-0.3,0.9,za+0.3)}}
   };
   PL.rooms.forEach(ROOM=>{const i0=g.children.length;urzadz(ROOM);zwolnij(g.children.slice(i0),ROOM)});
-  /* garaż: brama (ucięta jak ściany), regał przy ścianie domu; bez aut, stoją już na podjazdach */
+  /* garaż: brama (ucięta jak ściany), regał przy ścianie domu; po jednym aucie tylko w 2A i w domu 5, bo tam podjazd jest pusty */
   {const bw2=2*BP*sx,zb=Z(VB),br=BX(bw2,CUT,0.05,MS(C.door));br.position.set(X(BU),CUT/2,zb+0.03);const kr=BX(bw2,0.03,0.052,cutM,false);kr.position.set(X(BU),CUT+0.015,zb+0.03);
    const cb=BX(bw2,2.25-CUT,0.05,hideM);cb.receiveShadow=false;cb.position.set(X(BU),(2.25+CUT)/2,zb+0.03);g.add(br,kr,cb);g.userData.brama=br;
    const st=box(0,GU,PL.D,VE,GH,GH+0.1,hideM);st.receiveShadow=false;
-   const zt=Z(B.twin?PL.rooms.find(q=>q[0]==='Garaż')[4]:PL.D);if(B.twin)bx(1.5,1.2,0.4,0xD9D6CE,X(1.12/sx),0.6,zt+0.28);}
+   const zt=Z(B.twin?PL.rooms.find(q=>q[0]==='Garaż')[4]:PL.D);if(B.twin)bx(1.5,1.2,0.4,0xD9D6CE,X(1.12/sx),0.6,zt+0.28);
+   const kol={'2A':0x2F4A6B,'Dom 5':0xB9B7B0}[id];if(kol){const c=car(kol);c.rotation.y=Math.PI/2;c.position.set(X((B.twin?1.74:1.95)/sx),0.11,(zt+zb)/2+(B.twin?0.45:0.1));c.userData.wGarazu=1;g.add(c)}}
   /* poddasze (tylko b111p): strop, pokoje, schody */
   let att=null;
   if(PL.attic){const A=PL.attic,[s0,s1,sv0,sv1]=A.s,woodM=MS(0xCDB08A),ag=new THREE.Group();g.add(ag);att=ag;

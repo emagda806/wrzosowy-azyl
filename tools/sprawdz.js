@@ -34,7 +34,7 @@ const srv=spawn(process.execPath,[path.join(__dirname,'serwer.js'),PORT]);proces
    o.autoOdDrogi=lo+L/2-ROAD.pocz;o.autaOdstep=md;const sb=new THREE.Box3().setFromObject(ROAD.trafo);o.drzewaNaStacji=DRZEWA.filter(d=>sb.distanceToPoint(new THREE.Vector3(d[0],sb.min.y,d[1]))<0.5).length;
    /* garaż we wnętrzu: bryła garażu schowana, brama narysowana, podpis jest; po wyjściu wszystko wraca */
    o.garWn=Object.keys(units).filter(id=>{buildInterior(id);const hs=INT.house,gr=hs.parent.children.filter(c=>c.userData.house&&c!==hs);
-     const zle=!gr.length||gr.some(c=>c.visible)||!INT.g.userData.brama||!ROOMEL.some(q=>q.el.textContent.startsWith('Garaż'));
+     const auta=INT.g.children.filter(c=>c.userData.wGarazu),zle=!gr.length||auta.length!==(id==='2A'||id==='Dom 5'?1:0)||gr.some(c=>c.visible)||!INT.g.userData.brama||!ROOMEL.some(q=>q.el.textContent.startsWith('Garaż'));
      setInterior(false);return zle||[hs,...gr].some(c=>!c.visible)});
    /* bramy garażowe: każda co najmniej 0,3 m za licem drewna */
    o.garaze=[];scene.traverse(m=>{const q=m.geometry&&m.geometry.parameters;if(q&&q.height===2.25&&q.depth===0.04&&q.width>2){const d=m.parent.children.filter(c=>c.material===Object.values(m.parent.children).find(z=>z.material&&z.material.map&&z.geometry.type==='ExtrudeGeometry'&&!z.userData.occ).material&&c.geometry.type==='ExtrudeGeometry').map(c=>new THREE.Box3().setFromBufferAttribute(c.geometry.attributes.position).max.z+c.position.z);o.garaze.push(Math.max(...d)-m.position.z-0.02)}});
