@@ -46,6 +46,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Od ogrodzenia: 2,5 m zieleni, 5 m drogi, 0,5 m wrzosów. Droga z szarego behatonu, krawężniki drogowe po obu brzegach (wzór ze zdjęcia z budowy). Kończy się równo z działką 1A.
 - Stacja transformatorowa: 3,66 × 2,66 m, przy rogu działki 1A, na pasie zieleni i trochę na drodze, drzwi od strony pola (inwestor; w projekcie dz. 207/7 była obrócona i w pasie drogi).
 - Opaska z kostki wokół domów (inwestor, zdjęcia): 0,6 m przy ścianach bocznych, 1,2 m przed ramą od wejścia, kostka do samych drzwi, ciemne obrzeże. Wymiary ocenione ze zdjęć. Pompy zostają na żwirze, opaska dochodzi do niego z obu stron.
+- Elewacje (inwestor, zdjęcia): biała rama szczytu tylko od frontu i od ogrodu, bok w całości w kolorze ściany bocznej. Dach równo ze ścianą, wzdłuż okapów ciemne rynny (rury spustowe pominięte).
 - Bramy garażowe cofnięte o 0,4 m w głąb elewacji, boki i góra wnęk w drewnie (inwestor, zdjęcie). Głębokość potwierdzona.
 - Zapas ciężaru sceny jest mały: w marcu 159,4 tys. z limitu 160 tys. trójkątów. Przed większym dodatkiem trzeba coś uprościć (np. drzewa z tyłu).
 - Okna: ramy szare jak drzwi (potwierdzone), firany i odbicie nieba zależne od kąta patrzenia, wieczorem przygasa. Do ustalenia: podział dużych okien na skrzydła (na razie dwa, gdy okno ma ponad 1,5 m).
