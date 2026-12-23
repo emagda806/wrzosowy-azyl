@@ -89,7 +89,17 @@ function okno(w,h,n,firany){const k=[w.toFixed(1),h.toFixed(1),n,firany].join();
 function oszklij(o,w,h,n,firany){const [u0,v0,u1,v1]=okno(w,h,n,firany),U=o.geometry.attributes.uv,N=o.geometry.attributes.normal,p=o.geometry.parameters,m=Math.min(p.width,p.height,p.depth),os=m===p.width?'getX':m===p.height?'getY':'getZ';
   for(let i=0;i<U.count;i++){const c=Math.abs(N[os](i))>0.5;U.setXY(i,c?u0+(u1-u0)*U.getX(i):u0-1/OKNA.N,c?v0+(v1-v0)*U.getY(i):v0-1/OKNA.N)}return o}
 const szklo=()=>{const m=M(0xffffff,{map:OKNA.map,specularMap:OKNA.lsn,envMap:OKNA.niebo,combine:THREE.MixOperation,reflectivity:0.5});OKNA.mat.push(m);return m};
-const mats=wall=>({wall:M(wall),roof:osniez(M(C.roof,{map:ROOFTEX}),0.94),white:M(C.white),wood:M(0xffffff,{map:WOODTEX}),glass:szklo(),pv:M(C.pv),rynna:M(0x26292c),door:M(C.door),terr:M(0xffffff,{map:KOSTKA})});
+/* moduł fotowoltaiczny 1,13 × 1,76 m: ogniwa i cienka rama; obrazek powtarza się co moduł */
+const PVTEX=(()=>{const cv=document.createElement('canvas');cv.width=128;cv.height=256;const g=cv.getContext('2d');g.fillStyle='#5d656d';g.fillRect(0,0,128,256);g.fillStyle='#141b26';g.fillRect(3,3,122,250);
+  g.fillStyle='#1f2939';for(let i=0;i<6;i++)for(let j=0;j<12;j++)g.fillRect(6+i*19.5,7+j*20+(j>5?4:0),18,18.5);
+  const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=8;return tx})();
+/* siatka z czworokątów [4 punkty, 4 pary uv]; bez spodu, którego nie widać */
+function czworokaty(L){const p=[],u=[],i=[];L.forEach(([P,U])=>{const n=p.length/3;P.forEach(q=>p.push(...q));(U||[[0.005,0.5],[0.005,0.5],[0.005,0.5],[0.005,0.5]]).forEach(q=>u.push(...q));i.push(n,n+1,n+2,n,n+2,n+3)});
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));G.setIndex(i);G.computeVertexNormals();return G}
+/* płytka bez spodu: x0..x1, z0..z1, wysokość y0..y1; U = uv wierzchu */
+const plytka=(x0,x1,z0,z1,y0,y1,U)=>[[[[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]],U],[[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]],[[[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]]],[[[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]]],[[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]]]];
+const PV={w:1.13,h:1.76},TUN={u:2.54,v:[8.86,11.1]};/* świetliki tunelowe: u od wspólnej ściany, v od ściany ogrodowej (rzut bliźniaka) */
+const mats=wall=>({wall:M(wall),roof:osniez(M(C.roof,{map:ROOFTEX}),0.94),white:M(C.white),wood:M(0xffffff,{map:WOODTEX}),glass:szklo(),pv:M(C.pv),panel:M(0xffffff,{map:PVTEX}),rynna:M(0x26292c),kopula:M(0xDCE8EE),door:M(C.door),terr:M(0xffffff,{map:KOSTKA})});
 
 /* ukryte ścianki poprzeczne (kierunek q wzdłuż z, 0 = obie) schowane 2 cm w głąb, żeby ich krawędź nie rysowała kreski na elewacji */
 function wsun(G,q){const P=G.attributes.position,N=G.attributes.normal;for(let i=0;i<P.count;i++){const n=N.getZ(i),x=P.getX(i);if(Math.abs(n)>0.9&&(!q||n*q>0))P.setX(i,x-Math.sign(x)*Math.min(Math.abs(x),0.02))}return G}
@@ -117,7 +127,7 @@ function gable({w,d,e,r,m,pv,garage=0,skylights=0,rn=0.4,rs=0.4,ps=0}){
      const G=([p,n])=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(p,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));return q};fr.geometry=wsun(G(F),-sd);body.geometry=zlacz([body.geometry,G(W)])}
     const wd=mesh(ext(shape([...(sd>0?wneki(-xl,xr):[[-xl,0],[xr,0]]),[xr,y(xr,IN)],[0,top+IN],[-xl,y(xl,IN)]]),0.04),m.wood,false);wd.position.z=sd>0?zs:zn-0.04;g.add(wd);
     if(sd>0)BR.forEach(x=>{const dr=BX(bw,BH,0.04,m.door,false),zb=zs-GL;dr.position.set(x,BH/2,zb+0.02);g.add(dr);
-      [[-1,0],[1,0],[0,1]].forEach(([q,gora])=>{const l=BX(gora?bw:0.02,gora?0.02:BH,GL+0.035,m.wood,false);l.position.set(x+q*(bw/2-0.01),gora?BH-0.01:BH/2,zb+(GL+0.035)/2);g.add(l)});
+      [[-1,0],[1,0],[0,1]].forEach(([q,gora])=>{const l=mesh(new THREE.PlaneGeometry(gora?bw:GL+0.035,gora?GL+0.035:BH),m.wood,false);if(gora)l.rotation.x=Math.PI/2;else l.rotation.y=-q*Math.PI/2;l.position.set(x+q*(bw/2-0.015),gora?BH-0.015:BH/2,zb+(GL+0.035)/2);g.add(l)});
       /* brama segmentowa: poziome łączenia paneli */
       [0.5,0.95,1.4,1.85].forEach(yy=>{const l=mesh(new THREE.PlaneGeometry(bw-0.04,0.012),m.pv,false);l.position.set(x,yy,zb+0.047);g.add(l)})});
     /* listwa LED pod ramą szczytu */
@@ -125,7 +135,17 @@ function gable({w,d,e,r,m,pv,garage=0,skylights=0,rn=0.4,rs=0.4,ps=0}){
       const p0=[0,top+IN],p1=[q*x,y(x,IN)];[poswiata(p0,p1,sd>0?zs+0.13:zn-0.07,[[0,0.62],[-0.3,0.42],[-0.9,0.2],[-1.8,0.06],[-2.6,0]]),poswiata(p0,p1,sd>0?zs+rec+0.02:-d/2-0.02,[[0,0.4],[0.16,0.16],[0.5,0]])].forEach(m=>{g.add(m);LEDS.push(m)})})});
   wsun(body.geometry,0);
   /* fotowoltaika: jeden pas przy kalenicy; okna dachowe w osi wg rzutu poddasza */
-  if(pv)[1,-1].forEach(sg=>{const L=1.9,c=(0.35+L/2)*Math.cos(a),z0=skylights?zn+(sg===ps?5:7.1):-d*0.36,z1=d*0.33,p=BX(L,0.06,z1-z0,m.pv);p.position.set(sg*c,y(c,0.18),(z0+z1)/2);p.rotation.z=-sg*a;g.add(p)});
+  if(pv)[1,-1].forEach(sg=>{const wew=sg===ps,{w:pw,h:ph}=PV,
+     /* grupy modułów [od (v), ile w rzędzie, od którego rzędu, ile rzędów]; w sumie po 10 na połaci. Od strony wspólnej ściany panele są rozsunięte wokół świetlików, przy oknach dachowych układ dwurzędowy */
+     L=!ps?[[(zs-zn-10*pw)/2,10,0,1]]:skylights?wew?[[4.98,3,0,1],[9.415,1,0,1],[11.52,1,0,1],[4.98,5,1,1]]:[[6.95,5,0,2]]:wew?[[1.66,6,0,1],[9.415,1,0,1],[11.52,3,0,1]]:[[2.6,10,0,1]],
+     p=mesh(czworokaty(L.flatMap(([v,n,rz,ile])=>{const s0=0.28+rz*(ph+0.02),s1=s0+ile*(ph+0.02)-0.02,A=[s0,s1].map(k=>sg*k).sort((a,b)=>a-b);
+       return plytka(A[0],A[1],zn+v,zn+v+n*pw,0.13,0.19,sg>0?[[n,ile],[n,0],[0,0],[0,ile]]:[[n,0],[n,ile],[0,ile],[0,0]])})),m.panel,false);
+    p.position.y=top;p.rotation.z=-sg*a;p.userData.moduly=L.reduce((k,q)=>k+q[1]*q[3],0);p.userData.grupy=L;p.userData.wew=wew;g.add(p)});
+  /* świetliki tunelowe nad kuchnią: kwadratowy kołnierz i okrągła kopułka, na połaci od strony wspólnej ściany */
+  if(ps)TUN.v.forEach(v=>{const t=new THREE.Group(),x=w/2-TUN.u,K=[],o=(r,y,i)=>[Math.cos(i*Math.PI/4)*r,y,-Math.sin(i*Math.PI/4)*r];
+    for(let i=0;i<8;i++)K.push([[o(0.19,0.18,i),o(0.19,0.18,i+1),o(0.15,0.27,i+1),o(0.15,0.27,i)]]);[[0,1,2,3],[0,3,4,7],[4,5,6,7]].forEach(q=>K.push([q.map(i=>o(0.15,0.27,i))]));
+    t.add(mesh(czworokaty(plytka(-0.27,0.27,-0.27,0.27,0.1,0.18)),m.rynna,false),mesh(czworokaty(K),m.kopula,false));
+    t.position.set(ps*x,y(x,0),zn+v);t.rotation.z=-ps*a;t.userData.swietlik=1;g.add(t)});
   /* połać zewnętrzna: 3 okna (dwa w pokoju, jedno w łazience), od strony wspólnej ściany: 2; odległości od ściany ogrodowej z rzutu poddasza */
   if(skylights)[1.6,3.4,6.15].forEach((v,i)=>[-1,1].forEach(s=>{if(i===2&&s===ps)return;const sk=oszklij(BX(1.4,0.08,0.78,m.glass,false),1.4,0.78,1);sk.position.set(s*2.37,y(2.37,0.15),zn+v);sk.rotation.z=-s*a;g.add(sk)}));
   /* miejsce na zimowe lampki: krawędź dachu od ulicy */
@@ -1181,7 +1201,7 @@ const MRZ=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'],mLabel
 let buildOn=false,buildM=0;const FOUND=[];
 PLOTS.forEach(p=>{p.houses=p.grp.children.filter(c=>c.userData.house);p.houses.forEach(h=>{const bb=h.children[0].geometry.boundingBox||(h.children[0].geometry.computeBoundingBox(),h.children[0].geometry.boundingBox);
   const f=BX(bb.max.x-bb.min.x+0.4,0.35,bb.max.z-bb.min.z+0.4,MS(0xB8B6AE),false);f.position.set(h.position.x,-0.02,h.position.z);f.visible=false;p.grp.add(f);FOUND.push(f);h.userData.found=f})});
-const kindOf=c=>c.userData.rynna?'roof':c.material.envMap?'other':c.material===LEDJ||c.material===POSW?'led':c.userData.occ?(c.material.color&&c.material.color.getHex()===C.roof?'roof':'body'):c.material.map?'wood':c.material.color.getHex()===C.pv?'pv':'other';
+const kindOf=c=>c.userData.rynna?'roof':c.userData.swietlik||c.userData.moduly?'pv':c.material.envMap?'other':c.material===LEDJ||c.material===POSW?'led':c.userData.occ?(c.material.color&&c.material.color.getHex()===C.roof?'roof':'body'):c.material.map?'wood':c.material.color.getHex()===C.pv?'pv':'other';
 function stageOf(b,m){const[s,r,d]=BUILD[b];if(m<s)return[0,'Przed startem',`start ${mLabel(s)}`];if(m<r)return[1+(m-s)/(r-s),'Budowa w toku',`stan surowy ${mLabel(r)}`];
   if(m<d)return[2,'Stan surowy zamknięty',`odbiór ${mLabel(d)}`];return[3,'Stan deweloperski','gotowe'] }
 function applyBuild(){PLOTS.forEach(p=>{const bn=P.find(x=>x[2]===p.ids)[1],[st]=buildOn?stageOf(bn,buildM):[3];
