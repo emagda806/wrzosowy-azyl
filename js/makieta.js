@@ -89,7 +89,7 @@ function okno(w,h,n,firany){const k=[w.toFixed(1),h.toFixed(1),n,firany].join();
 function oszklij(o,w,h,n,firany){const [u0,v0,u1,v1]=okno(w,h,n,firany),U=o.geometry.attributes.uv,N=o.geometry.attributes.normal,p=o.geometry.parameters,m=Math.min(p.width,p.height,p.depth),os=m===p.width?'getX':m===p.height?'getY':'getZ';
   for(let i=0;i<U.count;i++){const c=Math.abs(N[os](i))>0.5;U.setXY(i,c?u0+(u1-u0)*U.getX(i):u0-1/OKNA.N,c?v0+(v1-v0)*U.getY(i):v0-1/OKNA.N)}return o}
 const szklo=()=>{const m=M(0xffffff,{map:OKNA.map,specularMap:OKNA.lsn,envMap:OKNA.niebo,combine:THREE.MixOperation,reflectivity:0.5});OKNA.mat.push(m);return m};
-/* moduł fotowoltaiczny 1,13 × 1,76 m: ogniwa i cienka rama; obrazek powtarza się co moduł */
+/* moduł fotowoltaiczny 1,13 × 2 m: ogniwa i cienka rama; obrazek powtarza się co moduł */
 const PVTEX=(()=>{const cv=document.createElement('canvas');cv.width=128;cv.height=256;const g=cv.getContext('2d');g.fillStyle='#5d656d';g.fillRect(0,0,128,256);g.fillStyle='#141b26';g.fillRect(3,3,122,250);
   g.fillStyle='#1f2939';for(let i=0;i<6;i++)for(let j=0;j<12;j++)g.fillRect(6+i*19.5,7+j*20+(j>5?4:0),18,18.5);
   const tx=new THREE.CanvasTexture(cv);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=8;return tx})();
@@ -98,7 +98,7 @@ function czworokaty(L){const p=[],u=[],i=[];L.forEach(([P,U])=>{const n=p.length
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));G.setIndex(i);G.computeVertexNormals();return G}
 /* płytka bez spodu: x0..x1, z0..z1, wysokość y0..y1; U = uv wierzchu */
 const plytka=(x0,x1,z0,z1,y0,y1,U)=>[[[[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]],U],[[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]],[[[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]]],[[[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]]],[[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]]]];
-const PV={w:1.13,h:1.76},TUN={u:2.54,v:[8.86,11.1]};/* świetliki tunelowe: u od wspólnej ściany, v od ściany ogrodowej (rzut bliźniaka) */
+const PV={w:1.13,h:2},TUN={u:2.54,v:[8.86,11.1]};/* świetliki tunelowe: u od wspólnej ściany, v od ściany ogrodowej (rzut bliźniaka) */
 const mats=wall=>({wall:M(wall),roof:osniez(M(C.roof,{map:ROOFTEX}),0.94),white:M(C.white),wood:M(0xffffff,{map:WOODTEX}),glass:szklo(),pv:M(C.pv),panel:M(0xffffff,{map:PVTEX}),rynna:M(0x26292c),kopula:M(0xDCE8EE),door:M(C.door),terr:M(0xffffff,{map:KOSTKA})});
 
 /* ukryte ścianki poprzeczne (kierunek q wzdłuż z, 0 = obie) schowane 2 cm w głąb, żeby ich krawędź nie rysowała kreski na elewacji */
@@ -136,18 +136,18 @@ function gable({w,d,e,r,m,pv,garage=0,skylights=0,rn=0.4,rs=0.4,ps=0}){
   wsun(body.geometry,0);
   /* fotowoltaika: jeden pas przy kalenicy; okna dachowe w osi wg rzutu poddasza */
   if(pv)[1,-1].forEach(sg=>{const wew=sg===ps,{w:pw,h:ph}=PV,
-     /* grupy modułów [od (v), ile w rzędzie, od którego rzędu, ile rzędów]; w sumie po 10 na połaci. Od strony wspólnej ściany panele są rozsunięte wokół świetlików, przy oknach dachowych układ dwurzędowy */
-     L=!ps?[[(zs-zn-10*pw)/2,10,0,1]]:skylights?wew?[[4.98,3,0,1],[9.415,1,0,1],[11.52,1,0,1],[4.98,5,1,1]]:[[6.95,5,0,2]]:wew?[[1.66,6,0,1],[9.415,1,0,1],[11.52,3,0,1]]:[[2.6,10,0,1]],
-     p=mesh(czworokaty(L.flatMap(([v,n,rz,ile])=>{const s0=0.28+rz*(ph+0.02),s1=s0+ile*(ph+0.02)-0.02,A=[s0,s1].map(k=>sg*k).sort((a,b)=>a-b);
-       return plytka(A[0],A[1],zn+v,zn+v+n*pw,0.13,0.19,sg>0?[[n,ile],[n,0],[0,0],[0,ile]]:[[n,0],[n,ile],[0,ile],[0,0]])})),m.panel,false);
-    p.position.y=top;p.rotation.z=-sg*a;p.userData.moduly=L.reduce((k,q)=>k+q[1]*q[3],0);p.userData.grupy=L;p.userData.wew=wew;g.add(p)});
+     /* grupy modułów [od (v), ile]; na każdej połaci jeden rząd 10 sztuk przy kalenicy (inwestor). Od strony wspólnej ściany rozsunięte wokół świetlików; przy oknach dachowych rząd leży bliżej kalenicy, nad oknami */
+     L=!ps?[[(zs-zn-10*pw)/2,10]]:wew?[[1.66,6],[9.415,1],[11.52,3]]:[[2.6,10]],s0=skylights?0.12:0.28,s1=s0+ph,
+     p=mesh(czworokaty(L.flatMap(([v,n])=>{const A=[s0,s1].map(k=>sg*k).sort((a,b)=>a-b);
+       return plytka(A[0],A[1],zn+v,zn+v+n*pw,0.13,0.19,sg>0?[[n,1],[n,0],[0,0],[0,1]]:[[n,0],[n,1],[0,1],[0,0]])})),m.panel,false);
+    p.position.y=top;p.rotation.z=-sg*a;p.userData.moduly=L.reduce((k,q)=>k+q[1],0);g.add(p)});
   /* świetliki tunelowe nad kuchnią: kwadratowy kołnierz i okrągła kopułka, na połaci od strony wspólnej ściany */
   if(ps)TUN.v.forEach(v=>{const t=new THREE.Group(),x=w/2-TUN.u,K=[],o=(r,y,i)=>[Math.cos(i*Math.PI/4)*r,y,-Math.sin(i*Math.PI/4)*r];
     for(let i=0;i<8;i++)K.push([[o(0.19,0.18,i),o(0.19,0.18,i+1),o(0.15,0.27,i+1),o(0.15,0.27,i)]]);[[0,1,2,3],[0,3,4,7],[4,5,6,7]].forEach(q=>K.push([q.map(i=>o(0.15,0.27,i))]));
     t.add(mesh(czworokaty(plytka(-0.27,0.27,-0.27,0.27,0.1,0.18)),m.rynna,false),mesh(czworokaty(K),m.kopula,false));
     t.position.set(ps*x,y(x,0),zn+v);t.rotation.z=-ps*a;t.userData.swietlik=1;g.add(t)});
   /* połać zewnętrzna: 3 okna (dwa w pokoju, jedno w łazience), od strony wspólnej ściany: 2; odległości od ściany ogrodowej z rzutu poddasza */
-  if(skylights)[1.6,3.4,6.15].forEach((v,i)=>[-1,1].forEach(s=>{if(i===2&&s===ps)return;const sk=oszklij(BX(1.4,0.08,0.78,m.glass,false),1.4,0.78,1);sk.position.set(s*2.37,y(2.37,0.15),zn+v);sk.rotation.z=-s*a;g.add(sk)}));
+  if(skylights)[1.6,3.4,6.15].forEach((v,i)=>[-1,1].forEach(s=>{if(i===2&&s===ps)return;const sk=oszklij(BX(1.4,0.08,0.78,m.glass,false),1.4,0.78,1);sk.position.set(s*2.51,y(2.51,0.15),zn+v);sk.rotation.z=-s*a;g.add(sk)}));
   /* miejsce na zimowe lampki: krawędź dachu od ulicy */
   LAMPKI.push({g,pts:[[-ax,y(ax,0.02)],[0,top+0.02],[ax,y(ax,0.02)]],z:d/2+0.07});
   g.userData.house=1;return g}
@@ -1161,7 +1161,7 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
      m(5.74,6.76,7.86,8.04,0,1.12,0xE9E8E3);m(5.93,6.29,7.34,7.86,0.12,0.42,WHITE);m(5.92,6.3,7.33,7.8,0.42,0.45,0xDFDED8);m(6.02,6.2,7.85,7.86,0.95,1.05,0x9FA3A0);
      m(3.9,5.06,7.22,8.03,0.02,0.06,0xDCDDD9);m(3.9,3.93,7.55,7.7,0.06,1.28,0x9FA3A0);add(5.05,5.07,7.22,7.62,A.y+0.06,A.y+1.28,glassM)}
     /* połać z otworami na okna dachowe: niewidoczna, ale rzuca cień, więc na podłodze widać słońce wpadające przez okna */
-    {const kk=B.r/(w/2),al=Math.atan(kk),yR=e+B.r-0.1,xr=(X(0)+X(PL.W))/2,D0=1.74,D1=2.96,DK=w/2+0.35,ukryj=o=>{o.receiveShadow=false;ag.add(o)},
+    {const kk=B.r/(w/2),al=Math.atan(kk),yR=e+B.r-0.1,xr=(X(0)+X(PL.W))/2,D0=1.88,D1=3.1,DK=w/2+0.35,ukryj=o=>{o.receiveShadow=false;ag.add(o)},
        pl=(q,a,b,v0,v1)=>{if(v1-v0<0.01)return;const o=BX((b-a)/Math.cos(al),0.05,(v1-v0)*sz,hideM),c=q*Math.sign(X(1)-X(0));o.position.set(xr+c*(a+b)/2,yR-kk*(a+b)/2,(Z(v0)+Z(v1))/2);o.rotation.z=-c*al;ukryj(o)};
      [1,-1].forEach(q=>{let v=0;A.ok.filter(t=>t[0]===q).forEach(([,c])=>{pl(q,0,DK,v,c-0.39);pl(q,0,D0,c-0.39,c+0.39);pl(q,D1,DK,c-0.39,c+0.39);v=c+0.39});pl(q,0,DK,v,PL.D)});
      /* szczyty i ścianka działowa do dachu */
