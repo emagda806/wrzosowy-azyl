@@ -6,7 +6,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 **Budynki**
 - [ ] Projekty zagospodarowania działek 207/8–207/10 i 207/12: ustawienie budynków 2–4 i 6 jest z ogólnego planu osiedla (budynki 1, 5 i 7 już wg swoich projektów)
 - [ ] Dom 5: na projekcie zagospodarowania dom ma 10 m szerokości, na rzucie parteru i dachu 11 m. W makiecie jest 11 m, odległość od wschodniej granicy z projektu, a ogród od zachodu wychodzi o ok. 1 m węższy
-- [ ] Domy 5 i 7: projekty pokazują po dwa miejsca postojowe na lewo od podjazdu. Czy je dodać
+- [ ] Domy 5 i 7, miejsca postojowe: w projektach zagospodarowania (PZT) dz. 207/11 i 207/13 są po dwa na lewo od podjazdu. W makiecie ich nie ma. Decyzja, czy je pokazać: otwarta, do tego czasu nie dodawać
 - [ ] Wysokość budynków 3–7 (odczytana z wizualizacji). Potrzebne zdjęcie od frontu, przekrój albo elewacja
 - [ ] Budynki 4 i 6: cena. Wnętrze jest już jak w 3 (parter 111,53 m² i poddasze), a w makiecie i na rspinwestycje.pl zostaje 1 129 000 zł, w 3 jest 1 299 000 zł. Na rspinwestycje.pl do poprawienia też metraż i łazienki (jest 116,57 m² i 2)
 - [ ] Poddasze 3, 4 i 6: rzut z 12.2026 ma w tabeli 34,45 m² powierzchni użytkowej, a strona inwestora podaje 33,15 m² (nieużytkowe)
