@@ -176,7 +176,7 @@ function kod(){const s=document.querySelector('[name=s]:checked').value,U=ustawi
     $('kod').textContent=`<iframe src="${znak(TU+'makieta/index.html'+(q?'?'+q:''))}" title="Makieta 3D osiedla Wrzosowy Azyl" loading="lazy" allow="fullscreen" style="width:100%;height:${h};border:0"></iframe>`;return}
   const baza=s==='serwer'?$('adres').value.trim().replace(/\/*$/,'/'):TU;
   $('kod').textContent=`<div class="wrzosowy-azyl-makieta"${U.map(([k,v])=>` data-${k}="${v}"`).join('')}></div>\n<script src="${znak(baza)}widget.js" async><\/script>`}
-function podglad(){const d=document.createElement('div'),s=document.createElement('script');d.className='wrzosowy-azyl-makieta';ustawienia().forEach(([k,v])=>d.dataset[k]=v);s.src='widget.js?v=fa2c6ed7';$('podglad').replaceChildren(d,s)}
+function podglad(){const d=document.createElement('div'),s=document.createElement('script');d.className='wrzosowy-azyl-makieta';ustawienia().forEach(([k,v])=>d.dataset[k]=v);s.src='widget.js?v=171a2dda';$('podglad').replaceChildren(d,s)}
 const odswiez=()=>{kod();podglad()};
 u.addEventListener('change',odswiez);u.addEventListener('submit',e=>e.preventDefault());u.addEventListener('reset',()=>setTimeout(odswiez));
 $('sposob').addEventListener('change',kod);$('adres').addEventListener('input',kod);odswiez();

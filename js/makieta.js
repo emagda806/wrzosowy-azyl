@@ -154,23 +154,25 @@ const SEZ=[];let ROAD,TRAWA,PODSZYT;
   /* za lawendą samo pole: bez drugiej drogi i bez latarni */
 [[-70,0.8,0x2A2C29,1.78],[-69.1,1.2,0x6D4C6A,1.66],[-10,-1.2,0x62655F,1.72],[39,0.9,0x8B978A,1.7],[39.8,1.3,0xB9A27E,1.12],[70,-1,0x4E5A66,1.8]].forEach(([s,,c,h])=>{const g=new THREE.Group(),pp=person(h,c);pp.position.x=s;pp.userData.stoi=1;g.add(pp);g.position.y=POZ.dzialka;put(g,0.27)});/* stoją przy ogrodzeniu, poza ścieżkami pieszych i nie przed bramami */
   /* złącza kablowe i światłowód na granicy działek 1/2, 3/4, 5/6 i za 7 (inwestor): na pasie zieleni, tuż przy płocie, drzwiczkami do drogi.
-     Wymiary odczytane ze zdjęcia: szafa 1,1 × 1,55 m, światłowód 0,43 × 0,95 m. Rysunek frontu w skali 400 px na metr */
-  ROAD.zlacza=[];{const SZ=0xD9DBD6,szM=MS(SZ),wM=osniez(MS(0xCDD0CA),0.95),PX=400,
+     Wymiary odczytane ze zdjęcia: drzwiczki 27 cm, złącze (ZK) 56 cm, wysokość 1,55 m, światłowód 0,43 × 0,95 m. Rysunek frontu w skali 560 px na metr */
+  ROAD.zlacza=[];{const SZ=0xD9DBD6,szM=MS(SZ),wM=osniez(MS(0xCDD0CA),0.95),PX=560,
     front=(w,h,rys)=>{const cv=document.createElement('canvas');cv.width=w*PX;cv.height=h*PX;const g=cv.getContext('2d');g.scale(PX,PX);g.fillStyle='#D9DBD6';g.fillRect(0,0,w,h);rys(g);const t=new THREE.CanvasTexture(cv);t.anisotropy=8;return new THREE.MeshLambertMaterial({map:t})},
     /* jedna szafka: drzwiczki z tabliczką, ostrzeżeniem i klamką, pod nimi trzy (światłowód: dwa) moduły cokołu */
     szafka=(g,x,w,h,drz,n,napis,tw)=>{const c=x+w/2,r=(k,a,b,q,d)=>{g.fillStyle=k;g.fillRect(a,b,q,d)},l=(a,b,q,d)=>r('#A9ACA6',a,b,q,d);
       r('#8B8E89',x,0,0.007,h);r('#8B8E89',x+w-0.007,0,0.007,h);r('#8B8E89',x,drz,w,0.01);
       [0.33,0.67].forEach(k=>l(x+w*k,0.16,0.004,drz-0.24));
       const m=(h-drz)/n;for(let i=0;i<n;i++){const y=drz+i*m;if(i)r('#8B8E89',x,y,w,0.007);r('#C3C6C0',x+w*0.16,y+m*0.42,w*0.68,0.045);l(x+w*0.16,y+m*0.42,w*0.68,0.006)}
-      r('#16306E',c-tw/2,0.075,tw,0.062);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.save();g.scale(1/PX,1/PX);g.font='600 16px "Instrument Sans", Arial, sans-serif';g.fillText(napis,c*PX,0.108*PX,(tw-0.012)*PX);g.restore();
-      const ty=drz*0.47;r('#fff',c-0.036,ty,0.072,0.068);g.fillStyle='#F2B800';g.beginPath();g.moveTo(c,ty+0.006);g.lineTo(c+0.032,ty+0.062);g.lineTo(c-0.032,ty+0.062);g.fill();r('#1B1D1B',c-0.004,ty+0.024,0.008,0.028);r('#F2B800',c-0.036,ty+0.07,0.072,0.028);
+      r('#16306E',c-tw/2,0.075,tw,0.062);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.save();g.scale(1/PX,1/PX);const F=k=>'600 '+k+'px "Instrument Sans", Arial, sans-serif';g.font=F(100);g.font=F(Math.min(0.04*PX,(tw-0.018)*PX*100/g.measureText(napis).width));g.fillText(napis,c*PX,0.108*PX);g.restore();
+      const ty=drz*0.47;r('#fff',c-0.036,ty,0.072,0.068);g.fillStyle='#F2B800';g.beginPath();g.moveTo(c,ty+0.006);g.lineTo(c+0.032,ty+0.062);g.lineTo(c-0.032,ty+0.062);g.fill();g.fillStyle='#1B1D1B';g.beginPath();[[5,21],[-6,40],[0,40],[-4,56],[7,35],[1,35]].forEach(([u,v])=>g.lineTo(c+u/1000,ty+v/1000));g.fill();r('#F2B800',c-0.036,ty+0.07,0.072,0.028);
       r('#B4B7B1',x+0.035,drz*0.5,0.036,0.15);r('#8B8E89',x+0.047,drz*0.5+0.02,0.012,0.11)};
-    [0,2,4,6].forEach(i=>{const [ex,en]=PLOTS[i].q[2],g=new THREE.Group(),b=(w,h,d,x,M)=>{const o=BX(w,h,d,M);o.position.set(x,h/2,0);g.add(o);
-       const da=BX(w+0.02,0.025,d+0.03,wM);da.position.set(x,h+0.012,0);g.add(da)},m=f=>[szM,szM,szM,szM,f,szM];
-      b(1.1,1.55,0.3,0,m(front(1.1,1.55,c=>{szafka(c,0,0.27,1.55,0.86,3,'DOM '+(i+1),0.12);szafka(c,0.27,0.56,1.55,0.86,3,'ZK',0.12);szafka(c,0.83,0.27,1.55,0.86,3,'DOM '+(i+2),0.12)})));
-      b(0.43,0.95,0.24,0.775,m(front(0.43,0.95,c=>szafka(c,0,0.43,0.95,0.44,2,'ŚWIATŁOWÓD',0.16))));
+    /* drzwiczki od lewej, patrząc od drogi, wg zdjęć z budowy; bliźniak ma osobne na każdy lokal. */
+    [[0,'LOKAL 1A','LOKAL 1B','ZK nr 2293/4/1','LOKAL 2A','LOKAL 2B'],[2,'LOKAL 3A','LOKAL 3B','ZK nr 2293/4/2','LOKAL 4A','LOKAL 4B'],[4,'DOM 5','ZK nr 2293/4/3','LOKAL 6A','LOKAL 6B'],[6,'DOM 7','ZK nr 2293/4/4','DOM 8']].forEach(([i,...N])=>{
+      const [ex,en]=PLOTS[i].q[2],g=new THREE.Group(),b=(w,h,d,x,M)=>{const o=BX(w,h,d,M);o.position.set(x,h/2,0);g.add(o);
+       const da=BX(w+0.02,0.025,d+0.03,wM);da.position.set(x,h+0.012,0);g.add(da)},m=f=>[szM,szM,szM,szM,f,szM],zk=n=>n[0]==='Z',W=N.reduce((q,n)=>q+(zk(n)?0.56:0.27),0);
+      b(W,1.55,0.3,0,m(front(W,1.55,c=>{let x=0;N.forEach(n=>{const w=zk(n)?0.56:0.27;szafka(c,x,w,1.55,0.86,3,n,zk(n)?0.2:0.14);x+=w})})));
+      b(0.43,0.95,0.24,W/2+0.225,m(front(0.43,0.95,c=>szafka(c,0,0.43,0.95,0.44,2,'ŚWIATŁOWÓD',0.16))));
       const s=(ex-mx)*Math.cos(a)+(en-mn)*Math.sin(a),of=(ex-mx)*Math.sin(a)-(en-mn)*Math.cos(a)+0.22;
-      g.position.set(mx+Math.sin(a)*of+s*Math.cos(a),POZ.dzialka-0.02,-(mn-Math.cos(a)*of)-s*Math.sin(a));g.rotation.y=a;g.userData.zlacze=s;scene.add(g);ROAD.zlacza.push(g)})}
+      g.position.set(mx+Math.sin(a)*of+s*Math.cos(a),POZ.dzialka-0.02,-(mn-Math.cos(a)*of)-s*Math.sin(a));g.rotation.y=a;g.userData.zlacze=s;g.userData.drzwi=N.length;scene.add(g);ROAD.zlacza.push(g)})}
   /* pas wrzosów: drobne kępki w 2 rzędach, z rozrzutem i kilkoma odcieniami (fiolet, róż, zieleń liści) */
   const lg=new THREE.Group(),step=0.19,rows=2,cnt=Math.floor(L/step)*rows,lm=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),osniez(new THREE.MeshLambertMaterial({flatShading:true}),0.75),cnt),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),col=new THREE.Color();
   let sd=12345;const rn=()=>(sd=sd*16807%2147483647)/2147483647,HC=[0x9C7FB0,0xB58DB8,0x8A6E9E,0xC39BC0,0xA486B4,0x7F8C6E];
