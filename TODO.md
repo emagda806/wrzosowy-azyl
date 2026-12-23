@@ -6,8 +6,8 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 **Budynki**
 - [ ] Projekty zagospodarowania działek 207/8–207/13: ustawienie budynków 2–7 jest z ogólnego planu osiedla (budynek 1 przesunięty o 1,1 m wg projektu)
 - [ ] Wysokość budynków 3–7 (odczytana z wizualizacji). Potrzebne zdjęcie od frontu, przekrój albo elewacja
-- [ ] Budynki 4 i 6: opis na stronie nadal mówi „parterowy 116 m²”, 2 łazienki i cena 1 129 000 zł. Potrzebne aktualne metraże, liczba łazienek i cena. Gotowe wnętrza jak w 3 razem z opisem i ceną jak w 3 są w zapisie `833371d`, odłożone na prośbę inwestora
-- [ ] Poddasze 3A i 3B: z rzutu wychodzi 34,45 m², a strona inwestora podaje 33,15 m² (nieużytkowe)
+- [ ] Budynki 4 i 6: cena. Wnętrze jest już jak w 3 (parter 111,53 m² i poddasze), a w makiecie i na rspinwestycje.pl zostaje 1 129 000 zł, w 3 jest 1 299 000 zł. Na rspinwestycje.pl do poprawienia też metraż i łazienki (jest 116,57 m² i 2)
+- [ ] Poddasze 3, 4 i 6: rzut z 12.2026 ma w tabeli 34,45 m² powierzchni użytkowej, a strona inwestora podaje 33,15 m² (nieużytkowe)
 - [ ] Położenie okien i drzwi w każdym typie domu; antresola i schody w 3A/3B
 - [ ] Budynek 1: rzut zamienny ma w tabeli 124,35 m², a strona i cena za metr liczone są od 123,51 m². Do potwierdzenia, która liczba jest właściwa
 - [ ] Budynek 2: czy też ma dwie łazienki zamiast łazienki i WC
@@ -31,7 +31,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 
 ## Ustalone
 **Budynki**
-- Budynki 4 i 6 są takie jak 3, także w środku: poddasze i schody. W makiecie zrobiona jest na razie bryła i dach; wnętrze (dalej 116,57 m² bez poddasza), opis i cena czekają na potwierdzenie.
+- Budynki 3, 4 i 6 są takie same, także w środku: parter, schody, poddasze i meble wg rzutów z 12.2026 (parter i poddasze użytkowe).
 - Poddasze w 3A i 3B wg rzutu „+1”: pokój 1 (12,22 m²), pokój 2 (15,60 m²), łazienka (4,06 m²), komunikacja (2,57 m²), schody i meble w miejscach z rysunku.
 - Okna dachowe w 3, 4 i 6 wg rzutu poddasza: w każdym lokalu 3 na połaci zewnętrznej (dwa w pokoju, jedno w łazience) i 2 na wewnętrznej.
 - Nad wejściami nie ma daszków, we wszystkich domach.

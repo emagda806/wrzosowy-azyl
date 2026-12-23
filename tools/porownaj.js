@@ -13,7 +13,7 @@ const PORT={stara:8191,nowa:8192},srv=[['stara',A],['nowa',B]].map(([n,f])=>spaw
     if(process.env.BEZ_TERENU)await p.evaluate(()=>{groundM.map=null;groundM.needsUpdate=true});
     const t=await p.evaluate(()=>{document.documentElement.requestFullscreen=undefined;document.getElementById('fsBtn').click();
       document.querySelectorAll('.hud,.sunbar,#info,#labels,#legend').forEach(e=>e.style.display='none');ctl.minDistance=1;const out=[];
-      Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],g=o.house.parent,pl=PLANS[U[id].t];
+      Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],g=o.house.parent,pl=planOf(id);
         const drzwi=pl.win.filter(w=>w[3]===0);if(drzwi.length!==1||drzwi[0][0]!=='v1')out.push(id+': rzut nie ma dokładnie jednych drzwi od frontu');
         /* płaskie ciemne/białe elementy dostawione do ściany bocznej na wysokości drzwi = dodatkowe wejście */
         g.children.forEach(c=>{const q=c.geometry&&c.geometry.parameters;if(q&&q.width<0.1&&q.height>2&&Math.abs(Math.abs(c.position.x)-B.w/2)<0.1&&(!B.twin||Math.sign(c.position.x)===o.sd))out.push(id+': dodatkowe drzwi w ścianie bocznej')});
