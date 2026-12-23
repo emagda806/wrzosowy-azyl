@@ -57,6 +57,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Słońce we wnętrzach nie przechodzi już za ściany: cienie są liczone dokładniej dla oglądanego domu.
 - Domy 5 i 7 wg projektu dz. 207/11 (12.2024): okap 4,01 m, kalenica 7,18 m, garaż 5,94 m, białe portale, rury spustowe, wyłaz na dachu garażu, okno tarasowe na trzy części, wnętrze z meblami z rysunku. Dom 5 ustawiony wg projektu zagospodarowania.
 - Dom 7 wg projektu dz. 207/13 (10–12.2024): bryła i wnętrze jak w 5, ale ściany boczne szare RAL 9006 (w 5 białe), portale białe. Ustawiony wg projektu zagospodarowania.
+- Cienie na zewnątrz zaczynają się przy samej krawędzi ramy (wcześniej ok. 28 cm od niej, stąd jasny pasek pod dachem i nad bramą). Na telefonie są bardziej miękkie.
 - Kominów nie ma (decyzja inwestora), choć w projektach domów 5 i 7 komin wentylacyjny przy garażu jest na przekroju i rzucie dachu. Nie dodawać.
 - Duże okna 4 m i 3 m są dzielone na trzy części, 1,8 m na dwie (projekty budynków 3 i 5).
 - Wnętrza: garaż jest częścią rzutu we wszystkich domach (wg rzutów ze strony inwestora). W bliźniakach wchodzi w bryłę domu, w 5 i 7 ma 36,42 m² i drzwi z pom. technicznego. Dach garażu znika razem z dachem domu. Po jednym aucie stoi tylko w garażach 2A i domu 5.

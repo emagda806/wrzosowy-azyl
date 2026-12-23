@@ -11,7 +11,9 @@ ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;wrap.prepen
 const ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=1.45;ctl.minDistance=15;ctl.maxDistance=420;
 const hemi=new THREE.HemisphereLight(0xffffff,0xcfd3c4,0.78);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff4e2,0.9);sun.castShadow=true;sun.shadow.mapSize.set(LEKKO?2048:4096,LEKKO?2048:4096);
-Object.assign(sun.shadow.camera,{left:-130,right:130,top:70,bottom:-70,near:1,far:700});sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.02;
+Object.assign(sun.shadow.camera,{left:-130,right:130,top:70,bottom:-70,near:140,far:540});
+/* odsunięcie cienia od krawędzi, która go rzuca: 5 cm, na telefonie 9 cm (mapa cieni ma tam większe oczka); większe zostawia jasny pasek pod ramą dachu i nad bramą */
+const CIEN_OD=(LEKKO?0.09:0.05)/400;sun.shadow.bias=-CIEN_OD;sun.shadow.normalBias=LEKKO?0.05:0.02;
 scene.add(sun,sun.target);sun.target.position.set(0,0,2);
 
 const M=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c,transparent:true},o||{}));
@@ -713,7 +715,7 @@ const CIEN={klucz:'',m:new THREE.Matrix4(),x:new THREE.Vector3(),y:new THREE.Vec
 function zasiegCieni(){const sc=sun.shadow.camera,p=sun.position,bl=INT&&(walking||cam.position.distanceTo(ctl.target)<(CIEN.klucz[0]==='b'?75:65)),k=bl?'b'+INT.id+p.x.toFixed(1)+p.y.toFixed(1)+p.z.toFixed(1):'o';if(k===CIEN.klucz)return;CIEN.klucz=k;
   if(bl){CIEN.m.lookAt(p,sun.target.position,sc.up).extractBasis(CIEN.x,CIEN.y,CIEN.z);INT.g.getWorldPosition(CIEN.c).sub(sun.target.position);const x=CIEN.c.dot(CIEN.x),y=CIEN.c.dot(CIEN.y),d=340-CIEN.c.dot(CIEN.z);
     Object.assign(sc,{left:x-45,right:x+45,top:y+45,bottom:y-45,near:d-100,far:d+100});sun.shadow.bias=-0.0002}
-  else{Object.assign(sc,{left:-130,right:130,top:70,bottom:-70,near:1,far:700});sun.shadow.bias=-0.0004}
+  else{Object.assign(sc,{left:-130,right:130,top:70,bottom:-70,near:140,far:540});sun.shadow.bias=-CIEN_OD}
   sc.updateProjectionMatrix();ren.shadowMap.needsUpdate=true}
 function setSun(){pora(+doy.value);const D=+doy.value,h=+hour.value,off=(D>=87&&D<=303)?2:1,base=Date.UTC(2027,0,1)+(D-1)*864e5,dt=new Date(base+(h-off)*36e5),day=new Date(base);
   document.getElementById('dOut').textContent=day.getUTCDate()+' '+MON[day.getUTCMonth()];
