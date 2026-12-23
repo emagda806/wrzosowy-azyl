@@ -67,7 +67,7 @@ function poswiata(p0,p1,z,rz){const pos=[],col=[],idx=[];rz.forEach(([d,j],i)=>{
    Wszystkie rozmiary są w jednym obrazku (100 px na metr), więc okna nie dokładają trójkątów. Drugi obrazek mówi, gdzie jest szyba (odbija), a gdzie rama (nie odbija) */
 const OKNA={N:1024,mat:[],poz:new Map(),x:4,y:4,h:0};
 {const pl=tlo=>{const c=document.createElement('canvas');c.width=c.height=OKNA.N;const g=c.getContext('2d');g.fillStyle=tlo;g.fillRect(0,0,OKNA.N,OKNA.N);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return[g,t]};
- [OKNA.g,OKNA.map]=pl('#34393d');[OKNA.s,OKNA.lsn]=pl('#000');
+ [OKNA.g,OKNA.map]=pl('#74777b');[OKNA.s,OKNA.lsn]=pl('#000');
  /* otoczenie odbijane w szybach: niebo z chmurami, pas drzew i pole; horyzont nieco niżej, bo na makietę patrzy się z góry */
  const N=128,bok=k=>{const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');let s=k*97+13;const r=()=>(s=s*16807%2147483647)/2147483647;
    if(k===2||k===3){g.fillStyle=k===2?'#7fa6cc':'#8f9886';g.fillRect(0,0,N,N);return c}
@@ -79,9 +79,9 @@ const OKNA={N:1024,mat:[],poz:new Map(),x:4,y:4,h:0};
 function okno(w,h,n,firany){const k=[w.toFixed(1),h.toFixed(1),n,firany].join();if(OKNA.poz.has(k))return OKNA.poz.get(k);const O=OKNA,W=Math.round(w*100),H=Math.round(h*100);
   if(O.x+W+4>O.N){O.x=4;O.y+=O.h+6;O.h=0}const x=O.x,y=O.y,{g,s}=O;O.x+=W+6;O.h=Math.max(O.h,H);
   if(y+H>O.N)console.error('okna: brak miejsca w obrazku');
-  g.fillStyle='#34393d';g.fillRect(x-2,y-2,W+4,H+4);const q=n||1,f=n?7:0,sl=n?5:0,L=(W-2*f-(q-1)*sl)/q;
+  g.fillStyle='#74777b';g.fillRect(x-2,y-2,W+4,H+4);const q=n||1,f=n?7:0,sl=n?5:0,L=(W-2*f-(q-1)*sl)/q;
   for(let i=0;i<q;i++){const a=x+f+i*(L+sl),b=y+f,l=L,d=H-2*f,t=g.createLinearGradient(0,b,0,b+d);t.addColorStop(0,'#171b1e');t.addColorStop(0.6,'#2b3033');t.addColorStop(1,'#45443f');g.fillStyle=t;g.fillRect(a,b,l,d);
-    if(n){/* skrzydło: jaśniejsza krawędź i cień ramy na szybie */g.strokeStyle='#4e555a';g.lineWidth=1.5;g.strokeRect(a-1,b-1,l+2,d+2);g.fillStyle='rgba(0,0,0,.4)';g.fillRect(a,b,l,5);g.fillRect(a,b,3,d)}
+    if(n){/* skrzydło: jaśniejsza krawędź i cień ramy na szybie */g.strokeStyle='#53575a';g.lineWidth=1.5;g.strokeRect(a-1,b-1,l+2,d+2);g.fillStyle='rgba(0,0,0,.4)';g.fillRect(a,b,l,5);g.fillRect(a,b,3,d)}
     if(firany){const fw=Math.min(W*0.2,45),pas=z=>{for(let u=0;u<fw;u+=5){const j=150+((u*7)%30);g.fillStyle=`rgba(${j},${j-4},${j-12},.55)`;g.fillRect(z<0?a+u:a+l-u-5,b,4.5,d)}};if(i===0)pas(-1);if(i===q-1)pas(1)}
     s.fillStyle='#fff';s.fillRect(a,b,l,d)}
   O.map.needsUpdate=O.lsn.needsUpdate=true;const r=[x/O.N,1-(y+H)/O.N,(x+W)/O.N,1-y/O.N];O.poz.set(k,r);return r}
@@ -501,7 +501,7 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
      obX=(z,x0,x1)=>{plac(O,x0,x1,z-0.06,z,0.075);cz(O,[[x0,0,z],[x1,0,z],[x1,0.075,z],[x0,0.075,z]])},
      bok=(q,z0,z1,dziury)=>{let a=z0;[...dziury,[z1,z1]].forEach(([d0,d1])=>{if(d0-a>0.05){const x=q*(B.w/2+OP);plac(K,Math.min(q*B.w/2,x),Math.max(q*B.w/2,x),a,d0,0.07);obZ(x,a,d0,q)}a=Math.max(a,d1)})},
      zp=B.twin?(B.zn+B.por[1]*sz+B.zs)/2:6,tar=[B.zn+B.ts[0]*sz,B.zn+B.ts[1]*sz],pom=[zp-0.94,zp+0.94],wej=q=>{const a=q*kR2,b=q*(B.w/2+OP);plac(K,Math.min(a,b),Math.max(a,b),B.zs+0.02,zf0,0.07);obX(zf0,Math.min(a,b),Math.max(a,b));obZ(b,B.d/2,zf0,q)};
-    if(B.twin)[-1,1].forEach(q=>{bok(q,zt,B.d/2,[tar,pom]);wej(q)});else{bok(-1,zt,zg,[tar,pom]);bok(1,zt,B.d/2,[]);wej(1)}
+    if(B.twin)[-1,1].forEach(q=>{bok(q,zt,B.d/2,[tar,pom]);wej(q)});else{bok(-1,zt,zg+OP,[tar,pom]);/* wokół narożnika garażu do podjazdu */plac(K,-B.w/2,u0,zg-0.55,zg+OP,0.07);obX(zg+OP,-B.w/2-OP,u0);bok(1,zt,B.d/2,[]);wej(1)}
     [[K,new THREE.MeshLambertMaterial({map:KOSTKA})],[O,MS(0x45494D)]].forEach(([D,m],i)=>{const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(D.p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(D.u,2));G.setIndex(D.i);G.computeVertexNormals();const o=mesh(G,m,false);o.userData.deco=1;if(!i)o.userData.opaska=ids[0];grp.add(o)})});
    /* krzewy: kępy wzdłuż tylnego ogrodzenia i w tylnych rogach, z dala od tarasów i od płotu między lokalami; miejsce liczone od granic działki */
    const SH=[0x9FB684,0xABC08E,0x92AA78,0xB6C69A],R4=q.map(k=>grp.worldToLocal(new THREE.Vector3(k[0],0.3,-k[1]))),[nw,sw,se,ne]=R4,
