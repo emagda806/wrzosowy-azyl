@@ -61,6 +61,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 **Ruch, pory roku, etykiety**
 - Brama 3A: dwa auta na zmianę, granatowe i czerwone sportowe, zamiana mniej więcej co minutę. Skrzydła otwierają się na zewnątrz, auta czekają na lukę w ruchu, a piesi stają przed bramą. Przy domu 7 auto wyjeżdża, zawraca za osiedlem i wraca. Pozostałe bramy są zamknięte.
 - Auta jadą ok. 15 km/h i zawracają na końcu ślepej drogi. Piesi: 6 idących, każdy na swojej ścieżce; stojący są przy ogrodzeniu, nie przed bramami. `tools/sprawdz.js` pilnuje, żeby nikt się nie zderzał.
+- Trawa i pole nie są już prześwietlone w południe (przyciemnienie zależne od wysokości słońca). Wybrana działka ma trawę jak inne i wrzosową ramkę przy granicy.
 - Tarasy zimą (od połowy listopada do połowy marca): bez donic, leżaków, krzeseł i foteli; stół zostaje, sofa stoi pod jasnym pokrowcem. Meble w domu bez zmian.
 - Pory roku zmieniają się z datą, lato i godziny słońca bez zmian. Marzec: młode listki. Wrzesień: kolorowe liście. Połowa grudnia do połowy lutego: śnieg, gołe gałęzie, zimowe ubrania, puste tarasy. 6 grudnia do 6 stycznia: lampki na dachach od ulicy i choinka w ogrodzie domu 5.
 - Na telefonie etykiety nad domami i w rogu makiety mówią słowem „sprzedany” / „rezerwacja”, 2A i 2B mają jedną wspólną. Na komputerze zostaje kropka i legenda.

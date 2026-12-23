@@ -37,7 +37,7 @@ const SNIEG={value:0},osniez=(m,ile=1)=>{const st=m.onBeforeCompile,wl=Object.pr
     h.fragmentShader='uniform float snieg,snIle;varying float vSn;\n'+h.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.16,1.2,1.26),snieg*snIle*smoothstep(0.2,0.6,vSn));')};
   m.customProgramCacheKey=()=>'snieg'+(wl?st.toString():'');return m};
 const groundM=osniez(MS(0xEEF1E9),0.88);const ground=BX(1200,0.4,900,groundM,false);ground.position.y=POZ.pole-0.2;scene.add(ground);
-new THREE.TextureLoader().load('img/teren.webp'+WERSJA,tx=>{tx.anisotropy=ren.capabilities.getMaxAnisotropy();groundM.map=tx;groundM.color.copy(typeof PORA==='object'?PORA.pole:new THREE.Color(0xffffff));groundM.needsUpdate=true});
+new THREE.TextureLoader().load('img/teren.webp'+WERSJA,tx=>{tx.anisotropy=ren.capabilities.getMaxAnisotropy();groundM.map=tx;groundM.color.copy(typeof PORA==='object'?PORA.pole:new THREE.Color(0xffffff)).multiplyScalar(typeof PORA==='object'?PORA.k:1);groundM.needsUpdate=true});
 
 
 const C={gr:0x5b5d60,roof:0x74787c,white:0xf3f1ec,wood:0xc0925f,glass:0x2e3338,pv:0x1f2733,wallW:0xeeece6,door:0x74777b,terr:0xd8d4cc};
@@ -599,7 +599,7 @@ function person(h,col,sit){const g=new THREE.Group(),m=MS(col),hb=sit?h*0.42:h*0
 const ROK=[[-10,0,1,0,1,-1,1],[45,0,0,0,1,-1,1],[60,0.05,0,1,0.9,-0.9,0],[70,0.2,0,1,0.7,-0.8,0],[80,0.33,0,1,0.6,-0.65,0],[98,0.6,0,1,0.15,-0.5,0],[118,1,0,0.9,0,-0.4,0],[172,1,0,0,0,0,0],[225,1,0,0,0,0.6,0],[250,1,0.45,0,0,1,0],[264,0.85,1,0,0,1,0],[295,0.75,1,0,0.15,0.5,0],[318,0.25,1,0,0.6,-0.4,0],[333,0,1,0,1,-1,0],[345,0,1,0,1,-1,1],[366,0,1,0,1,-1,1]],
   JESIEN=[0xE0AE3E,0xCF7A32,0xB4502F,0xD9BE4E,0xD68F35,0xC2612F].map(x=>new THREE.Color(x)),
   KOL=(...a)=>a.map(x=>new THREE.Color(x)),TR=KOL(0xB9C99C,0xB4D08C,0xB9C493,0xC2C7A6),PB=KOL(0xA9B98C,0xA6C27E,0xAAB483,0xB1B696),PO=KOL(0xffffff,0xF2FBE2,0xFBF5E4,0xF6F2E8),PS=KOL(0x8FA470,0x9CB872,0xB09A5C,0x9A917C),
-  SWIEZY=new THREE.Color(0xB9D67C),GALAZ=new THREE.Color(0xB3A798),WRZK=new THREE.Color(0xA552B4),WRZZ=new THREE.Color(0x8A8068),PORA={trawnik:TR[0].clone(),pole:PO[0].clone(),dzien:0};
+  SWIEZY=new THREE.Color(0xB9D67C),GALAZ=new THREE.Color(0xB3A798),WRZK=new THREE.Color(0xA552B4),WRZZ=new THREE.Color(0x8A8068),PORA={trawnik:TR[0].clone(),pole:PO[0].clone(),pas:PB[0].clone(),dno:PS[0].clone(),dzien:0,k:1/* przyciemnienie trawy przy wysokim słońcu */};
 /* gołe drzewa: konary i gałęzie w miejsce korony; powstają dopiero, gdy ktoś wybierze wiosnę, późną jesień lub zimę, więc nie spowalniają startu */
 let KONARY=null,OPAD=null;
 function konary(){const los=q=>()=>(q=q*16807%2147483647)/2147483647,O=new THREE.Vector3(),
@@ -639,7 +639,7 @@ function ozdoby(){if(OZDOBY&&!CHOINKA)lampki();if(!CHOINKA)return;/* ukrywane li
   LAMPKI.forEach(L=>L.o.count=OZDOBY&&(!L.ids.length||L.ids.some(vis))?L.n:0);CHOINKA.children.forEach(o=>o.visible=OZDOBY)}
 function pora(D){if(D===PORA.dzien)return;PORA.dzien=D;let i=0;while(ROK[i+1][0]<D)i++;const A=ROK[i],B=ROK[i+1],f=(D-A[0])/(B[0]-A[0]),[,lis,jes,swi,zim,wrz,snieg]=A.map((a,k)=>a+(B[k]-a)*f),gole=lis<0.18,c=new THREE.Color(),
    mix=(o,t)=>o.copy(t[0]).lerp(t[1],swi).lerp(t[2],jes*(1-zim)).lerp(t[3],zim);
-  SNIEG.value=snieg;mix(PORA.trawnik,TR);mix(TRAWA.color,PB);mix(PORA.pole,PO);if(groundM.map)groundM.color.copy(PORA.pole);if(PODSZYT)mix(PODSZYT.material.color,PS);
+  SNIEG.value=snieg;mix(PORA.trawnik,TR);mix(PORA.pas,PB);mix(PORA.pole,PO);mix(PORA.dno,PS);
   /* krzewy w donicach na tarasach są zimozielone (LISP); na zimę donice znikają */
   [LISM,LISD].forEach(m=>m.map=gole?GALAZKI:swi>0.5&&lis<0.7?PAKI:LISCIE);
   const rzadko=lis<0.7;if(rzadko&&!KONARY)konary();if(KONARY)KONARY.forEach(m=>m.visible=rzadko);
@@ -654,7 +654,19 @@ function pora(D){if(D===PORA.dzien)return;PORA.dzien=D;let i=0;while(ROK[i+1][0]
       c.toArray(a,k*3)}o.instanceColor.needsUpdate=true});
   {const z=zim>0.65;/* od połowy listopada do połowy marca */MEBLE.forEach(m=>m.visible=m.userData.zima?z:!z)}
   ubierz(zim>0.25,snieg>0.3);OZDOBY=D>=340||D<=6;trawniki()}
-const trawniki=()=>{ozdoby();for(const id in units)units[id].pm.color.copy(id===sel?new THREE.Color('#E7DEE5'):vis(id)?MODES[cmode].col(U[id]):new THREE.Color('#E9EAE5'))};
+const trawniki=()=>{ozdoby();const k=PORA.k,F=(m,c)=>m.color.copy(c).multiplyScalar(k);F(TRAWA,PORA.pas);if(groundM.map)F(groundM,PORA.pole);if(PODSZYT)F(PODSZYT.material,PORA.dno);
+  for(const id in units)F(units[id].pm,vis(id)?MODES[cmode].col(U[id]):new THREE.Color('#E9EAE5'));ramka();if(RAMKA)F(RAMKA.material,WRZOS)};
+/* wybrana działka: trawa jak wszędzie, a wokół wrzosowa ramka tuż przy granicy */
+let RAMKA=null;const WRZOS=new THREE.Color(0x7D5578);
+function ramka(){if(RAMKA&&RAMKA.userData.id===sel)return;const u=units[sel];if(!u||!u.poly)return;
+  if(!RAMKA){RAMKA=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshLambertMaterial({color:0x7D5578}));RAMKA.position.y=POZ.dzialka+0.04;/* pod kostką podjazdu */RAMKA.receiveShadow=true;scene.add(RAMKA)}
+  const q=u.poly,n=q.length,pole=q.reduce((s,a,i)=>{const b=q[(i+1)%n];return s+a[0]*b[1]-b[0]*a[1]},0),zn=Math.sign(pole),
+    /* wielokąt odsunięty do środka o d metrów */
+    wsrod=d=>{const L=q.map((a,i)=>{const b=q[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=(b[0]-a[0])/l,y=(b[1]-a[1])/l;return[a[0]-zn*y*d,a[1]+zn*x*d,x,y]});
+      return L.map((b,i)=>{const a=L[(i+n-1)%n],m=a[2]*b[3]-a[3]*b[2];if(Math.abs(m)<1e-3)return[b[0],b[1]];const t=((b[0]-a[0])*b[3]-(b[1]-a[1])*b[2])/m;return[a[0]+a[2]*t,a[1]+a[3]*t]})},
+    A=wsrod(0.22),B=wsrod(0.52),P=[];
+  A.forEach((a,i)=>{const j=(i+1)%n,t=[a,A[j],B[j],a,B[j],B[i]];(zn>0?t:t.reverse()).forEach(v=>P.push(v[0],0,-v[1]))});
+  RAMKA.geometry.dispose();const G=RAMKA.geometry=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.computeVertexNormals();RAMKA.userData.id=sel}
 
 /* ---------- KOLOROWANIE, FILTRY, INFO ---------- */
 const vis=id=>{const u=U[id];return(fs==='all'||u.s==='d')&&(ft==='all'||u.t===ft)};
@@ -704,6 +716,8 @@ function setSun(){pora(+doy.value);const D=+doy.value,h=+hour.value,off=(D>=87&&
   const p=SunCalc.getPosition(dt,LAT,LON),tm=SunCalc.getTimes(new Date(base+10*36e5),LAT,LON),alt=p.altitude,az=p.azimuth,ea=Math.max(alt,0.03),R=340;
   sun.position.set(-Math.sin(az)*Math.cos(ea)*R,Math.sin(ea)*R,Math.cos(az)*Math.cos(ea)*R+2);
   LEDS.forEach(m=>m.visible=alt<0.16);OKNA.mat.forEach(m=>m.reflectivity=0.05+0.45*Math.min(1,Math.max(0,(alt+0.08)/0.3)));/* wieczorem szyby gasną razem z niebem */const f=Math.max(0,Math.sin(alt));sun.intensity=alt>0?0.28+0.42*Math.min(1,f*1.6):0;hemi.intensity=alt>0?0.66:0.45;sun.color.set(alt<0.18?0xffcf9a:0xfff4e2);
+  /* poziome powierzchnie dostają latem w południe najwięcej światła: trawa i pole ciemnieją o tyle, żeby wyglądały jak po południu */
+  {const k=Math.min(1,1/(hemi.intensity+sun.intensity*f));if(Math.abs(k-PORA.k)>0.002){PORA.k=k;trawniki()}}
   const dir=['północy','północnym wschodzie','wschodzie','południowym wschodzie','południu','południowym zachodzie','zachodzie','północnym zachodzie'][Math.round(((az*180/Math.PI+180)%360)/45)%8];
   document.getElementById('sunInfo').textContent=`Wschód ${fmt(tm.sunrise)} · zachód ${fmt(tm.sunset)} · `+(alt>0?`słońce na ${dir}, ${Math.round(alt*180/Math.PI)}° nad horyzontem`:'słońce pod horyzontem')}
 doy.oninput=setSun;hour.oninput=setSun;
