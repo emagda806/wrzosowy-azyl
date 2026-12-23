@@ -69,16 +69,19 @@ const mats=wall=>({wall:M(wall),roof:osniez(M(C.roof,{map:ROOFTEX}),0.94),white:
    e/e+r = wysokość okapu/kalenicy; ps = strona wspólnej ściany bliźniaka (-1/1), tam rama jest cieńsza */
 function gable({w,d,e,r,m,pv,garage=0,skylights=0,rn=0.4,rs=0.4,ps=0}){
   const g=new THREE.Group(),top=e+r,k=r/(w/2),a=Math.atan(k),zn=-d/2+rn,zs=d/2-rs;
-  const body=mesh(ext(pent(w,e,top),zs-zn).translate(0,0,zn),m.wall);body.userData.occ=1;g.add(body);
+  /* bramy garażowe cofnięte w głąb elewacji (zdjęcie z budowy): wnęka 0,4 m, boki i góra w drewnie jak ściana */
+  const BR=garage===2?[-1.62,1.62]:garage?[0]:[],bw=garage===2?2.5:4.9,BH=2.25,GL=garage?0.4:0,wneki=(x0,x1)=>[[x0,0],...BR.flatMap(x=>[[x-bw/2,0],[x-bw/2,BH],[x+bw/2,BH],[x+bw/2,0]]),[x1,0]];
+  const tyl=ext(pent(w,e,top),zs-GL-zn).translate(0,0,zn),body=mesh(garage?zlacz([tyl,ext(shape([...wneki(-w/2,w/2),[w/2,e],[0,top],[-w/2,e]]),GL).translate(0,0,zs-GL)]):tyl,m.wall);body.userData.occ=1;g.add(body);
   const ax=w/2+0.06,y=(x,o)=>top-k*Math.abs(x)+o;
   const roofM=mesh(ext(shape([[-ax,y(ax,0.12)],[0,top+0.12],[ax,y(ax,0.12)],[ax,y(ax,0)],[0,top],[-ax,y(ax,0)]]),d+0.06).translate(0,0,-d/2-0.03),m.roof);roofM.userData.occ=1;g.add(roofM);
   const xl=w/2-(ps<0?0.27:0.5),xr=w/2-(ps>0?0.27:0.5),IN=-0.68;
   [[1,rs],[-1,rn]].forEach(([sd,rec])=>{if(rec<=0)return;
     const fr=mesh(ext(shape([[-w/2,0],[-xl,0],[-xl,y(xl,IN)],[0,top+IN],[xr,y(xr,IN)],[xr,0],[w/2,0],[w/2,e],[0,top],[-w/2,e]]),rec),m.white);fr.position.z=sd>0?zs:-d/2;fr.userData.occ=1;fr.userData.rama=1;g.add(fr);
-    const wd=mesh(ext(shape([[-xl,0],[xr,0],[xr,y(xr,IN)],[0,top+IN],[-xl,y(xl,IN)]]),0.04),m.wood,false);wd.position.z=sd>0?zs:zn-0.04;g.add(wd);
-    if(sd>0&&garage)(garage===2?[-1.62,1.62]:[0]).forEach(x=>{const dr=BX(garage===2?2.5:4.9,2.25,0.06,m.door,false);dr.position.set(x,1.13,zs+0.06);g.add(dr);
+    const wd=mesh(ext(shape([...(sd>0?wneki(-xl,xr):[[-xl,0],[xr,0]]),[xr,y(xr,IN)],[0,top+IN],[-xl,y(xl,IN)]]),0.04),m.wood,false);wd.position.z=sd>0?zs:zn-0.04;g.add(wd);
+    if(sd>0)BR.forEach(x=>{const dr=BX(bw,BH,0.04,m.door,false),zb=zs-GL;dr.position.set(x,BH/2,zb+0.02);g.add(dr);
+      [[-1,0],[1,0],[0,1]].forEach(([q,gora])=>{const l=BX(gora?bw:0.02,gora?0.02:BH,GL+0.035,m.wood,false);l.position.set(x+q*(bw/2-0.01),gora?BH-0.01:BH/2,zb+(GL+0.035)/2);g.add(l)});
       /* brama segmentowa: poziome łączenia paneli */
-      [0.5,0.95,1.4,1.85].forEach(yy=>{const l=BX(garage===2?2.5:4.9,0.025,0.02,m.pv,false);l.position.set(x,yy,zs+0.1);g.add(l)})});
+      [0.5,0.95,1.4,1.85].forEach(yy=>{const l=BX(bw-0.04,0.012,0.01,m.pv,false);l.position.set(x,yy,zb+0.042);g.add(l)})});
     /* listwa LED pod ramą szczytu */
     [[-1,xl],[1,xr]].forEach(([q,x])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(x/Math.cos(a),0.09,0.09),LEDJ);l.position.set(q*x/2,y(x/2,IN-0.04),sd>0?zs+rec*0.6:zn-rec*0.6);l.rotation.z=-q*a;l.visible=false;g.add(l);LEDS.push(l);
       const p0=[0,top+IN],p1=[q*x,y(x,IN)];[poswiata(p0,p1,sd>0?zs+0.13:zn-0.07,[[0,0.62],[-0.3,0.42],[-0.9,0.2],[-1.8,0.06],[-2.6,0]]),poswiata(p0,p1,sd>0?zs+rec+0.02:-d/2-0.02,[[0,0.4],[0.16,0.16],[0.5,0]])].forEach(m=>{g.add(m);LEDS.push(m)})})});
