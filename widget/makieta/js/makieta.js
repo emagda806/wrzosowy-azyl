@@ -911,12 +911,13 @@ const PLANS={
    win:[['v0',0.72,2.54],['v0',5.23,7.05],['u1',6.25,7.35],['u1',8.7,12.7],['v1',4.02,5.15,0,2.15],['v1',5.75,6.45]],
    doors:[['u',4.7,2.2,0.8],['u',3.22,3.64],['u',4.7,3.64],['u',4.7,5.5],['u',3.22,5.13],['u',3.22,7.2],['u',3.22,13.4],['v',14.05,4.62],['v',14.05,2.47]],
    open:[['v',8.05,3.22,4.7],['u',3.22,8.05,12.28],['v',6.5,0,1.35]]},
- b123:{W:8,D:16.5,twin:true,rooms:[['Sypialnia',10.95,4.7,8,0,4.33,'s'],['Garderoba',3.8,3.22,4.7,0,3.2,'s'],['Pokój',12.0,0,3.22,0,4.33,'s'],['Pokój',10.35,4.7,8,4.33,8.22,'s'],
-   ['Hall',6.94,3.22,4.7,3.2,8.22,'h'],['Łazienka',8.36,0,3.22,4.33,6.64,'w'],['',0,0,1.35,6.64,8.22,'w'],['WC',2.48,1.35,3.22,6.64,8.22,'w'],['Salon + jadalnia',25.01,3.22,8,8.22,14.25,'l'],
+ /* budynek 1: wg rzutu zamiennego (dwie łazienki zamiast łazienki i WC), z meblami z rysunku; wsp = połowa ściany między lokalami */
+ b123:{W:8,D:16.5,twin:true,rzut1:1,wsp:0.12,rooms:[['Sypialnia',10.95,4.7,8,0,4.33,'s'],['Garderoba',3.8,3.22,4.7,0,3.2,'s'],['Pokój',12.0,0,3.22,0,4.33,'s'],['Pokój',10.35,4.7,8,4.33,8.22,'s'],
+   ['Hall',6.94,3.22,4.7,3.2,8.22,'h'],['Łazienka',5.97,0,3.22,4.33,6.45,'w'],['Łazienka',4.89,0,3.22,6.45,8.22,'w'],['Salon + jadalnia',25.01,3.22,8,8.22,14.25,'l'],
    ['Kuchnia',12.9,0,3.22,8.22,12.45,'l'],['Spiżarka',4.88,0,3.22,12.45,14.25,'t'],['Wiatrołap',8.04,3.22,8,14.25,16.5,'h'],['Garaż',18.62,0,3.22,14.25,16.5,'t']],
    win:[['v0',0.82,2.63],['v0',5.22,7.02],['u1',6.45,7.55],['u1',8.9,12.9],['v1',4.02,5.15,0,2.15],['v1',5.75,6.45]],
-   doors:[['u',4.7,2.4,0.8],['u',3.22,3.77],['u',4.7,3.77],['u',4.7,5.64],['u',3.22,5.6],['u',3.22,7.27],['u',3.22,13.5],['v',14.25,4.46],['v',14.25,2.37]],
-   open:[['v',8.22,3.22,4.7],['u',3.22,8.22,12.45],['v',6.64,0,1.35]]},
+   doors:[['u',4.7,2.4,0.8],['u',3.22,3.77],['u',4.7,3.77],['u',4.7,5.6],['u',3.22,5.68],['u',3.22,7.55],['u',3.22,13.6],['v',14.25,4.46],['v',14.25,2.37]],
+   open:[['v',8.22,3.22,4.7],['u',3.22,8.22,12.45]]},
  b116:{W:7.5,D:16.4,twin:true,rooms:[['Pokój',12.04,4.32,7.5,0,4.24,'s'],['',0,3.73,4.32,0,3.1,'s'],['Sypialnia',12.5,0,2.92,0,4.24,'s'],['',0,2.92,3.73,0,3.1,'s'],['Pokój',10.14,4.32,7.5,4.24,8.15,'s'],
    ['Hall',6.62,2.92,4.32,3.1,8.15,'h'],['Łazienka',5.38,0,2.92,4.24,6.35,'w'],['WC',4.41,0,2.92,6.35,8.15,'w'],['Salon + jadalnia',22.36,3.27,7.5,8.15,14.15,'l'],
    ['Kuchnia',12.9,0,3.27,8.15,12.38,'l'],['Spiżarka',4.88,0,3.27,12.38,14.15,'t'],['Wiatrołap',6.72,3.27,7.5,14.15,16.4,'h'],['Garaż',18.62,0,3.27,14.15,16.4,'t']],
@@ -1002,7 +1003,7 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
    hs.parent.children.forEach(c=>{if(c.userData.house&&c!==hs&&c.visible){c.visible=false;HIDDEN.push(c)}})}
   const wallM=MS(0xF3F1EC),cutM=MS(0x2A2C29),glassM=new THREE.MeshLambertMaterial({color:0xBFD3DA,transparent:true,opacity:0.28});
   const box=(u0,u1,v0,v1,y0,y1,m,cast=true)=>{const a=Math.min(X(u0),X(u1)),b=Math.max(X(u0),X(u1)),o2=BX(b-a,y1-y0,(v1-v0)*sz,m,cast);o2.position.set((a+b)/2,(y0+y1)/2,(Z(v0)+Z(v1))/2);if(m===wallM)o2.userData.sciana=1;g.add(o2);return o2};
-  const T=0.32,tu=T/sx,tv=T/sz,ti=0.12;
+  const T=0.32,tu=T/sx,tv=T/sz,ti=0.12,tw=PL.wsp||tu;/* tw: ściana między lokalami */
   /* garaż wg rzutu (układ jak wnętrze: u, v): GU zewnętrzne lico ściany bocznej, VB płaszczyzna bramy, VL lico ściany z bramą, VE koniec ramy; w bliźniaku pomieszczenie wchodzi w bryłę domu */
   const zv=z=>(z-B.zn)/sz,zE=B.d/2+B.gp,zL=zE-(B.twin?0.45:0.55),GU=B.gw/(B.twin?2:1)/sx,VE=zv(zE),VL=zv(zL),VB=zv(zL-0.4),GH=Math.min(e,B.ge),BU=(B.twin?1.62:B.gw/2)/sx,BP=(B.twin?2.5:4.9)/2/sx,DT=3.9;
   /* ściany zewnętrzne z otworami okiennymi */
@@ -1010,13 +1011,13 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
   Object.entries(sides).forEach(([s,[A,Bn]])=>{const ws=PL.win.filter(x=>x[0]===s).sort((p,q)=>p[1]-q[1]);let cur=A;
     if(s==='v1'){if(B.twin)cur=GU-tu;else{ws.unshift([s,DT-0.45,DT+0.45,0,2.05]);ws[0].drzwi=1}}
     const piece=(a,b,y0,y1,m=wallM)=>{if(b-a<0.01||y1-y0<0.01)return;
-      if(s==='v0')box(a,b,0,tv,y0,y1,m);else if(s==='v1')box(a,b,PL.D-tv,PL.D,y0,y1,m);else if(s==='u0')box(0,tu,a,b,y0,y1,m);else box(PL.W-tu,PL.W,a,b,y0,y1,m)};
+      if(s==='v0')box(a,b,0,tv,y0,y1,m);else if(s==='v1')box(a,b,PL.D-tv,PL.D,y0,y1,m);else if(s==='u0')box(0,tw,a,b,y0,y1,m);else box(PL.W-tu,PL.W,a,b,y0,y1,m)};
     ws.forEach(q=>{const[,a,b,sill=0.05,head=2.25]=q;piece(cur,a,0,e);piece(a,b,0,sill);piece(a,b,head,e);if(!q.drzwi)piece(a,b,sill,head,glassM);cur=b});piece(cur,Bn,0,e)});
   /* ściany garażu przed domem: wspólna (bok), zewnętrzna z oknem i ta z bramą */
   if(B.twin&&e-GH>0.01)box(0,GU-tu,PL.D-tv,PL.D,GH,e,wallM);
-  box(0,tu,PL.D,VE,0,GH,wallM);
+  box(0,tw,PL.D,VE,0,GH,wallM);if(PL.wsp)[[0,PL.D,e],[PL.D,VE,GH]].forEach(([p,q,y])=>{box(-0.3,0,p,q,0,y+0.15,hideM).receiveShadow=false});/* niewidoczna osłona: przy cienkiej ścianie słońce przeciekało pod stropem */
   {const[a,b]=B.gwin,p=zv(zE-b),q=zv(zE-a);[[PL.D-tv,p,0,GH],[q,VE,0,GH],[p,q,0,1.7],[p,q,2.25,GH]].forEach(k=>box(GU-tu,GU,...k,wallM));box(GU-tu,GU,p,q,1.7,2.25,glassM)}
-  box(tu,BU-BP,VB,VL,0,GH,wallM);box(BU+BP,GU-tu,VB,VL,0,GH,wallM);box(BU-BP,BU+BP,VB,VL,2.25,GH,wallM);
+  box(tw,BU-BP,VB,VL,0,GH,wallM);box(BU+BP,GU-tu,VB,VL,0,GH,wallM);box(BU-BP,BU+BP,VB,VL,2.25,GH,wallM);
   /* ściany działowe (z przejściem 0,9 m) i podłogi */
   /* klatka schodowa (poddasze): otwarta na hol, od kuchni pełna ściana */
   /* PL.open: fragmenty bez ściany (pokój w kształcie litery L zapisany jako dwa prostokąty, drugi bez nazwy) */
@@ -1150,7 +1151,42 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
     else if(n==='Komunikacja'){bx(0.35,0.8,1.2,pick(WD),xa+0.18,0.4,cz);plant(xa+0.25,za+0.3,0.7)}
     else if(k==='t'&&n!=='Garaż'){bx(0.5,1.9,d*0.8,0xD9D6CE,xa+0.25,0.95,cz);if(n.startsWith('Pom')){bx(0.6,0.85,0.6,WHITE,xb-0.3,0.42,zb-0.3);bx(0.55,1.8,0.55,WHITE,xb-0.3,0.9,za+0.3)}}
   };
-  PL.rooms.forEach(ROOM=>{const i0=g.children.length;urzadz(ROOM);zwolnij(g.children.slice(i0),ROOM)});
+  /* meble budynku 1 dokładnie z rzutu; wymiary w metrach: u od osi ściany między lokalami, v od lica ściany ogrodowej */
+  const m1=(u0,u1,v0,v1,y0,y1,c)=>bx(u1-u0,y1-y0,v1-v0,c,(X(u0)+X(u1))/2,(y0+y1)/2,Z((v0+v1)/2)),okr=(u,v,r,y0,y1,c,k=1)=>{const o=cyl(r,y1-y0,c,X(u),(y0+y1)/2,Z(v));o.scale.z=k;return o},
+    szafa1=(...q)=>m1(...q,0.05,2.2,pick([WHITE,0xD9D6CE,0xD8C4A6])),
+    lozko1=(u0,u1,v0,v1)=>{m1(u0,u1,v0,v1,0.05,0.3,pick(WD));m1(u0+0.03,u1-0.03,v0+0.05,v1-0.03,0.3,0.48,pick(LIN));m1(u0+0.15,u1-0.15,v0+0.08,v0+0.45,0.48,0.58,WHITE);m1(u0+0.02,u1-0.02,v1-0.8,v1-0.02,0.48,0.51,pick(ACC))},
+    biurko1=(u0,u1,v0,v1)=>{const c=pick(WD);m1(u0,u1,v0,v1,0.71,0.75,c);[[u0,v0],[u1-0.05,v0],[u0,v1-0.05],[u1-0.05,v1-0.05]].forEach(([u,v])=>m1(u,u+0.05,v,v+0.05,0.05,0.71,DARK))},
+    wc1=(u,v)=>{okr(u,v+0.24,0.18,0.08,0.42,WHITE,1.35);okr(u,v+0.24,0.185,0.42,0.45,0xDFDED8,1.35)},
+    umyw1=(u0,u1,v)=>{m1(u0,u1,v,v+0.43,0.45,0.8,pick(WD));m1(u0,u1,v,v+0.43,0.8,0.87,WHITE);okr((u0+u1)/2,v+0.24,0.15,0.87,0.88,0xCFD6D8);m1(u0,u1,v,v+0.02,1.0,1.28,0xD7E2E6)},
+    RZUT1={
+     'Sypialnia@0':()=>{const c=pick(WD);m1(5.64,7.66,1.2,2.97,0.05,0.3,c);m1(5.66,7.6,1.23,2.94,0.3,0.5,pick(LIN));m1(7.6,7.67,1.15,3.02,0.05,1.05,c);[1.32,2.13].forEach(v=>m1(7.1,7.55,v,v+0.7,0.5,0.62,WHITE));m1(5.66,6.3,1.22,2.95,0.5,0.53,pick(ACC));m1(7.27,7.67,0.6,1.13,0.05,0.5,c);m1(7.27,7.67,3.04,3.44,0.05,0.5,c)},
+     'Garderoba@0':()=>szafa1(3.29,3.78,0.38,3.12),
+     'Pokój@0':()=>{lozko1(2.26,3.14,0.38,2.34);biurko1(0.14,0.92,0.38,1.94);okr(1.17,1.25,0.22,0.43,0.49,pick(ACC));m1(1.33,1.38,1.05,1.45,0.49,0.9,DARK);okr(1.17,1.25,0.03,0.05,0.43,DARK);szafa1(0.14,0.72,2.4,4.26)},
+     'Pokój@4.33':()=>{lozko1(6.75,7.64,4.44,6.4);szafa1(4.78,6.6,4.42,5.02);biurko1(4.8,6.5,7.33,8.13);okr(5.7,7.05,0.22,0.43,0.49,pick(ACC));m1(5.5,5.9,6.83,6.88,0.49,0.9,DARK);okr(5.7,7.05,0.03,0.05,0.43,DARK)},
+     /* łazienka z wanną: miska przy drzwiach, umywalka, wanna wzdłuż ściany między lokalami */
+     'Łazienka@4.33':()=>{m1(2.27,2.78,4.4,4.53,0.05,1.1,0xCFCDC6);wc1(2.52,4.53);umyw1(1.33,1.88,4.4);
+       m1(0.2,1.03,4.47,6.29,0.05,0.5,WHITE);okr(0.615,5.38,0.33,0.5,0.51,0xCFE0E4,2.4);okr(0.24,5.38,0.02,0.5,0.62,0x9FA3A0)},
+     /* łazienka z prysznicem: umywalka, miska na stelażu, prysznic za szybą */
+     'Łazienka@6.45':()=>{umyw1(2.27,2.81,6.51);m1(1.05,2.11,6.51,6.68,0.05,1.15,0xE9E8E3);wc1(1.52,6.68);
+       m1(0.13,1.01,6.51,8.13,0.07,0.09,0xCFCDC6);m1(0.2,0.94,6.58,6.64,0.09,0.1,0x7E8386);const sz1=m1(1.01,1.03,6.51,7.5,0.08,2.0,0xBFD3DA);sz1.material=glassM;m1(0.13,0.16,6.9,6.93,0.7,1.25,0x9FA3A0)},
+     /* salon: telewizor na ścianie pokoju, narożnik z szezlongiem przy oknie, za nim stół na sześć osób */
+     'Salon + jadalnia@8.22':()=>{const sc=pick(SOFA),wd=pick(WD),wt=pick(WD),d=pick(ACC);m1(4.95,7.05,8.36,8.72,0.05,0.42,pick([WHITE,wd]));m1(5.2,6.75,8.36,8.41,0.75,1.28,DARK);
+       m1(4.75,7.2,9.05,11.0,0.07,0.085,pick(RUG));m1(5.28,6.09,9.42,10.22,0.07,0.38,wd);
+       m1(4.67,7.55,10.45,11.35,0.07,0.42,sc);m1(4.67,7.55,11.12,11.35,0.42,0.8,sc);m1(6.6,7.55,9.8,10.45,0.07,0.42,sc);m1(7.36,7.55,9.95,11.12,0.42,0.68,sc);m1(4.67,4.85,10.55,11.12,0.42,0.62,sc);
+       [[4.95,0],[6.1,1],[6.9,0]].forEach(([u,k])=>m1(u,u+0.42,10.98,11.13,0.42,0.76,k?WHITE:d));
+       m1(4.76,6.85,12.33,13.33,0.71,0.76,wt);[[4.82,12.39],[6.73,12.39],[4.82,13.21],[6.73,13.21]].forEach(([u,v])=>m1(u,u+0.06,v,v+0.06,0.05,0.71,DARK));
+       [4.96,5.59,6.22].forEach(u=>{m1(u,u+0.44,11.98,12.4,0.05,0.47,DARK);m1(u,u+0.44,11.92,11.98,0.05,0.88,DARK);m1(u,u+0.44,13.26,13.66,0.05,0.47,DARK);m1(u,u+0.44,13.66,13.72,0.05,0.88,DARK)});plant(X(7.3),Z(13.8),0.9)},
+     /* kuchnia: wyspa z trzema hokerami, blat w L, płyta przy ścianie między lokalami, zlew przy spiżarce, lodówka na końcu */
+     'Kuchnia@8.22':()=>{const fr=pick([WHITE,0xD9D6CE,0x6F7A6B,0x4F5B66]),top=pick([0xE9E8E3,0x2A2C29]);m1(2.2,2.94,8.38,10.3,0.05,0.88,fr);m1(2.17,2.97,8.35,10.33,0.88,0.92,top);
+       const hk=pick(WD);[8.72,9.35,9.98].forEach(v=>{/* hoker: cztery nogi, podnóżek, siedzisko, oparcie od strony salonu */
+         [[3.0,-0.17],[3.3,-0.17],[3.0,0.13],[3.3,0.13]].forEach(([u,q])=>m1(u,u+0.04,v+q,v+q+0.04,0.05,u>3.1?0.98:0.62,DARK));
+         m1(3.0,3.04,v-0.13,v+0.13,0.26,0.29,DARK);m1(3.3,3.34,v-0.13,v+0.13,0.26,0.29,DARK);
+         m1(2.98,3.36,v-0.19,v+0.19,0.62,0.69,hk);m1(3.32,3.36,v-0.19,v+0.19,0.8,1.0,hk)});
+       m1(0.14,0.7,8.36,12.38,0.05,0.88,fr);m1(0.14,0.72,8.35,12.39,0.88,0.92,top);m1(0.14,0.48,8.36,10.3,1.45,2.15,fr);m1(0.2,0.66,10.6,11.17,0.92,0.93,DARK);
+       m1(0.7,2.7,11.84,12.39,0.05,0.88,fr);m1(0.7,2.7,11.82,12.39,0.88,0.92,top);m1(0.95,1.5,11.92,12.3,0.92,0.93,0x9FA3A0);m1(2.71,3.29,11.82,12.39,0.05,2.05,0xCFD2D2)},
+     'Spiżarka@12.45':()=>{okr(2.88,12.83,0.25,0.05,1.7,WHITE);m1(0.14,2.6,12.53,13.13,0.05,2.0,0xD9D6CE)},
+     'Wiatrołap@14.25':()=>{szafa1(4.98,7.65,14.33,14.89);szafa1(3.31,3.9,14.7,16.15);okr(7.28,15.75,0.24,0.05,0.45,pick(ACC))}};
+  PL.rooms.forEach(ROOM=>{const i0=g.children.length,wg=PL.rzut1&&RZUT1[ROOM[0]+'@'+ROOM[4]];if(wg){wg();return}urzadz(ROOM);zwolnij(g.children.slice(i0),ROOM)});
   /* garaż: brama (ucięta jak ściany), regał przy ścianie domu; po jednym aucie tylko w 2A i w domu 5, bo tam podjazd jest pusty */
   {const bw2=2*BP*sx,zb=Z(VB),br=BX(bw2,CUT,0.05,MS(C.door));br.position.set(X(BU),CUT/2,zb+0.03);const kr=BX(bw2,0.03,0.052,cutM,false);kr.position.set(X(BU),CUT+0.015,zb+0.03);
    const cb=BX(bw2,2.25-CUT,0.05,hideM);cb.receiveShadow=false;cb.position.set(X(BU),(2.25+CUT)/2,zb+0.03);g.add(br,kr,cb);g.userData.brama=br;
