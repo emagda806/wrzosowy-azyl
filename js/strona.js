@@ -26,9 +26,9 @@ const BUD={
 4:{twin:true,w:15,d:18.0,e:4.6,r:2.17,gw:6.94,gp:4.13,rn:0.78,rs:0.82,ge:3.66,tn:2.0,ts:[5.45,13.35,2.5],por:[5.45,13.35],gwin:[1.55,3.15],okna:2},
 5:{twin:false,w:11,d:16.2,e:4.08,r:3.17,gw:6.7,gp:6.3,rn:0.5,rs:0.5,ge:4.08,tn:2.5,ts:[1.65,10.05,3.0],por:[1.65,10.05],gwin:[3.55,5.15],pompa:13.45},
 6:{twin:true,w:15,d:18.0,e:4.6,r:2.17,gw:6.94,gp:4.13,rn:0.78,rs:0.82,ge:3.66,tn:2.0,ts:[5.45,13.35,2.5],por:[5.45,13.35],gwin:[1.55,3.15],okna:2},
-7:{twin:false,w:11,d:16.2,e:4.08,r:3.17,gw:6.7,gp:6.3,rn:0.5,rs:0.5,ge:4.08,tn:2.0,ts:[1.65,10.05,3.0],por:[1.65,10.05],gwin:[3.55,5.15],pompa:6}};
+7:{twin:false,w:11,d:16.2,e:4.08,r:3.17,gw:6.7,gp:6.3,rn:0.5,rs:0.5,ge:4.08,tn:2.0,ts:[1.65,10.05,3.0],por:[1.65,10.05],gwin:[3.55,5.15],pompa:13.45,sciana:0xa3a5a6}};
 /* rn/rs: cofnięcie ściany szczytowej za ramę (N/S), ge: okap garażu, tn: głębokość tarasu płn., ts: taras boczny [v0,v1,głębokość],
-   por: portal okienny [v0,v1], gwin: okno garażu [od, do] od czoła garażu; pompa: odległość pompy ciepła od środka domu w stronę ulicy (5: przy narożniku garażu, projekt dz. 207/11); v liczone od lica ściany północnej */
+   por: portal okienny [v0,v1], gwin: okno garażu [od, do] od czoła garażu; pompa: odległość pompy ciepła od środka domu w stronę ulicy (przy narożniku garażu, projekty dz. 207/11 i 207/13); sciana: kolor ścian bocznych, gdy inny niż biały (7: RAL 9006); v liczone od lica ściany północnej */
 Object.values(BUD).forEach(B=>{B.zn=-B.d/2+B.rn;B.zs=B.d/2-B.rs;B.len=B.zs-B.zn;B.gl=B.gp+B.rs;B.gz=B.d/2+B.gp-B.gl/2});
 /* Działki ULDK (NW, SW, SE, NE) */
 const P=[
@@ -42,7 +42,7 @@ const P=[
 const fmtPLN=v=>v.toLocaleString('pl-PL').replace(/\s/g,'\u00A0')+'\u00A0zł',SITE='https://rspinwestycje.pl/inwestycje/wrzosowy-azyl/',slug=id=>(id.startsWith('Dom')?'':'lokal-')+id.toLowerCase().replace(' ','-'); /* format linków jak na stronie: ?dom=lokal-1a */
 const LAT=51.2372,LON=22.4419,LAT0=51.23720,LON0=22.44192,NORTH_SETBACK=8.5,
   /* odległość ściany północnej od tylnej granicy działki, per budynek, wg planu osiedla na stronie (SVG, podziałka 20 m); budynek 1: 8,12 m wg projektu zagospodarowania dz. 207/7 */
-  SETB={1:8.12,2:9.7,3:8.9,4:8.75,5:6.36,6:8.2,7:6.7},EAST_GAP={5:6.4,7:6.9};
+  SETB={1:8.12,2:9.7,3:8.9,4:8.75,5:6.36,6:8.2,7:5.64},EAST_GAP={5:6.4,7:6.46};
 const toXN=([lo,la])=>[(lo-LON0)*69760,(la-LAT0)*111250];
 let sel='1A',fs='all',ft='all',cmode='trawnik';
 const f1=x=>x.toLocaleString('pl-PL',{maximumFractionDigits:1});

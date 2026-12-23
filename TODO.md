@@ -4,10 +4,10 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 
 ## Do potwierdzenia
 **Budynki**
-- [ ] Projekty zagospodarowania działek 207/8–207/10, 207/12 i 207/13: ustawienie budynków 2–4, 6 i 7 jest z ogólnego planu osiedla (budynki 1 i 5 już wg swoich projektów)
+- [ ] Projekty zagospodarowania działek 207/8–207/10 i 207/12: ustawienie budynków 2–4 i 6 jest z ogólnego planu osiedla (budynki 1, 5 i 7 już wg swoich projektów)
 - [ ] Dom 5: na projekcie zagospodarowania dom ma 10 m szerokości, na rzucie parteru i dachu 11 m. W makiecie jest 11 m, odległość od wschodniej granicy z projektu, a ogród od zachodu wychodzi o ok. 1 m węższy
-- [ ] Dom 5: projekt pokazuje dwa miejsca postojowe na lewo od podjazdu. Czy je dodać
-- [ ] Dom 7: różni się od 5 (inwestor), czeka na swój projekt. Na razie pokazany jak 5, z pompą w połowie ściany
+- [ ] Domy 5 i 7: biały komin wentylacyjny przy garażu jest na przekroju i rzucie dachu, a na elewacji go nie ma. W makiecie pominięty; czy ma być widoczny
+- [ ] Domy 5 i 7: projekty pokazują po dwa miejsca postojowe na lewo od podjazdu. Czy je dodać
 - [ ] Wysokość budynków 3–7 (odczytana z wizualizacji). Potrzebne zdjęcie od frontu, przekrój albo elewacja
 - [ ] Budynki 4 i 6: cena. Wnętrze jest już jak w 3 (parter 111,53 m² i poddasze), a w makiecie i na rspinwestycje.pl zostaje 1 129 000 zł, w 3 jest 1 299 000 zł. Na rspinwestycje.pl do poprawienia też metraż i łazienki (jest 116,57 m² i 2)
 - [ ] Poddasze 3, 4 i 6: rzut z 12.2026 ma w tabeli 34,45 m² powierzchni użytkowej, a strona inwestora podaje 33,15 m² (nieużytkowe)
@@ -39,7 +39,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Nad wejściami nie ma daszków, we wszystkich domach.
 - Tarasy z tej samej kostki co podjazdy.
 - Oświetlenie LED: pod skosami dachu i w górnej belce ramy przy tarasie, świeci w dół o zmroku.
-- Pompa ciepła przy domu 5: przy przednim narożniku garażu, jak w projekcie (decyzja inwestora).
+- Pompy ciepła przy domach 5 i 7: przy przednim narożniku garażu, jak w projektach (przy 5 decyzja inwestora).
 - Pompy ciepła w bliźniakach: przy bocznej ścianie, między ramą tarasu a przednim narożnikiem (decyzja inwestora, w projekcie dz. 207/7 są przy samym narożniku); wygląd ze zdjęcia: okrągła kratka, czarne podstawy, żwir z obrzeżem.
 
 **Ogrodzenie i wjazdy**
@@ -57,6 +57,7 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Budynek 1 (1A, 1B): wnętrze wg rzutu zamiennego od inwestora. Zamiast łazienki i WC są dwie łazienki: 5,97 m² z wanną i 4,89 m² z prysznicem. Ściany, drzwi i meble z rysunku.
 - Słońce we wnętrzach nie przechodzi już za ściany: cienie są liczone dokładniej dla oglądanego domu.
 - Domy 5 i 7 wg projektu dz. 207/11 (12.2024): okap 4,01 m, kalenica 7,18 m, garaż 5,94 m, białe portale, rury spustowe, wyłaz na dachu garażu, okno tarasowe na trzy części, wnętrze z meblami z rysunku. Dom 5 ustawiony wg projektu zagospodarowania.
+- Dom 7 wg projektu dz. 207/13 (10–12.2024): bryła i wnętrze jak w 5, ale ściany boczne szare RAL 9006 (w 5 białe), portale białe. Ustawiony wg projektu zagospodarowania.
 - Duże okna 4 m i 3 m są dzielone na trzy części, 1,8 m na dwie (projekty budynków 3 i 5).
 - Wnętrza: garaż jest częścią rzutu we wszystkich domach (wg rzutów ze strony inwestora). W bliźniakach wchodzi w bryłę domu, w 5 i 7 ma 36,42 m² i drzwi z pom. technicznego. Dach garażu znika razem z dachem domu. Po jednym aucie stoi tylko w garażach 2A i domu 5.
 - Bramy garażowe cofnięte o 0,4 m w głąb elewacji, boki i góra wnęk w drewnie (inwestor, zdjęcie). Głębokość potwierdzona.

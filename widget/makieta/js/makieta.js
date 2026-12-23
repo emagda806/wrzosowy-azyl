@@ -169,7 +169,7 @@ P.forEach(([nr,b,ids,ll],pi)=>{
   const q=ll.map(toXN),[NW,SWp,SEp,NE]=q;if(!pi)SW0=SWp;if(pi===6)SE1=SEp;
   const B=BUD[b],ang=Math.atan2(SEp[1]-SWp[1],SEp[0]-SWp[0]),ex=[Math.cos(ang),Math.sin(ang)];
   const cx=(NW[0]+SWp[0]+SEp[0]+NE[0])/4,nN=(NW[1]+NE[1])/2,c=[cx,nN-(SETB[b]??NORTH_SETBACK)-B.d/2];
-  /* domy wolnostojące stoją bliżej wschodniej granicy; dom 5 wg projektu zagospodarowania dz. 207/11: 6,46 m od granicy od pola, 6,97–6,45 m od sąsiada od wschodu */
+  /* domy wolnostojące stoją bliżej wschodniej granicy; dom 5 wg projektu zagospodarowania dz. 207/11: 6,46 m od granicy od pola, 6,97–6,45 m od sąsiada od wschodu; dom 7 wg dz. 207/13: 5,73 m od pola, 6,84 m od wschodu */
   if(!B.twin){const W=(Math.hypot(SEp[0]-SWp[0],SEp[1]-SWp[1])+Math.hypot(NE[0]-NW[0],NE[1]-NW[1]))/2,s=W/2-EAST_GAP[b]-B.w/2-(B.por?0.5:0);c[0]+=ex[0]*s;c[1]+=ex[1]*s}
   const grp=new THREE.Group();grp.position.set(c[0],0.3,-c[1]);grp.rotation.y=ang;scene.add(grp);PLOTS.push({q,grp,B,ids,ang,c,cx,nN});
   const gz=B.gz,kk=B.r/(B.twin?B.w/4:B.w/2);
@@ -184,7 +184,7 @@ P.forEach(([nr,b,ids,ll],pi)=>{
     const gm=mats(C.gr);shared.push([ids,gm]);
     const gg=gable({w:B.gw,d:B.gl,e:B.ge,r:kk*B.gw/2,m:gm,garage:2,rn:0,rs:0.45});garWin(gg,B,[-1,1],gm.glass);gg.position.z=gz;grp.add(gg);reg(gg,ids);
   }else{
-    const id=ids[0];units[id]={pm:osniez(M(0xffffff,{transparent:false}),0.93),m:mats(C.wallW),nr,b};
+    const id=ids[0];units[id]={pm:osniez(M(0xffffff,{transparent:false}),0.93),m:mats(B.sciana||C.wallW),nr,b};
     units[id].poly=q;const pl=flat(q,0.3,units[id].pm);pl.userData.ids=[id];picks.push(pl);scene.add(pl);
     const h=gable({w:B.w,d:B.d,e:B.e,r:B.r,m:units[id].m,pv:1,rn:B.rn,rs:B.rs});grp.add(h);reg(h,[id]);units[id].house=h;units[id].sd=0;
     const gx=-B.w/2+B.gw/2-0.012/* zakrywa krawędź ramy domu */,gg=gable({w:B.gw,d:B.gl,e:B.ge,r:kk*B.gw/2,m:units[id].m,garage:1,rn:0,rs:0.55});garWin(gg,B,[1],units[id].m.glass);gg.position.set(gx,0,gz);grp.add(gg);reg(gg,[id]);
@@ -950,7 +950,7 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),h=o.h
     if(door&&s==='v1'){const sz1=add(oszklij(BX(0.16,1.6,0.02,o.m.glass,false),0.16,1.6,0));sz1.position.set(pn.position.x,1.15,pn.position.z+0.04)}});
   /* nad wejściami nie ma daszków (potwierdzone przez inwestora) */
   /* portal wokół okien bocznych: wystaje 0,5 m, w środku okładzina z drewna */
-  if(B.por){const[p0,p1]=B.por,L=(p1-p0)*sz,z0=Z(p0),z1=Z(p1),pm=o.m.white;/* portale z białego tynku, także w 5 i 7 (projekt dz. 207/11) */(B.twin?[o.sd]:[-1,1]).forEach(q=>{const x=q*(w/2+0.25);
+  if(B.por){const[p0,p1]=B.por,L=(p1-p0)*sz,z0=Z(p0),z1=Z(p1),pm=o.m.white;/* portale z białego tynku, także w 5 i 7 (projekty dz. 207/11 i 207/13) */(B.twin?[o.sd]:[-1,1]).forEach(q=>{const x=q*(w/2+0.25);
     [z0+0.25,z1-0.25].forEach(z=>{const c=add(BX(0.5,3.1,0.5,pm));c.position.set(x,1.55,z);c.userData.occ=1});const c=add(BX(0.5,0.45,L,pm));c.position.set(x,2.88,(z0+z1)/2);c.userData.occ=1;
     const wd=add(mesh(new THREE.BoxGeometry(0.03,2.65,L-1),o.m.wood,false));wd.position.set(q*(w/2+0.015),1.33,(z0+z1)/2);
     /* LED w górnej belce portalu: listwa, światło w dół po ścianie i na taras */
@@ -958,11 +958,11 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),h=o.h
     const sw=poswiata([-H,2.65],[H,2.65],0,[[0,0.62],[-0.3,0.42],[-0.9,0.2],[-1.8,0.07],[-2.5,0]]);sw.rotation.y=Math.PI/2;sw.position.set(q*(w/2+0.12),0,zc);
     const pod=poswiata([-H,0],[H,0],0,[[0,0.26],[0.8,0.16],[2,0]]);pod.geometry.rotateX(-Math.PI/2);pod.rotation.y=-q*Math.PI/2;pod.position.set(q*(w/2+0.1),0.185,zc);
     [led,sw,pod].forEach(m=>{m.visible=false;h.add(m);LEDS.push(m)})})}});
-/* domy 5 i 7 (rzut dachu dz. 207/11): kwadratowe rury spustowe 8 cm w narożnikach i wyłaz na dachu garażu */
+/* domy 5 i 7 (rzuty dachu dz. 207/11 i 207/13): kwadratowe rury spustowe 8 cm w narożnikach i wyłaz na dachu garażu */
 Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],h=o.house;if(B.twin||!h)return;const w=B.w/2,xg=B.gw-w,zE=B.d/2+B.gp,K=[],kl=(x0,x1,z0,z1,y1)=>K.push(...plytka(x0,x1,z0,z1,0,y1));
   [[-1,w,-B.d/2+0.4],[-1,w,B.d/2-1.4],[-1,w,zE-0.4],[1,w,-B.d/2+0.4],[1,w,B.d/2-0.9],[1,xg+0.01,zE-0.4]].forEach(([q,x,z])=>kl(q<0?-x-0.08:x,q<0?-x:x+0.08,z-0.04,z+0.04,B.e));
   const m=mesh(czworokaty(K),o.m.rynna,false);m.userData.ids=[id];m.userData.grp=h.parent;m.userData.rury=6;h.add(m);
-  const kk=B.r/w,a=Math.atan(kk),x=1.45,wl=mesh(czworokaty(plytka(-0.5,0.5,-0.45,0.45,0,0.2)),o.m.rynna,false);wl.position.set(-w+B.gw/2+x,B.ge+kk*(B.gw/2-x)+0.1,B.d/2+0.75);wl.rotation.z=-a;wl.userData.wylaz=1;h.add(wl)});
+  const kk=B.r/w,a=Math.atan(kk),x=1.45,wl=mesh(czworokaty(plytka(-0.5,0.5,-0.45,0.45,0,0.2)),o.m.rynna,false);wl.position.set(-w+B.gw/2+x,B.ge+kk*(B.gw/2-x)+0.1,B.d/2+0.75);wl.rotation.z=-a;wl.userData.wylaz=1;h.add(wl);});
 /* taras boczny (z meblami) przesunięty na wprost największego okna salonu, jak na rzucie zagospodarowania */
 Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),t2=o.terr&&o.terr[1]&&o.terr[1][1];if(!PL||!t2)return;
   /* wymiary z rzutów: bliźniaki – taras 7,9 m kończy się na linii wiatrołapu; dom 175 – 3 × 8,4 m (25 m²) */
@@ -1218,7 +1218,7 @@ function buildInterior(id){clearInterior();const o=units[id],B=BUD[o.b],PL=planO
        m1(0.7,2.72,11.77,12.32,0.05,0.88,fr);m1(0.7,2.72,11.75,12.32,0.88,0.92,top);m1(1.02,1.57,11.85,12.23,0.92,0.93,0x9FA3A0);m1(2.73,3.31,11.74,12.32,0.05,2.05,0xCFD2D2)},
      'Spiżarka@12.38':()=>{okr(2.92,12.74,0.25,0.05,1.7,WHITE);m1(0.14,2.62,12.44,13.03,0.05,2.0,0xD9D6CE)},
      'Wiatrołap@14.15':()=>{szafa1(4.99,7.12,14.23,14.83);szafa1(3.38,3.92,14.23,16.03);okr(6.79,15.66,0.24,0.05,0.45,pick(ACC))}},
-     /* domy 5 i 7: rzut parteru dz. 207/11 */
+     /* domy 5 i 7: rzuty parteru dz. 207/11 i 207/13 (takie same) */
      5:{
      'Sypialnia@0':()=>{const c=pick(WD);m1(0.42,2.35,1.16,2.97,0.05,0.3,c);m1(0.44,2.33,1.19,2.94,0.3,0.5,pick(LIN));m1(0.36,0.42,1.1,3.03,0.05,1.05,c);[1.28,2.11].forEach(v=>m1(0.48,0.92,v,v+0.7,0.5,0.62,WHITE));m1(1.65,2.34,1.18,2.95,0.5,0.53,pick(ACC));
        m1(0.36,0.75,0.72,1.07,0.05,0.5,c);m1(0.36,0.75,3.06,3.42,0.05,0.5,c);szafa1(0.38,5.6,3.78,4.37)},
