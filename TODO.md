@@ -55,9 +55,9 @@ Stan na 22.12.2026. Makieta: https://emagda806.github.io/wrzosowy-azyl/
 - Świetliki tunelowe w bliźniakach (inwestor, rzut): 2 na lokal, nad kuchnią, 2,54 m od wspólnej ściany, 8,86 i 11,1 m od ściany ogrodowej. Panele: 20 na lokal, po 10 na połaci, na wszystkich domach w jednym rzędzie przy kalenicy (potwierdzone), rozsunięte wokół świetlików. Moduł 1,13 × 2 m (inwestor). Na 3, 4 i 6 rząd leży nad oknami dachowymi.
 - Budynek 1 (1A, 1B): wnętrze wg rzutu zamiennego od inwestora. Zamiast łazienki i WC są dwie łazienki: 5,97 m² z wanną i 4,89 m² z prysznicem. Ściany, drzwi i meble z rysunku.
 - Słońce we wnętrzach nie przechodzi już za ściany: cienie są liczone dokładniej dla oglądanego domu.
-- Domy 5 i 7 wg projektu dz. 207/11 (12.2024): okap 4,01 m, kalenica 7,18 m, garaż 5,94 m, białe portale, rury spustowe, wyłaz na dachu garażu, okno tarasowe na trzy części, wnętrze z meblami z rysunku. Dom 5 ustawiony wg projektu zagospodarowania.
+- Domy 5 i 7 wg projektu dz. 207/11 (12.2024): okap 4,01 m, kalenica 7,18 m, garaż 5,94 m, białe ściany i szare obudowy okien tarasowych (inwestor, wizualizacja), rury spustowe, wyłaz na dachu garażu, okno tarasowe na trzy części, wnętrze z meblami z rysunku. Dom 5 ustawiony wg projektu zagospodarowania.
 - Dom 5 ma 11 m szerokości (potwierdzone): tak jest na rzucie i w wersji projektu zagospodarowania złożonej w starostwie. 10 m było we wcześniejszej wersji elektronicznej, nieaktualne.
-- Dom 7 wg projektu dz. 207/13 (10–12.2024): bryła i wnętrze jak w 5, ale ściany boczne szare RAL 9006 (w 5 białe), portale białe. Ustawiony wg projektu zagospodarowania.
+- Dom 7 wg projektu dz. 207/13 (10–12.2024): bryła, wnętrze i kolory jak w 5: ściany białe, obudowy okien tarasowych szare (inwestor, wizualizacja; w projekcie ściany były szare RAL 9006). Ustawiony wg projektu zagospodarowania.
 - Cienie na zewnątrz zaczynają się przy samej krawędzi ramy (wcześniej ok. 28 cm od niej, stąd jasny pasek pod dachem i nad bramą). Na telefonie są bardziej miękkie.
 - Kominów nie ma (decyzja inwestora), choć w projektach domów 5 i 7 komin wentylacyjny przy garażu jest na przekroju i rzucie dachu. Nie dodawać.
 - Duże okna 4 m i 3 m są dzielone na trzy części, 1,8 m na dwie (projekty budynków 3 i 5).

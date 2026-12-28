@@ -101,7 +101,7 @@ function czworokaty(L){const p=[],u=[],i=[];L.forEach(([P,U])=>{const n=p.length
 /* płytka bez spodu: x0..x1, z0..z1, wysokość y0..y1; U = uv wierzchu */
 const plytka=(x0,x1,z0,z1,y0,y1,U)=>[[[[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]],U],[[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]],[[[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]]],[[[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]]],[[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]]]];
 const PV={w:1.13,h:2},TUN={u:2.54,v:[8.86,11.1]};/* świetliki tunelowe: u od wspólnej ściany, v od ściany ogrodowej (rzut bliźniaka) */
-const mats=wall=>({wall:M(wall),roof:osniez(M(C.roof,{map:ROOFTEX}),0.94),white:M(C.white),wood:M(0xffffff,{map:WOODTEX}),glass:szklo(),pv:M(C.pv),panel:M(0xffffff,{map:PVTEX}),rynna:M(0x26292c),kopula:M(0xDCE8EE),door:M(C.door),terr:M(0xffffff,{map:KOSTKA})});
+const mats=wall=>({wall:M(wall),roof:osniez(M(C.roof,{map:ROOFTEX}),0.94),white:M(C.white),portal:M(C.gr),wood:M(0xffffff,{map:WOODTEX}),glass:szklo(),pv:M(C.pv),panel:M(0xffffff,{map:PVTEX}),rynna:M(0x26292c),kopula:M(0xDCE8EE),door:M(C.door),terr:M(0xffffff,{map:KOSTKA})});
 
 /* ukryte ścianki poprzeczne (kierunek q wzdłuż z, 0 = obie) schowane 2 cm w głąb, żeby ich krawędź nie rysowała kreski na elewacji */
 function wsun(G,q){const P=G.attributes.position,N=G.attributes.normal;for(let i=0;i<P.count;i++){const n=N.getZ(i),x=P.getX(i);if(Math.abs(n)>0.9&&(!q||n*q>0))P.setX(i,x-Math.sign(x)*Math.min(Math.abs(x),0.02))}return G}
@@ -186,7 +186,7 @@ P.forEach(([nr,b,ids,ll],pi)=>{
     const gm=mats(C.gr);shared.push([ids,gm]);
     const gg=gable({w:B.gw,d:B.gl,e:B.ge,r:kk*B.gw/2,m:gm,garage:2,rn:0,rs:0.45});garWin(gg,B,[-1,1],gm.glass);gg.position.z=gz;grp.add(gg);reg(gg,ids);
   }else{
-    const id=ids[0];units[id]={pm:osniez(M(0xffffff,{transparent:false}),0.93),m:mats(B.sciana||C.wallW),nr,b};
+    const id=ids[0];units[id]={pm:osniez(M(0xffffff,{transparent:false}),0.93),m:mats(C.wallW),nr,b};
     units[id].poly=q;const pl=flat(q,0.3,units[id].pm);pl.userData.ids=[id];picks.push(pl);scene.add(pl);
     const h=gable({w:B.w,d:B.d,e:B.e,r:B.r,m:units[id].m,pv:1,rn:B.rn,rs:B.rs});grp.add(h);reg(h,[id]);units[id].house=h;units[id].sd=0;
     const gx=-B.w/2+B.gw/2-0.012/* zakrywa krawędź ramy domu */,gg=gable({w:B.gw,d:B.gl,e:B.ge,r:kk*B.gw/2,m:units[id].m,garage:1,rn:0,rs:0.55});garWin(gg,B,[1],units[id].m.glass);gg.position.set(gx,0,gz);grp.add(gg);reg(gg,[id]);
@@ -952,7 +952,7 @@ Object.keys(units).forEach(id=>{const o=units[id],B=BUD[o.b],PL=planOf(id),h=o.h
     if(door&&s==='v1'){const sz1=add(oszklij(BX(0.16,1.6,0.02,o.m.glass,false),0.16,1.6,0));sz1.position.set(pn.position.x,1.15,pn.position.z+0.04)}});
   /* nad wejściami nie ma daszków (potwierdzone przez inwestora) */
   /* portal wokół okien bocznych: wystaje 0,5 m, w środku okładzina z drewna */
-  if(B.por){const[p0,p1]=B.por,L=(p1-p0)*sz,z0=Z(p0),z1=Z(p1),pm=o.m.white;/* portale z białego tynku, także w 5 i 7 (projekty dz. 207/11 i 207/13) */(B.twin?[o.sd]:[-1,1]).forEach(q=>{const x=q*(w/2+0.25);
+  if(B.por){const[p0,p1]=B.por,L=(p1-p0)*sz,z0=Z(p0),z1=Z(p1),pm=B.twin?o.m.white:o.m.portal;/* portale: bliźniaki białe, domy 5 i 7 szare (wizualizacja inwestora) */(B.twin?[o.sd]:[-1,1]).forEach(q=>{const x=q*(w/2+0.25);
     [z0+0.25,z1-0.25].forEach(z=>{const c=add(BX(0.5,3.1,0.5,pm));c.position.set(x,1.55,z);c.userData.occ=1});const c=add(BX(0.5,0.45,L,pm));c.position.set(x,2.88,(z0+z1)/2);c.userData.occ=1;
     const wd=add(mesh(new THREE.BoxGeometry(0.03,2.65,L-1),o.m.wood,false));wd.position.set(q*(w/2+0.015),1.33,(z0+z1)/2);
     /* LED w górnej belce portalu: listwa, światło w dół po ścianie i na taras */
